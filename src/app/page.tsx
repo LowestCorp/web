@@ -424,7 +424,7 @@ export default function Home() {
               <NavButton href="/commands" icon={Command} label="cmds" />
             </motion.div>
             <motion.div variants={item}>
-              <NavButton href="https://discord.gg/5vSJEVAUHj" icon={MessageSquare} label="discord" />
+              <NavButton href="https://discord.gg/n6A3GPABX9" icon={MessageSquare} label="discord" />
             </motion.div>
             <motion.div variants={item}>
               <NavButton href="/docs" icon={FileText} label="docs" />
