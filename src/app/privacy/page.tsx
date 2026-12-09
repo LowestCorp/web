@@ -153,12 +153,12 @@ export default function PrivacyPage() {
             <li>
               <span className="font-semibold">Support Server: </span>
               <a 
-                href="https://discord.gg/lowestbot" 
+                href="https://discord.gg/n6A3GPABX9" 
                 className="text-blue-400 hover:text-blue-300 hover:underline transition-colors"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                discord.gg/lowestbot
+                discord.gg/n6A3GPABX9
               </a>
             </li>
           </ul>

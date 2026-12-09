@@ -79,7 +79,7 @@ export default function GettingStartedPage() {
         
         <p>
           If you need assistance, join our{" "}
-          <a href="https://discord.gg/lowestbot" className="text-primary hover:underline">
+          <a href="https://discord.gg/n6A3GPABX9" className="text-primary hover:underline">
             support server
           </a>{" "}
           where our team can help you with any questions.

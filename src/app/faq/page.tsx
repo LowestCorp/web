@@ -74,7 +74,7 @@ export default function FaqPage() {
         <p className="text-white/80 leading-relaxed">
           If you need help or have questions, join our{" "}
           <a
-            href="https://discord.gg/XR3FJfHYxc"
+            href="https://discord.gg/n6A3GPABX9"
             target="_blank"
             rel="noopener noreferrer"
             className="text-blue-400 hover:text-blue-300 hover:underline transition-colors font-medium"

@@ -152,12 +152,12 @@ export default function TermsPage() {
             <li>
               <span className="font-semibold">Support Server: </span>
               <a 
-                href="https://discord.gg/5vSJEVAUHj" 
+                href="https://discord.gg/n6A3GPABX9" 
                 className="text-blue-400 hover:text-blue-300 hover:underline transition-colors"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                discord.gg/5vSJEVAUHj
+                discord.gg/n6A3GPABX9
               </a>
             </li>
           </ul>

@@ -59,7 +59,7 @@ export default function DocsPage() {
 
         <p>
           If you need help with lowest or have any questions, you can join our{" "}
-          <a href="https://discord.gg/invite" className="text-primary hover:underline">
+          <a href="https://discord.gg/n6A3GPABX9" className="text-primary hover:underline">
             support server
           </a>{" "}
           where our team and community can assist you.
