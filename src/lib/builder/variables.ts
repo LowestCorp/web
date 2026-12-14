@@ -8,10 +8,10 @@ export const VARIABLES: { group: string; items: Variable[] }[] = [
   {
     group: "User",
     items: [
-      { key: "user.mention", description: "Mentions the user", example: "@derrick" },
-      { key: "user.name", description: "Username", example: "derrick" },
-      { key: "user.display_name", description: "Display name", example: "Derrick" },
-      { key: "user.id", description: "User ID", example: "593921296224747521" },
+      { key: "user.mention", description: "Mentions the user", example: "@ilicitar" },
+      { key: "user.name", description: "Username", example: "ilicitar" },
+      { key: "user.display_name", description: "Display name", example: "fr" },
+      { key: "user.id", description: "User ID", example: "1453149320546095198" },
       { key: "user.avatar", description: "Avatar URL", example: "https://cdn.discordapp.com/embed/avatars/0.png" },
       { key: "user.created_at", description: "Account creation date", example: "Jan 4, 2021" },
       { key: "user.join_position", description: "Join position", example: "1204" },
@@ -22,7 +22,7 @@ export const VARIABLES: { group: string; items: Variable[] }[] = [
     group: "Server",
     items: [
       { key: "guild.name", description: "Server name", example: "lowest" },
-      { key: "guild.id", description: "Server ID", example: "1244013093978243115" },
+      { key: "guild.id", description: "Server ID", example: "1282883439787511809" },
       { key: "guild.count", description: "Member count", example: "1204" },
       { key: "guild.icon", description: "Server icon URL", example: "/lowest.png" },
       { key: "guild.boost_count", description: "Number of boosts", example: "14" },
