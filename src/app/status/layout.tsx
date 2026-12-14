@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const imageUrl = `${formattedApiUrl}/status/image?t=${timestamp}`;
   
   return {
-    title: "System Status - lowest",
+    title: "Status",
     description: "Check the current status of lowest's services and systems",
     openGraph: {
       title: "lowest - System Status",
