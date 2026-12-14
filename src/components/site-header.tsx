@@ -38,7 +38,7 @@ export function SiteHeader() {
         scrolled ? "bg-[#07060b]/70 backdrop-blur-xl" : "bg-transparent",
       )}
     >
-      <div className="mx-auto grid h-[72px] max-w-6xl grid-cols-[1fr_auto_1fr] items-center px-5">
+      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 md:grid md:grid-cols-[1fr_auto_1fr]">
         <Link href="/" className="group flex items-center gap-2.5 justify-self-start">
           <Image
             src="/lowest.png"
