@@ -3,8 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { Check, Copy, Hash, Search, Slash, X } from "lucide-react"
-import { SiteHeader } from "@/components/site-header"
-import { SiteFooter } from "@/components/site-footer"
 import { cn } from "@/lib/utils"
 import { BotCommand, Catalog, CommandCategory, fetchCatalog, prettyPermission } from "@/lib/api/commands"
 import staticCatalog from "@/data/commands.json"
@@ -200,12 +198,9 @@ export default function CommandsPage() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] grid-bg" />
-      <div className="pointer-events-none absolute left-1/2 top-[-160px] h-[360px] w-[720px] -translate-x-1/2 glow-orb opacity-60" />
 
-      <SiteHeader />
 
-      <main className="relative z-10 mx-auto max-w-6xl px-5 pb-24 pt-10">
+      <div className="relative z-10 mx-auto max-w-6xl px-5 pb-10 pt-10">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.16em] text-brand-300">Commands</p>
@@ -323,9 +318,7 @@ export default function CommandsPage() {
             )}
           </section>
         </div>
-      </main>
-
-      <SiteFooter />
+      </div>
     </div>
   )
 }

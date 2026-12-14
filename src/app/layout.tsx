@@ -4,6 +4,7 @@ import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google"
 import "./globals.css"
 import { cn } from "@/lib/utils"
 import { Toaster } from "@/components/ui/toaster"
+import { Shell } from "@/components/site/shell"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700"] })
@@ -36,8 +37,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <meta name="referrer" content="no-referrer" />
       </head>
-      <body className={cn(inter.className, inter.variable, display.variable, mono.variable, "bg-[#07060b] text-white min-h-screen antialiased")}>
-        {children}
+      <body className={cn(inter.className, inter.variable, display.variable, mono.variable, "bg-[#07060b] text-white min-h-screen antialiased overflow-x-hidden")}>
+        <Shell>{children}</Shell>
         <Toaster />
       </body>
     </html>

@@ -1,7 +1,6 @@
 "use client"
 
 import { PageTransition } from "@/components/page-transition"
-import { AnimatedBackground } from "@/components/animated-background"
 import { useState, useEffect } from "react"
 import { motion, useScroll, useSpring } from "framer-motion"
 import { ChevronUp, HelpCircle } from "lucide-react"
@@ -102,13 +101,7 @@ export default function FaqPage() {
 
   return (
     <PageTransition>
-      <main className="flex min-h-screen flex-col items-center justify-start relative overflow-x-hidden">
-        <AnimatedBackground
-          particleCount={isMobileView ? 30 : 40}
-          particleSize={[1, 2]}
-          speed={0.2}
-          connectParticles={true}
-        />
+      <div className="flex min-h-[70vh] flex-col items-center justify-start relative overflow-x-hidden">
 
         {/* Progress bar */}
         <motion.div
@@ -162,7 +155,7 @@ export default function FaqPage() {
             <ChevronUp size={20} />
           </button>
         )}
-      </main>
+      </div>
     </PageTransition>
   )
 }

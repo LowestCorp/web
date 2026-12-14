@@ -5,8 +5,6 @@ import Link from "next/link"
 import { Book, Home, ChevronDown } from "lucide-react"
 import { usePathname } from "next/navigation"
 import { motion } from "framer-motion"
-import { RotatingMoonLogo } from "@/components/rotating-moon-logo"
-import { MobileMenu } from "@/components/mobile-menu"
 import { useState } from "react"
 
 // Sidebar links component to avoid duplication
@@ -93,32 +91,7 @@ export default function DocsLayout({
   ]
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      <header className="border-b border-white/10 p-4 sticky top-0 bg-black/90 backdrop-blur-sm z-10">
-        <div className="container mx-auto flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <RotatingMoonLogo size={24} />
-            <span className="font-bold text-xl">lowest</span>
-          </Link>
-          <nav className="hidden md:flex items-center gap-6">
-            {navItems.map((item) => (
-              <Link 
-                key={item.href}
-                href={item.href} 
-                className={`${item.isActive ? 'text-primary' : ''} hover:text-white/80 transition-colors`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="hidden md:block">
-            <Link href="/invite" className="nav-button">
-              Add to Discord
-            </Link>
-          </div>
-          <MobileMenu items={navItems} />
-        </div>
-      </header>
+    <div className="text-white">
 
       <div className="container mx-auto py-4 md:py-8 px-4">
         <div className="flex items-center gap-2 mb-4 md:mb-8">

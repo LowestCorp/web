@@ -1,476 +1,288 @@
 "use client"
 
-import { CheckCircle, Clock, Server, AlertTriangle, Info } from "lucide-react"
-import Link from "next/link"
-import { PageTransition } from "@/components/page-transition"
-import { motion } from "framer-motion"
-import { RotatingMoonLogo } from "@/components/rotating-moon-logo"
-import { MobileMenu } from "@/components/mobile-menu"
-import { usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
-import { getShards, getTotalStats, getCachedShards, getOutages, type ShardData, type Outage } from "@/lib/api/shards"
-import { SlotMachineCounter } from "@/components/slot-machine-counter"
+import { useEffect, useMemo, useState } from "react"
+import { AnimatePresence, motion } from "framer-motion"
+import { Activity, Gauge, Hash, Megaphone, Server, ShieldAlert, SignalHigh, TriangleAlert, Users, Wrench } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { Announcement, compact, ShardInfo, useAnnouncements, useStatus } from "@/lib/api/live"
+import { Counter } from "@/components/home/counter"
 
-export default function StatusPage() {
-  const pathname = usePathname()
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [stats, setStats] = useState({
-    servers: 0,
-    users: 0,
-    averageLatency: 0,
-    shardCount: 0
-  })
-  const [shards, setShards] = useState<ShardData[]>([])
-  const [outages, setOutages] = useState<Outage[]>([])
-  const [statusState, setStatusState] = useState<'operational' | 'degraded' | 'down'>('operational')
-  const [usingCachedData, setUsingCachedData] = useState(false)
+function ago(ms: number) {
+  const s = Math.max(0, Math.round((Date.now() - ms) / 1000))
+  if (s < 60) return `${s}s ago`
+  const m = Math.round(s / 60)
+  if (m < 60) return `${m} minute${m === 1 ? "" : "s"} ago`
+  const h = Math.round(m / 60)
+  if (h < 48) return `${h} hour${h === 1 ? "" : "s"} ago`
+  return `${Math.round(h / 24)} days ago`
+}
 
-  // Umbral máximo de latencia en ms para considerar el servicio "en verde"
-  const LATENCY_THRESHOLD = 250; 
-
+function useNow(every = 1000) {
+  const [, set] = useState(0)
   useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        setError(null);
-        setUsingCachedData(false);
-        
-        // Fetch shards data
-        let shardsData: ShardData[] = [];
-        try {
-          shardsData = await getShards();
-        } catch (error) {
-          console.error('Failed to fetch fresh shard data, using cache:', error);
-          shardsData = getCachedShards();
-          if (shardsData.length > 0) {
-            setUsingCachedData(true);
-          } else {
-            throw error; // Re-throw if no cached data
-          }
-        }
-        
-        const totalStats = getTotalStats(shardsData);
-        
-        // Sort shards by shard number
-        const sortedShards = [...shardsData].sort((a, b) => a.shard - b.shard);
-        
-        setShards(sortedShards);
-        setStats({
-          servers: totalStats.servers,
-          users: totalStats.users,
-          averageLatency: totalStats.averageLatency,
-          shardCount: totalStats.shardCount
-        });
-        
-        // Fetch outages (this won't throw even if API is down)
-        const outagesData = await getOutages();
-        setOutages(outagesData);
-        
-        // Determine status based on latency, shard count, and outages
-        if (usingCachedData || shardsData.length === 0) {
-          setStatusState('down');
-        } else if (outagesData.some(o => o.status !== 'resolved') || 
-                  totalStats.averageLatency > LATENCY_THRESHOLD || 
-                  shardsData.some(shard => shard.latency > LATENCY_THRESHOLD)) {
-          setStatusState('degraded');
-        } else {
-          setStatusState('operational');
-        }
-      } catch (error) {
-        console.error('Failed to fetch stats:', error);
-        setError('Failed to fetch stats');
-        setStatusState('down');
-      } finally {
-        setIsLoading(false);
-      }
-    };
+    const t = setInterval(() => set(n => n + 1), every)
+    return () => clearInterval(t)
+  }, [every])
+}
 
-    fetchStats();
-    
-    // Set up periodic refresh (every 10 seconds)
-    const refreshInterval = setInterval(() => {
-      fetchStats();
-    }, 10000);
-    
-    return () => clearInterval(refreshInterval);
-  }, []);
-
-  const container = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
+/** Shard según el ID del servidor: (id >> 22) % total. */
+function shardFor(guildId: string, total: number) {
+  try {
+    return Number((BigInt(guildId) >> BigInt(22)) % BigInt(total))
+  } catch {
+    return null
   }
+}
 
-  const item = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0 },
-  }
+function Stat({ icon: Icon, label, value, sub, delay }: { icon: any; label: string; value: React.ReactNode; sub: string; delay: number }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay, duration: 0.5 }}
+      className="relative overflow-hidden rounded-2xl border border-white/[0.07] bg-gradient-to-br from-white/[0.04] to-transparent p-4"
+    >
+      <div className="flex items-start gap-3">
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/[0.05] text-brand-200">
+          <Icon className="h-4 w-4" />
+        </span>
+        <div>
+          <p className="text-xs text-white/45">{label}</p>
+          <p className="mt-0.5 font-display text-2xl font-semibold tabular-nums">{value}</p>
+          <p className="mt-1 text-[11.5px] text-white/35">{sub}</p>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
 
-  const navItems = [
-    { href: "/", label: "Home" },
-    { href: "/commands", label: "Commands" },
-    { href: "/docs", label: "Documentation" },
-    { href: "/status", label: "Status", isActive: pathname === "/status" },
-  ]
+function ShardCard({ shard, highlight }: { shard: ShardInfo; highlight: boolean }) {
+  return (
+    <motion.div
+      layout
+      id={`shard-${shard.id}`}
+      className={cn(
+        "scroll-mt-32 rounded-xl border bg-white/[0.02] px-3.5 py-3 transition-colors",
+        highlight ? "border-brand-300/70 bg-brand-500/10 shadow-[0_0_30px_-10px_rgba(155,127,224,0.9)]" : "border-white/[0.07]",
+      )}
+    >
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-semibold">Shard {shard.id}</p>
+        <span className="relative flex h-2 w-2">
+          {shard.online && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/50" />}
+          <span className={cn("relative inline-flex h-2 w-2 rounded-full", shard.online ? "bg-emerald-400" : "bg-rose-500")} />
+        </span>
+      </div>
+      <div className="mt-2 flex items-center gap-3 text-xs text-white/60">
+        <span className={cn("flex items-center gap-1", shard.online ? "text-emerald-300" : "text-rose-300")}>
+          <SignalHigh className="h-3.5 w-3.5" /> {shard.online ? `${shard.latency}ms` : "offline"}
+        </span>
+        <span className="ml-auto flex items-center gap-1">
+          <Server className="h-3 w-3 text-white/35" /> {compact(shard.servers)}
+        </span>
+        <span className="flex items-center gap-1">
+          <Users className="h-3 w-3 text-white/35" /> {compact(shard.users)}
+        </span>
+      </div>
+    </motion.div>
+  )
+}
 
-  const getStatusIcon = (status: 'operational' | 'degraded' | 'down') => {
-    switch (status) {
-      case 'operational':
-        return <CheckCircle className="h-5 w-5 text-green-500" />;
-      case 'degraded':
-        return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
-      case 'down':
-        return <AlertTriangle className="h-5 w-5 text-red-500" />;
-    }
-  };
+const KIND = {
+  incident: { icon: TriangleAlert, color: "text-amber-300", label: "Incident" },
+  maintenance: { icon: Wrench, color: "text-sky-300", label: "Maintenance" },
+  announcement: { icon: Megaphone, color: "text-brand-200", label: "Announcement" },
+  update: { icon: Megaphone, color: "text-emerald-300", label: "Update" },
+}
 
-  const getStatusText = (status: 'operational' | 'degraded' | 'down') => {
-    switch (status) {
-      case 'operational':
-        return 'All systems operational';
-      case 'degraded':
-        return 'Some systems experiencing issues';
-      case 'down':
-        return 'Systems are down';
-    }
-  };
+const STATUS_COLOR: Record<Announcement["status"], string> = {
+  investigating: "bg-amber-400/15 text-amber-200",
+  identified: "bg-orange-400/15 text-orange-200",
+  monitoring: "bg-sky-400/15 text-sky-200",
+  resolved: "bg-emerald-400/15 text-emerald-200",
+}
 
-  const getOutageStatusColor = (status: Outage['status']) => {
-    switch (status) {
-      case 'investigating':
-        return 'text-yellow-500';
-      case 'identified':
-        return 'text-orange-500';
-      case 'monitoring':
-        return 'text-violet-500';
-      case 'resolved':
-        return 'text-green-500';
-      default:
-        return 'text-white';
-    }
-  };
-
-  const formatOutageDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleString();
-  };
+function Announcements() {
+  const { data } = useAnnouncements()
+  const items = data?.items ?? []
+  if (!items.length) return null
 
   return (
-    <PageTransition>
-      <div className="min-h-screen bg-black text-white">
-        <header className="border-b border-white/10 p-4 sticky top-0 bg-black/90 backdrop-blur-sm z-10">
-          <div className="container mx-auto flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2">
-              <RotatingMoonLogo size={24} />
-              <span className="font-bold text-xl">lowest</span>
-            </Link>
-            <nav className="hidden md:flex items-center gap-6">
-              <Link href="/" className="hover:text-white/80 transition-colors">
-                Home
-              </Link>
-              <Link href="/commands" className="hover:text-white/80 transition-colors">
-                Commands
-              </Link>
-              <Link href="/tools/embed" className="hover:text-white/80 transition-colors">
-                Embed Builder
-              </Link>
-              <Link href="/status" className="text-primary hover:text-white/80 transition-colors">
-                Status
-              </Link>
-            </nav>
-            <div className="hidden md:block">
-              <Link href="/invite" className="nav-button">
-                Add to Discord
-              </Link>
-            </div>
-            <MobileMenu items={navItems} />
-          </div>
-        </header>
-
-        <main className="container mx-auto py-4 md:py-8 px-4">
-          <motion.h1
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-2xl md:text-3xl font-bold mb-4 md:mb-8"
-          >
-            System Status
-          </motion.h1>
-
-          {isLoading ? (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="flex justify-center items-center py-20"
+    <section className="mt-12">
+      <h2 className="text-sm font-semibold text-white/80">Announcements & incidents</h2>
+      <div className="mt-4 space-y-3">
+        {items.slice(0, 8).map(a => {
+          const k = KIND[a.kind] ?? KIND.incident
+          return (
+            <motion.article
+              key={a.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5"
             >
-              <div className="text-center">
-                <RotatingMoonLogo size={48} animated={true} />
-                <p className="mt-4 text-white/70">Loading status information...</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <k.icon className={cn("h-4 w-4", k.color)} />
+                <h3 className="font-medium">{a.title}</h3>
+                <span className="text-[11px] uppercase tracking-wider text-white/35">{k.label}</span>
+                {a.kind === "incident" || a.kind === "maintenance" ? (
+                  <span className={cn("ml-auto rounded-full px-2 py-0.5 text-[11px] capitalize", STATUS_COLOR[a.status])}>{a.status}</span>
+                ) : null}
               </div>
-            </motion.div>
-          ) : error && !usingCachedData ? (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="bg-red-500/20 rounded-lg p-4 md:p-6 text-center"
-            >
-              <AlertTriangle className="h-10 w-10 text-red-500 mx-auto mb-4" />
-              <h2 className="text-xl font-bold mb-2">Error Loading Status</h2>
-              <p className="text-white/70">{error}</p>
-            </motion.div>
-          ) : (
-            <>
-              {usingCachedData && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="bg-violet-500/20 rounded-lg p-3 md:p-4 mb-4 md:mb-6"
-                >
-                  <div className="flex items-center gap-2">
-                    <Info className="h-5 w-5 text-violet-400" />
-                    <p className="text-sm md:text-base">
-                      Showing cached data. Unable to connect to the API for fresh data.
-                    </p>
-                  </div>
-                </motion.div>
-              )}
-              
-              <motion.div
-                variants={container}
-                initial="hidden"
-                animate="show"
-                className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 md:gap-6 mb-4 md:mb-8"
-              >
-                <motion.div variants={item} className="bg-secondary/10 rounded-lg p-4 md:p-6">
-                  <div className="flex items-center justify-between mb-2 md:mb-4">
-                    <h2 className="text-base md:text-lg font-medium">Bot Status</h2>
-                    {getStatusIcon(statusState)}
-                  </div>
-                  <p className="text-white/70 text-sm md:text-base">{getStatusText(statusState)}</p>
-                </motion.div>
-
-                <motion.div variants={item} className="bg-secondary/10 rounded-lg p-4 md:p-6">
-                  <div className="flex items-center justify-between mb-2 md:mb-4">
-                    <h2 className="text-base md:text-lg font-medium">API Status</h2>
-                    {usingCachedData ? (
-                      <AlertTriangle className="h-5 w-5 text-red-500" />
-                    ) : (
-                      getStatusIcon(
-                        stats.averageLatency > LATENCY_THRESHOLD || shards.some(shard => shard.latency > LATENCY_THRESHOLD)
-                          ? 'degraded'
-                          : 'operational'
-                      )
-                    )}
-                  </div>
-                  <p className="text-white/70 text-sm md:text-base">
-                    {usingCachedData 
-                      ? 'API connection issues' 
-                      : stats.averageLatency > LATENCY_THRESHOLD || shards.some(shard => shard.latency > LATENCY_THRESHOLD)
-                        ? 'API experiencing high latency'
-                        : 'All endpoints responding normally'}
-                  </p>
-                </motion.div>
-
-                <motion.div variants={item} className="bg-secondary/10 rounded-lg p-4 md:p-6 sm:col-span-2 md:col-span-1">
-                  <div className="flex items-center justify-between mb-2 md:mb-4">
-                    <h2 className="text-base md:text-lg font-medium">Website Status</h2>
-                    <CheckCircle className="h-5 w-5 text-green-500" />
-                  </div>
-                  <p className="text-white/70 text-sm md:text-base">Website fully operational</p>
-                </motion.div>
-              </motion.div>
-
-              {outages.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2, duration: 0.5 }}
-                  className="bg-secondary/10 rounded-lg p-4 md:p-6 mb-4 md:mb-8"
-                >
-                  <h2 className="text-lg md:text-xl font-bold mb-3 md:mb-4">Current Outages</h2>
-                  
-                  <div className="space-y-3 md:space-y-4">
-                    {outages
-                      .filter(outage => outage.status !== 'resolved')
-                      .map(outage => (
-                        <div key={outage.id} className="bg-black/30 rounded-lg p-3 md:p-4 border border-white/10">
-                          <div className="flex justify-between items-center mb-2">
-                            <h3 className="font-medium">{outage.title}</h3>
-                            <span className={`text-sm ${getOutageStatusColor(outage.status)}`}>
-                              {outage.status.charAt(0).toUpperCase() + outage.status.slice(1)}
-                            </span>
-                          </div>
-                          <p className="text-sm text-white/70 mb-2">{outage.description}</p>
-                          <div className="flex flex-wrap gap-2 mb-2">
-                            {outage.affectedComponents.map((component, index) => (
-                              <span key={index} className="text-xs bg-white/10 px-2 py-1 rounded">
-                                {component}
-                              </span>
-                            ))}
-                          </div>
-                          <p className="text-xs text-white/50">
-                            Updated: {formatOutageDate(outage.updatedAt)}
-                          </p>
-                        </div>
-                      ))}
-                      
-                    {outages.filter(outage => outage.status !== 'resolved').length === 0 && (
-                      <p className="text-white/70 text-sm md:text-base">No active outages at this time.</p>
-                    )}
-                  </div>
-                </motion.div>
-              )}
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3, duration: 0.5 }}
-                className="bg-secondary/10 rounded-lg p-4 md:p-6 mb-4 md:mb-8"
-              >
-                <h2 className="text-lg md:text-xl font-bold mb-3 md:mb-4">Performance Metrics</h2>
-
-                <motion.div
-                  variants={container}
-                  initial="hidden"
-                  animate="show"
-                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 md:gap-6"
-                >
-                  <motion.div variants={item} className="bg-black/30 rounded-lg p-3 md:p-4">
-                    <div className="flex items-center gap-2 md:gap-3 mb-1 md:mb-2">
-                      <Clock className="h-4 w-4 md:h-5 md:w-5 text-primary" />
-                      <h3 className="font-medium text-sm md:text-base">Response Time</h3>
-                    </div>
-                    <p className="text-xl md:text-2xl font-bold">
-                      <SlotMachineCounter value={stats.averageLatency} /> ms
-                    </p>
-                    <p className="text-xs md:text-sm text-white/70">Average latency</p>
-                  </motion.div>
-
-                  <motion.div variants={item} className="bg-black/30 rounded-lg p-3 md:p-4">
-                    <div className="flex items-center gap-2 md:gap-3 mb-1 md:mb-2">
-                      <Server className="h-4 w-4 md:h-5 md:w-5 text-primary" />
-                      <h3 className="font-medium text-sm md:text-base">Shards</h3>
-                    </div>
-                    <p className="text-xl md:text-2xl font-bold">
-                      <SlotMachineCounter value={stats.shardCount} />
-                    </p>
-                    <p className="text-xs md:text-sm text-white/70">Active shards</p>
-                  </motion.div>
-
-                  <motion.div variants={item} className="bg-black/30 rounded-lg p-3 md:p-4 sm:col-span-2 md:col-span-1">
-                    <div className="flex items-center gap-2 md:gap-3 mb-1 md:mb-2">
-                      <RotatingMoonLogo size={16} className="md:w-5 md:h-5" />
-                      <h3 className="font-medium text-sm md:text-base">Active Servers</h3>
-                    </div>
-                    <p className="text-xl md:text-2xl font-bold">
-                      <SlotMachineCounter value={stats.servers} />
-                    </p>
-                    <p className="text-xs md:text-sm text-white/70">Currently connected</p>
-                  </motion.div>
-                </motion.div>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5, duration: 0.5 }}
-                className="bg-secondary/10 rounded-lg p-4 md:p-6"
-              >
-                <h2 className="text-lg md:text-xl font-bold mb-3 md:mb-4">Shard Status</h2>
-
-                <div className="space-y-4">
-                  {shards.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                      {shards.map((shard) => (
-                        <div key={shard.shard} className="bg-black/30 rounded-lg p-3 border border-white/10">
-                          <div className="flex justify-between items-center mb-2">
-                            <h3 className="font-medium">Shard #{shard.shard}</h3>
-                            <div className={`w-2 h-2 rounded-full ${
-                              shard.latency < 250 ? 'bg-green-500' : 
-                              shard.latency < 400 ? 'bg-yellow-500' : 
-                              'bg-red-500'
-                            }`}></div>
-                          </div>
-                          <div className="grid grid-cols-2 gap-2 text-sm">
-                            <div>
-                              <p className="text-white/60">Latency</p>
-                              <p className={`font-medium ${
-                                shard.latency < 250 ? 'text-white' : 
-                                shard.latency < 400 ? 'text-yellow-500' : 
-                                'text-red-500'
-                              }`}>{shard.latency}ms</p>
-                            </div>
-                            <div>
-                              <p className="text-white/60">Servers</p>
-                              <p className="font-medium">{shard.servers}</p>
-                            </div>
-                            <div>
-                              <p className="text-white/60">Users</p>
-                              <p className="font-medium">{shard.users.toLocaleString()}</p>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="border-b border-white/10 pb-3 md:pb-4">
-                      <div className="flex items-center gap-2 mb-1 md:mb-2">
-                        <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                        <h3 className="font-medium text-sm md:text-base">No shards available</h3>
-                      </div>
-                      <p className="text-xs md:text-sm text-white/70">
-                        Unable to retrieve shard information at this time.
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-              
-              {outages.filter(outage => outage.status === 'resolved').length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6, duration: 0.5 }}
-                  className="bg-secondary/10 rounded-lg p-4 md:p-6 mt-4 md:mt-8"
-                >
-                  <h2 className="text-lg md:text-xl font-bold mb-3 md:mb-4">Resolved Outages</h2>
-                  
-                  <div className="space-y-3 md:space-y-4">
-                    {outages
-                      .filter(outage => outage.status === 'resolved')
-                      .slice(0, 5) // Show only the 5 most recent resolved outages
-                      .map(outage => (
-                        <div key={outage.id} className="bg-black/30 rounded-lg p-3 md:p-4 border border-white/10">
-                          <div className="flex justify-between items-center mb-2">
-                            <h3 className="font-medium">{outage.title}</h3>
-                            <span className="text-sm text-green-500">Resolved</span>
-                          </div>
-                          <p className="text-sm text-white/70 mb-2">{outage.description}</p>
-                          <p className="text-xs text-white/50">
-                            Resolved on: {formatOutageDate(outage.updatedAt)}
-                          </p>
-                        </div>
-                      ))}
-                  </div>
-                </motion.div>
-              )}
-
-              <motion.h2
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="text-xl md:text-2xl font-bold mb-4"
-              >
-                Detailed Status
-              </motion.h2>
-            </>
-          )}
-        </main>
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-white/60">{a.description}</p>
+              <p className="mt-3 text-xs text-white/35">
+                {new Date(a.createdAt).toLocaleString()}
+                {a.affectedComponents?.length ? ` · ${a.affectedComponents.join(", ")}` : ""}
+                {a.link && (
+                  <>
+                    {" · "}
+                    <a href={a.link} target="_blank" rel="noreferrer" className="text-brand-300 hover:text-brand-200">
+                      details
+                    </a>
+                  </>
+                )}
+              </p>
+            </motion.article>
+          )
+        })}
       </div>
-    </PageTransition>
+    </section>
+  )
+}
+
+export default function StatusPage() {
+  const { data, error, updated } = useStatus()
+  const [guildId, setGuildId] = useState("")
+  useNow(1000)
+
+  const found = useMemo(() => {
+    if (!data || !/^\d{17,20}$/.test(guildId.trim())) return null
+    return shardFor(guildId.trim(), data.totalShards || data.shards.length || 1)
+  }, [guildId, data])
+
+  useEffect(() => {
+    if (found !== null) document.getElementById(`shard-${found}`)?.scrollIntoView({ behavior: "smooth", block: "center" })
+  }, [found])
+
+  const shards = data?.shards ?? []
+  const incident = data && (!data.operational || data.incidents > 0)
+
+  return (
+    <div className="mx-auto max-w-5xl px-5 pb-10 pt-12">
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-brand-200">
+            <Activity className="h-5 w-5" />
+          </span>
+          <h1 className="mt-5 font-display text-4xl font-semibold tracking-tight">Status</h1>
+          <p className="mt-2 text-sm text-white/50">Check lowest&apos;s status and find your server&apos;s shard.</p>
+        </div>
+        <label className="relative block w-full md:w-80">
+          <Hash className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
+          <input
+            value={guildId}
+            onChange={e => setGuildId(e.target.value.replace(/\D/g, ""))}
+            placeholder="Paste your server ID"
+            inputMode="numeric"
+            className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] py-2.5 pl-9 pr-24 text-sm outline-none transition placeholder:text-white/30 focus:border-brand-400/50"
+          />
+          <AnimatePresence>
+            {found !== null && (
+              <motion.span
+                initial={{ opacity: 0, x: 6 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0 }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md bg-brand-500/20 px-2 py-0.5 text-xs text-brand-100"
+              >
+                Shard {found}
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </label>
+      </div>
+
+      {/* Estado general */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mt-10 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5"
+      >
+        <div className="flex items-center justify-between gap-4">
+          <p className="flex items-center gap-2 font-display text-lg font-semibold">
+            {error && !data ? (
+              <>
+                <ShieldAlert className="h-5 w-5 text-rose-300" /> Status is unavailable right now
+              </>
+            ) : !data ? (
+              "Checking status…"
+            ) : incident ? (
+              <>
+                <TriangleAlert className="h-5 w-5 text-amber-300" /> lowest is partially degraded
+              </>
+            ) : (
+              "lowest is fully operational"
+            )}
+          </p>
+          <p className="shrink-0 text-xs text-white/35">{updated ? `Updated ${ago(updated)}` : ""}</p>
+        </div>
+        <div className="mt-4 flex gap-[3px]">
+          {(shards.length ? shards : Array.from({ length: 16 }, (_, id) => ({ id, online: true }) as ShardInfo)).map((s, i) => (
+            <motion.div
+              key={s.id}
+              initial={{ scaleY: 0 }}
+              animate={{ scaleY: 1 }}
+              transition={{ delay: i * 0.02 }}
+              title={`Shard ${s.id}`}
+              className={cn(
+                "h-2 flex-1 rounded-full",
+                !data ? "animate-pulse bg-white/10" : s.online ? "bg-emerald-400/85" : "bg-rose-500",
+                found === s.id && "ring-2 ring-brand-200",
+              )}
+            />
+          ))}
+        </div>
+        {shards.length > 0 && (
+          <div className="mt-2 flex justify-between text-[11px] text-white/30">
+            <span>Shard {shards[0].id}</span>
+            <span>Shard {shards[shards.length - 1].id}</span>
+          </div>
+        )}
+      </motion.div>
+
+      {/* Números */}
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat icon={Server} label="Servers" value={data ? <Counter value={data.servers} /> : "—"} sub={`across ${data?.totalShards ?? "—"} shards`} delay={0.05} />
+        <Stat icon={Users} label="Members" value={data ? compact(data.users) : "—"} sub="across all servers" delay={0.1} />
+        <Stat
+          icon={Activity}
+          label="Shards online"
+          value={
+            data ? (
+              <>
+                {data.shardsOnline} <span className="text-base text-white/35">/ {data.totalShards}</span>
+              </>
+            ) : (
+              "—"
+            )
+          }
+          sub={data && data.lastRestart > 1e12 ? `last restart ${ago(data.lastRestart)}` : "—"}
+          delay={0.15}
+        />
+        <Stat icon={Gauge} label="Latency" value={data ? `${data.latency}ms` : "—"} sub={data ? `${data.fastest}ms fastest, ${data.slowest}ms slowest` : "—"} delay={0.2} />
+      </div>
+
+      <Announcements />
+
+      {/* Shards */}
+      <section className="mt-12">
+        <h2 className="text-sm font-semibold text-white/80">Shards</h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {shards.map(s => (
+            <ShardCard key={s.id} shard={s} highlight={found === s.id} />
+          ))}
+          {!data &&
+            Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-[68px] animate-pulse rounded-xl border border-white/[0.05] bg-white/[0.02]" />)}
+        </div>
+      </section>
+    </div>
   )
 }

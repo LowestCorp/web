@@ -31,7 +31,7 @@ export interface Catalog {
 }
 
 const CACHE_KEY = "lowest_catalog_v2"
-const CACHE_MS = 5 * 60 * 1000
+const CACHE_MS = 60 * 1000
 
 /** Catálogo en vivo desde la API del bot; si falla, el JSON exportado. */
 export async function fetchCatalog(): Promise<{ catalog: Catalog; live: boolean }> {

@@ -5,8 +5,6 @@ import { Check } from "lucide-react"
 import Link from "next/link"
 import { PageTransition } from "@/components/page-transition"
 import { motion } from "framer-motion"
-import { RotatingMoonLogo } from "@/components/rotating-moon-logo"
-import { MobileMenu } from "@/components/mobile-menu"
 import { usePathname } from "next/navigation"
 
 const INVITE_URL =
@@ -40,34 +38,9 @@ export default function InvitePage() {
 
   return (
     <PageTransition>
-      <div className="min-h-screen flex flex-col">
-        <header className="border-b border-white/10 p-4 sticky top-0 bg-black/90 backdrop-blur-sm z-10">
-          <div className="container mx-auto flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2">
-              <RotatingMoonLogo size={24} />
-              <span className="font-bold text-xl">lowest</span>
-            </Link>
+      <div className="min-h-[70vh] flex flex-col">
 
-            <nav className="hidden md:flex items-center gap-6">
-              <Link href="/" className="hover:text-white/80 transition-colors">
-                Home
-              </Link>
-              <Link href="/commands" className="hover:text-white/80 transition-colors">
-                Commands
-              </Link>
-              <Link href="/status" className="hover:text-white/80 transition-colors">
-                Status
-              </Link>
-              <Link href="/tools/embed" className="hover:text-white/80 transition-colors">
-                Embed Builder
-              </Link>
-            </nav>
-
-            <MobileMenu items={navItems} />
-          </div>
-        </header>
-
-        <main className="flex-1 flex items-center justify-center p-4">
+        <div className="flex-1 flex items-center justify-center p-4">
           <div className="max-w-md w-full bg-secondary/10 rounded-lg p-4 md:p-6 text-center">
             <motion.h1
               initial={{ opacity: 0, y: -20 }}
@@ -165,7 +138,7 @@ export default function InvitePage() {
               </p>
             </motion.div>
           </div>
-        </main>
+        </div>
       </div>
     </PageTransition>
   )

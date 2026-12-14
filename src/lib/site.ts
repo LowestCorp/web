@@ -2,13 +2,14 @@ export const site = {
   name: "lowest",
   url: "https://lowest.pro",
   discord: "https://discord.gg/n6A3GPABX9",
-  invite: "/invite",
+  invite: "https://discord.com/oauth2/authorize?client_id=1449779503546241197",
   api: "/api/lowest",
 }
 
 export const nav = [
   { href: "/commands", label: "Commands" },
-  { href: "/docs", label: "Docs" },
   { href: "/status", label: "Status" },
-  { href: "/tools/embed", label: "Embed builder" },
+  { href: "/builder", label: "Builder" },
+  { href: "/docs", label: "Docs" },
+  { href: "/faq", label: "FAQ" },
 ]

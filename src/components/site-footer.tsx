@@ -1,66 +1,103 @@
+"use client"
+
 import Image from "next/image"
 import Link from "next/link"
 import { site } from "@/lib/site"
+import { useLive } from "@/lib/api/live"
+import { cn } from "@/lib/utils"
 
 const columns = [
   {
     title: "Bot",
     links: [
+      { href: site.invite, label: "Invite", external: true },
       { href: "/commands", label: "Commands" },
-      { href: "/invite", label: "Invite" },
       { href: "/status", label: "Status" },
+      { href: "/builder", label: "Builder" },
     ],
   },
   {
-    title: "Resources",
+    title: "Help",
     links: [
       { href: "/docs", label: "Docs" },
       { href: "/faq", label: "FAQ" },
-      { href: "/tools/embed", label: "Embed builder" },
+      { href: site.discord, label: "Support", external: true },
     ],
   },
   {
     title: "Legal",
     links: [
-      { href: "/terms", label: "Terms" },
-      { href: "/privacy", label: "Privacy" },
+      { href: "/terms", label: "Terms of Service" },
+      { href: "/privacy", label: "Privacy Policy" },
     ],
   },
 ]
 
+export function StatusDot({ compact = false }: { compact?: boolean }) {
+  const { data, error } = useLive()
+  const state = !data && !error ? "loading" : error || !data ? "down" : data.incidents > 0 || !data.operational ? "partial" : "ok"
+
+  const label = {
+    loading: "checking status…",
+    ok: "lowest is fully operational",
+    partial: "lowest is partially degraded",
+    down: "status unavailable",
+  }[state]
+
+  return (
+    <Link href="/status" className="group inline-flex items-center gap-2 text-[13px] text-white/60 transition hover:text-white">
+      <span className="relative flex h-2.5 w-2.5">
+        {state === "ok" && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/60" />}
+        <span
+          className={cn(
+            "relative inline-flex h-2.5 w-2.5 rounded-full",
+            state === "ok" && "bg-emerald-400",
+            state === "partial" && "bg-amber-400",
+            state === "down" && "bg-rose-400",
+            state === "loading" && "bg-white/30",
+          )}
+        />
+      </span>
+      {!compact && label}
+    </Link>
+  )
+}
+
 export function SiteFooter() {
   return (
-    <footer className="relative z-10 border-t border-white/[0.06]">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <footer className="relative z-10 mt-24 border-t border-white/[0.06] bg-[#08070c]/80 backdrop-blur">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 md:grid-cols-4">
         <div>
-          <div className="flex items-center gap-2.5">
-            <Image src="/lowest.png" alt="lowest" width={28} height={28} className="rounded-lg" />
-            <span className="font-display text-lg font-semibold">lowest</span>
-          </div>
-          <p className="mt-3 max-w-xs text-sm text-white/45">
-            Free, fast and clean. Built for communities that want everything in one bot.
+          <Image src="/lowest.png" alt="lowest" width={36} height={36} />
+          <p className="mt-4 text-[13px] leading-relaxed text-white/45">
+            © {new Date().getFullYear()} lowest.pro.
+            <br />
+            All rights reserved.
           </p>
-          <a href={site.discord} className="mt-4 inline-block text-sm text-brand-300 hover:text-brand-200">
-            Join the support server →
-          </a>
+          <div className="mt-5">
+            <StatusDot />
+          </div>
         </div>
         {columns.map(col => (
           <div key={col.title}>
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-white/35">{col.title}</p>
+            <p className="text-sm font-semibold text-white">{col.title}</p>
             <ul className="mt-4 space-y-2.5">
               {col.links.map(l => (
-                <li key={l.href}>
-                  <Link href={l.href} className="text-sm text-white/60 transition-colors hover:text-white">
-                    {l.label}
-                  </Link>
+                <li key={l.label}>
+                  {"external" in l && l.external ? (
+                    <a href={l.href} target="_blank" rel="noreferrer" className="text-sm text-white/50 transition-colors hover:text-white">
+                      {l.label}
+                    </a>
+                  ) : (
+                    <Link href={l.href} className="text-sm text-white/50 transition-colors hover:text-white">
+                      {l.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
           </div>
         ))}
-      </div>
-      <div className="border-t border-white/[0.04] py-6 text-center text-xs text-white/30">
-        © {new Date().getFullYear()} lowest · not affiliated with Discord
       </div>
     </footer>
   )
