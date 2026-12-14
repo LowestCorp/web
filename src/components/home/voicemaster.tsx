@@ -78,7 +78,7 @@ function SetupSteps() {
 }
 
 function Channels() {
-  const people = ["derrick", "mia", "jonah", "lily"]
+  const people = ["ilicitar", "ii_v", "xme", "mely"]
   const [count, setCount] = useState(1)
   useEffect(() => {
     const t = setInterval(() => setCount(c => (c >= people.length ? 1 : c + 1)), 1400)
@@ -91,7 +91,7 @@ function Channels() {
         <Volume2 className="h-4 w-4" /> Join to Create
       </p>
       <p className="mt-2 flex items-center gap-2 font-medium text-white/90">
-        <Volume2 className="h-4 w-4" /> derrick&apos;s channel
+        <Volume2 className="h-4 w-4" /> ilicitar&apos;s channel
       </p>
       <div className="ml-6 mt-1 space-y-1.5">
         <AnimatePresence initial={false}>
