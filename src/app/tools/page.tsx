@@ -24,8 +24,8 @@ export default function ToolsPage() {
       description: "Create custom Discord embeds with a visual editor",
       icon: Code,
       href: "/tools/embed",
-      color: "bg-blue-500/20",
-      textColor: "text-blue-400",
+      color: "bg-violet-500/20",
+      textColor: "text-violet-400",
     },
     // Add more tools here as needed
   ]

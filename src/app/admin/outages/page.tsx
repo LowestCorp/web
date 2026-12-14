@@ -227,7 +227,7 @@ export default function OutagesAdminPage() {
     switch (status) {
       case "investigating": return "bg-yellow-500/20 text-yellow-500";
       case "identified": return "bg-orange-500/20 text-orange-500";
-      case "monitoring": return "bg-blue-500/20 text-blue-500";
+      case "monitoring": return "bg-violet-500/20 text-violet-500";
       case "resolved": return "bg-green-500/20 text-green-500";
       default: return "bg-white/20 text-white";
     }

@@ -34,19 +34,6 @@ declare module "@/components/page-transition" {
   export function PageTransition(props: PageTransitionProps): JSX.Element
 }
 
-declare module "@/components/command-card" {
-  export interface CommandCardProps {
-    command: {
-      name: string
-      description: string
-      usage: string
-      examples: string[]
-      cooldown: string
-    }
-  }
-
-  export function CommandCard(props: CommandCardProps): JSX.Element
-}
 
 declare module "@/components/rotating-moon-logo" {
   export interface RotatingMoonLogoProps {

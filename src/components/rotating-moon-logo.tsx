@@ -14,7 +14,7 @@ interface RotatingMoonLogoProps {
 export function RotatingMoonLogo({
   size = 24,
   color = "#ffffff",
-  glowColor = "#0066cc",
+  glowColor = "#7c5cbf",
   animated = true,
   className = "",
 }: RotatingMoonLogoProps) {

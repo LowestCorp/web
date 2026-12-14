@@ -154,7 +154,7 @@ export default function PrivacyPage() {
               <span className="font-semibold">Support Server: </span>
               <a 
                 href="https://discord.gg/n6A3GPABX9" 
-                className="text-blue-400 hover:text-blue-300 hover:underline transition-colors"
+                className="text-violet-400 hover:text-violet-300 hover:underline transition-colors"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -181,7 +181,7 @@ export default function PrivacyPage() {
       >
         <h2 className="text-2xl font-semibold mb-4 group flex items-center">
           <span>{section.title}</span>
-          <span className="ml-2 text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity">
+          <span className="ml-2 text-violet-400 opacity-0 group-hover:opacity-100 transition-opacity">
             #
           </span>
         </h2>
@@ -202,14 +202,14 @@ export default function PrivacyPage() {
 
         {/* Progress bar */}
         <motion.div 
-          className="fixed top-0 left-0 right-0 h-1 bg-blue-500 z-50 origin-left"
+          className="fixed top-0 left-0 right-0 h-1 bg-violet-500 z-50 origin-left"
           style={{ scaleX }}
         />
 
         <div className="z-10 w-full max-w-4xl mx-auto px-4 py-12 md:py-16">
           {/* Header - no animation */}
           <div className="mb-8 md:mb-12 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500">
+            <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-violet-400 to-purple-500">
               Privacy Policy
             </h1>
             <p className="text-white/60">Effective Date: March 7 2025</p>
@@ -224,7 +224,7 @@ export default function PrivacyPage() {
                   <a
                     key={section.id}
                     href={`#${section.id}`}
-                    className="text-sm py-1 px-2 rounded hover:bg-white/5 transition-colors text-white/70 hover:text-blue-400"
+                    className="text-sm py-1 px-2 rounded hover:bg-white/5 transition-colors text-white/70 hover:text-violet-400"
                   >
                     {section.title}
                   </a>
@@ -249,7 +249,7 @@ export default function PrivacyPage() {
         {/* Scroll to top button - simplified */}
         {showScrollTop && (
           <button
-            className="fixed bottom-6 right-6 p-3 rounded-full bg-blue-500/80 backdrop-blur-sm text-white shadow-lg z-50"
+            className="fixed bottom-6 right-6 p-3 rounded-full bg-violet-500/80 backdrop-blur-sm text-white shadow-lg z-50"
             onClick={scrollToTop}
             aria-label="Scroll to top"
           >

@@ -1,98 +1,64 @@
-import { globalCache } from './globalCache';
+import staticCatalog from "@/data/commands.json"
+import { site } from "@/lib/site"
 
-const CACHE_DURATION = 24 * 60 * 60 * 1000;
-const COMMANDS_CACHE_KEY = 'lowest_commands_data';
-const API_BASE_URL = process.env.NEXT_PUBLIC_BOT_API || 'https://nc.lynxnodes.es:25578';
-const API_ENDPOINT = `${API_BASE_URL}/raw`;
-
-export interface CommandData {
-  name: string;
-  brief?: string | null;
-  description?: string | null;
-  permissions?: string[] | null;
-  bot_permissions?: string[] | null;
-  usage?: string | null;
-  example?: string | null;
+export interface BotCommand {
+  name: string
+  aliases: string[]
+  category: string
+  description: string
+  usage: string
+  example: string | null
+  parameters: string[]
+  permissions: string[]
+  cooldown: number
+  type: "prefix" | "slash" | "hybrid"
+  prefix: boolean
+  slash: boolean
+  subcommands: { name: string; description: string }[]
+  disabled: boolean
 }
 
-export interface StaticCommandData {
-  name: string;
-  brief?: string | null;
-  example?: string | null;
+export interface CommandCategory {
+  id: string
+  label: string
+  commands: BotCommand[]
 }
 
-export interface CommandsResponse {
-  [category: string]: CommandData[];
+export interface Catalog {
+  categories: CommandCategory[]
+  total: number
+  updatedAt?: string
 }
 
-export interface StaticCommandsResponse {
-  [category: string]: StaticCommandData[];
-}
+const CACHE_KEY = "lowest_catalog_v2"
+const CACHE_MS = 5 * 60 * 1000
 
-let staticCommandsData: StaticCommandsResponse;
-
-async function loadStaticCommandsData(): Promise<CommandsResponse> {
-  if (!staticCommandsData) {
-    try {
-      const module = await import('@/data/commands.json');
-      staticCommandsData = module.default;
-    } catch (error) {
-      console.error('Failed to load static commands data:', error);
-      return {};
+/** Catálogo en vivo desde la API del bot; si falla, el JSON exportado. */
+export async function fetchCatalog(): Promise<{ catalog: Catalog; live: boolean }> {
+  try {
+    const cached = typeof window !== "undefined" ? localStorage.getItem(CACHE_KEY) : null
+    if (cached) {
+      const { at, data } = JSON.parse(cached)
+      if (Date.now() - at < CACHE_MS && data?.categories?.length) return { catalog: data, live: true }
     }
+  } catch {}
+
+  try {
+    const res = await fetch(`${site.api}/commands`, { signal: AbortSignal.timeout(5000) })
+    if (!res.ok) throw new Error(String(res.status))
+    const data: Catalog = await res.json()
+    if (!data?.categories?.length) throw new Error("empty")
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }))
+    } catch {}
+    return { catalog: data, live: true }
+  } catch {
+    return { catalog: staticCatalog as Catalog, live: false }
   }
-  
-  const convertedData: CommandsResponse = {};
-  
-  for (const [category, commands] of Object.entries(staticCommandsData)) {
-    convertedData[category] = commands.map(cmd => ({
-      name: cmd.name,
-      brief: cmd.brief || null,
-      description: null,
-      permissions: null,
-      bot_permissions: null,
-      usage: null,
-      example: cmd.example || null
-    }));
-  }
-  
-  return convertedData;
 }
 
-export async function fetchCommands(): Promise<CommandsResponse> {
-  return globalCache.withGlobalCache<CommandsResponse>(
-    COMMANDS_CACHE_KEY,
-    async () => {
-      try {
-        const response = await fetch(API_ENDPOINT, {
-          signal: AbortSignal.timeout(5000)
-        });
-        
-        if (!response.ok) {
-          throw new Error(`API responded with status: ${response.status}`);
-        }
-        
-        return await response.json();
-      } catch (error) {
-        console.log('Using local commands fallback...');
-        
-        const cachedData = localStorage.getItem(COMMANDS_CACHE_KEY);
-        if (cachedData) {
-          try {
-            const { data } = JSON.parse(cachedData);
-            if (data && Object.keys(data).length > 0) {
-              return data;
-            }
-          } catch (e) {}
-        }
-        
-        return await loadStaticCommandsData();
-      }
-    },
-    CACHE_DURATION
-  );
-}
+export const staticTotal = (staticCatalog as Catalog).total
 
-export function refreshCommands(): void {
-  globalCache.clearCache(COMMANDS_CACHE_KEY);
+export function prettyPermission(p: string) {
+  return p.replace(/([a-z])([A-Z])/g, "$1 $2")
 }

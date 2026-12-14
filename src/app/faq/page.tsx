@@ -77,7 +77,7 @@ export default function FaqPage() {
             href="https://discord.gg/n6A3GPABX9"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-400 hover:text-blue-300 hover:underline transition-colors font-medium"
+            className="text-violet-400 hover:text-violet-300 hover:underline transition-colors font-medium"
           >
             Support Server
           </a>{" "}
@@ -92,9 +92,9 @@ export default function FaqPage() {
   const StaticSection = ({ section }: { section: FaqSection }) => (
     <section id={section.id} className="py-6 border-b border-white/10 last:border-b-0">
       <h2 className="text-xl md:text-2xl font-semibold mb-3 flex items-center gap-2 group">
-        <HelpCircle className="h-6 w-6 text-blue-400/80 shrink-0" />
+        <HelpCircle className="h-6 w-6 text-violet-400/80 shrink-0" />
         <span>{section.title}</span>
-        <span className="ml-2 text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity text-lg">#</span>
+        <span className="ml-2 text-violet-400 opacity-0 group-hover:opacity-100 transition-opacity text-lg">#</span>
       </h2>
       <div className="pl-8">{section.content}</div>
     </section>
@@ -112,13 +112,13 @@ export default function FaqPage() {
 
         {/* Progress bar */}
         <motion.div
-          className="fixed top-0 left-0 right-0 h-1 bg-blue-500 z-50 origin-left"
+          className="fixed top-0 left-0 right-0 h-1 bg-violet-500 z-50 origin-left"
           style={{ scaleX }}
         />
 
         <div className="z-10 w-full max-w-4xl mx-auto px-4 py-12 md:py-16">
           <div className="mb-8 md:mb-12 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500">
+            <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-violet-400 to-purple-500">
               Frequently Asked <span className="italic">Questions</span>
             </h1>
             <p className="text-white/60">Everything you need to know about lowest bot</p>
@@ -133,7 +133,7 @@ export default function FaqPage() {
                   <a
                     key={s.id}
                     href={`#${s.id}`}
-                    className="text-sm py-1 px-2 rounded hover:bg-white/5 transition-colors text-white/70 hover:text-blue-400"
+                    className="text-sm py-1 px-2 rounded hover:bg-white/5 transition-colors text-white/70 hover:text-violet-400"
                   >
                     {s.title}
                   </a>
@@ -155,7 +155,7 @@ export default function FaqPage() {
 
         {showScrollTop && (
           <button
-            className="fixed bottom-6 right-6 p-3 rounded-full bg-blue-500/80 backdrop-blur-sm text-white shadow-lg z-50 hover:bg-blue-500 transition-colors"
+            className="fixed bottom-6 right-6 p-3 rounded-full bg-violet-500/80 backdrop-blur-sm text-white shadow-lg z-50 hover:bg-violet-500 transition-colors"
             onClick={scrollToTop}
             aria-label="Scroll to top"
           >

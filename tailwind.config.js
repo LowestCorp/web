@@ -18,6 +18,19 @@ module.exports = {
     },
     extend: {
       colors: {
+        brand: {
+          50: "#f4f1fc",
+          100: "#e6dffa",
+          200: "#c4b5fd",
+          300: "#b39ce9",
+          400: "#9b7fe0",
+          500: "#7c5cbf",
+          600: "#654a9e",
+          700: "#4e3a7a",
+          800: "#2f2449",
+          900: "#1a1428",
+          950: "#0e0b16",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -51,6 +64,10 @@ module.exports = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+      },
+      fontFamily: {
+        display: ["var(--font-display)", "ui-sans-serif", "system-ui"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       borderRadius: {
         lg: "var(--radius)",

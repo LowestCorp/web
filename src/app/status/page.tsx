@@ -146,7 +146,7 @@ export default function StatusPage() {
       case 'identified':
         return 'text-orange-500';
       case 'monitoring':
-        return 'text-blue-500';
+        return 'text-violet-500';
       case 'resolved':
         return 'text-green-500';
       default:
@@ -228,10 +228,10 @@ export default function StatusPage() {
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="bg-blue-500/20 rounded-lg p-3 md:p-4 mb-4 md:mb-6"
+                  className="bg-violet-500/20 rounded-lg p-3 md:p-4 mb-4 md:mb-6"
                 >
                   <div className="flex items-center gap-2">
-                    <Info className="h-5 w-5 text-blue-400" />
+                    <Info className="h-5 w-5 text-violet-400" />
                     <p className="text-sm md:text-base">
                       Showing cached data. Unable to connect to the API for fresh data.
                     </p>

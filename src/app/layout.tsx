@@ -1,40 +1,42 @@
 import type React from "react"
-import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google"
 import "./globals.css"
 import { cn } from "@/lib/utils"
 import { Toaster } from "@/components/ui/toaster"
 
-const inter = Inter({ subsets: ["latin"] })
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
+const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700"] })
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" })
 
 export const metadata: Metadata = {
-  title: "lowest",
-  description: "a free discord bot giving you the resources to create a powerful and versatile community at the tip of your fingers.",
+  title: { default: "lowest", template: "%s · lowest" },
+  description:
+    "a free discord bot giving you the resources to create a powerful and versatile community at the tip of your fingers.",
   openGraph: {
     title: "lowest",
-    description: "a free discord bot giving you the resources to create a powerful and versatile community at the tip of your fingers.",
+    description:
+      "a free discord bot giving you the resources to create a powerful and versatile community at the tip of your fingers.",
     siteName: "lowest.pro",
     type: "website",
+    images: ["/lowest.png"],
   },
-  icons: {
-    icon: '/favicon.ico',
-    shortcut: '/favicon.ico',
-    apple: '/favicon.ico',
-  }
+  icons: { icon: "/favicon.ico", shortcut: "/favicon.ico", apple: "/lowest.png" },
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export const viewport: Viewport = {
+  themeColor: "#7c5cbf",
+  width: "device-width",
+  initialScale: 1,
+}
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="dark">
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
         <meta name="referrer" content="no-referrer" />
       </head>
-      <body className={cn(inter.className, "bg-black text-white min-h-screen")}>
+      <body className={cn(inter.className, inter.variable, display.variable, mono.variable, "bg-[#07060b] text-white min-h-screen antialiased")}>
         {children}
         <Toaster />
       </body>

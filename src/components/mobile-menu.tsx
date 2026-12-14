@@ -45,7 +45,7 @@ export function MobileMenu({ items }: MobileMenuProps) {
                   key={index}
                   href={item.href}
                   className={`px-4 py-3 hover:bg-white/10 transition-colors ${
-                    item.isActive ? "text-blue-400" : "text-white"
+                    item.isActive ? "text-violet-400" : "text-white"
                   }`}
                   onClick={toggleMenu}
                 >
@@ -54,7 +54,7 @@ export function MobileMenu({ items }: MobileMenuProps) {
               ))}
               <Link
                 href="/invite"
-                className="px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium transition-colors"
+                className="px-4 py-3 bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors"
                 onClick={toggleMenu}
               >
                 Add to Discord

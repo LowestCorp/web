@@ -530,7 +530,7 @@ const ContentSection: React.FC<{
     <div className="space-y-3">
       <div>
         <label className="block text-xs text-white/70 mb-1">
-          Message Content <span className="text-blue-400">(supports variables)</span>
+          Message Content <span className="text-violet-400">(supports variables)</span>
         </label>
         <textarea
           value={content || ""}
@@ -645,7 +645,7 @@ const EmbedForm: React.FC<{
           </div>
           <div>
             <label className="block text-xs text-white/70 mb-1">
-              Description <span className="text-blue-400">(supports variables)</span>
+              Description <span className="text-violet-400">(supports variables)</span>
             </label>
             <textarea
               name="description"
@@ -699,7 +699,7 @@ const EmbedForm: React.FC<{
               </div>
               <div>
                 <label className="block text-xs text-white/70 mb-1">
-                  Field Value <span className="text-blue-400">(supports variables)</span>
+                  Field Value <span className="text-violet-400">(supports variables)</span>
                 </label>
                 <textarea
                   value={field.value}
@@ -811,7 +811,7 @@ const EmbedForm: React.FC<{
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs text-white/70 mb-1">
-                Footer Text <span className="text-blue-400">(supports variables)</span>
+                Footer Text <span className="text-violet-400">(supports variables)</span>
               </label>
               <input
                 type="text"
@@ -892,7 +892,7 @@ const VariablesModal: React.FC<{
             <div className="space-y-2">
               {variables.filter(v => v.category === 'user').map((variable) => (
                 <div key={variable.name} className="p-2 bg-gray-800 rounded-md">
-                  <code className="text-blue-400 font-mono">{variable.name}</code>
+                  <code className="text-violet-400 font-mono">{variable.name}</code>
                   <p className="text-sm text-gray-300">{variable.description}</p>
                 </div>
               ))}
@@ -904,7 +904,7 @@ const VariablesModal: React.FC<{
             <div className="space-y-2">
               {variables.filter(v => v.category === 'lastfm').map((variable) => (
                 <div key={variable.name} className="p-2 bg-gray-800 rounded-md">
-                  <code className="text-blue-400 font-mono">{variable.name}</code>
+                  <code className="text-violet-400 font-mono">{variable.name}</code>
                   <p className="text-sm text-gray-300">{variable.description}</p>
                 </div>
               ))}
@@ -962,19 +962,19 @@ const CodeOutput: React.FC<{
           {generateEmbedCode(messageData)}
         </pre>
       </div>
-      <div className="mt-4 bg-blue-900/20 border border-blue-500/20 rounded-md p-3 flex items-start gap-2">
-        <AlertCircle className="h-4 w-4 text-blue-400 mt-0.5 flex-shrink-0" />
-        <div className="text-xs text-blue-300">
+      <div className="mt-4 bg-violet-900/20 border border-violet-500/20 rounded-md p-3 flex items-start gap-2">
+        <AlertCircle className="h-4 w-4 text-violet-400 mt-0.5 flex-shrink-0" />
+        <div className="text-xs text-violet-300">
           <p>Use this code with lowest bot commands that support embeds, such as:</p>
           <ul className="list-disc pl-4 mt-1 space-y-1">
             <li>
-              <code className="bg-blue-900/30 px-1 py-0.5 rounded">,embed {"{embed_code}"}</code>
+              <code className="bg-violet-900/30 px-1 py-0.5 rounded">,embed {"{embed_code}"}</code>
             </li>
             <li>
-              <code className="bg-blue-900/30 px-1 py-0.5 rounded">,welcome message {"{embed_code}"}</code>
+              <code className="bg-violet-900/30 px-1 py-0.5 rounded">,welcome message {"{embed_code}"}</code>
             </li>
             <li>
-              <code className="bg-blue-900/30 px-1 py-0.5 rounded">,boost message {"{embed_code}"}</code>
+              <code className="bg-violet-900/30 px-1 py-0.5 rounded">,boost message {"{embed_code}"}</code>
             </li>
           </ul>
         </div>
