@@ -1,288 +1,414 @@
 /**
- * Formato de script de lowest (lo entiende el bot con ,createembed, ,welcome, ,goodbye y ,boost).
+ * Scripts del builder en el mismo formato que bleed (el bot lo entiende con ,ce,
+ * ,welcome add, ,goodbye add, ,boost add, ,levels message y ,autoresponder add).
  *
- *   {content}Welcome {user.mention}!{/content}
- *   {container color=#7c5cbf}
- *     {section thumbnail={user.avatar}}### {guild.name}
- *     You made it, **{user.display_name}**{/section}
- *     {separator}
- *     {gallery}{media url=https://...}{/gallery}
- *     {buttons}{button label="Rules" url=https://...}{/buttons}
- *   {/container}
- *   {embed color=#7c5cbf}{title}Hi{/title}{field inline}Name || Value{/field}{/embed}
+ * Mensaje normal (embed + botones):
+ *   {embed}$v{color: #7c5cbf}$v{message: Hi {user.mention}}$v{title: Welcome}$v{description: ...}
+ *   $v{field: Name && Value && inline}$v{thumbnail: {user.avatar}}$v{footer: text && icon}$v{timestamp}
+ *   $v{button: green && Say hi && 👋 && reply: Hey {user.mention}!}
  *
- * Las variables ({user.mention}...) llevan punto, así que nunca chocan con las etiquetas.
+ * Components V2:
+ *   {container}{color: #7c5cbf}{content: Hello}{thumbnail: {user.avatar}}{/container}
+ *   {image: url && url}{separator}{button1}{button: gray && row && 1 && Click && && reply: Hi}
+ *   {select1}{select: 1 && Pick one && 1 && 1 && enabled}{option: 1 && Option && desc && && reply: ...}
  */
-import { Child, LinkButton, Message, Part, uid } from "./types"
-
-const BLOCK = ["content", "container", "text", "section", "gallery", "buttons", "embed", "title", "description", "author", "footer", "field"]
-const VOID = ["separator", "media", "button", "timestamp", "thumbnail", "image"]
-const TAGS = new Set([...BLOCK, ...VOID])
+import { Btn, BtnStyle, Child, Container, Embed, Message, Opt, Part, isV2, uid } from "./types"
+import { fromScript as fromLegacy } from "./legacy"
 
 /* ───────────── generar ───────────── */
 
-const q = (v: string) => (/^[^\s"{}]+$/.test(v) ? v : `"${v.replace(/"/g, "'")}"`)
-const attrs = (o: Record<string, string | boolean | undefined>) =>
-  Object.entries(o)
-    .filter(([, v]) => v !== undefined && v !== "" && v !== false)
-    .map(([k, v]) => (v === true ? ` ${k}` : ` ${k}=${q(String(v))}`))
-    .join("")
+const clean = (v?: string) => (v ?? "").trim()
 
-const button = (b: LinkButton) => `{button${attrs({ label: b.label, url: b.url, emoji: b.emoji })}}`
+/** Valor de un botón: style && [row && n &&] label && emoji && action */
+function btn(b: Btn, row?: number) {
+  const action = b.style === "link" ? clean(b.url) : b.reply ? `reply: ${b.reply}` : ""
+  const parts = [b.style, ...(row ? ["row", String(row)] : []), clean(b.label), ...(clean(b.emoji) ? [clean(b.emoji)] : []), action]
+  if (b.disabled) parts.push("disabled")
+  while (parts.length && parts[parts.length - 1] === "") parts.pop()
+  return parts.join(" && ").replace(/&&\s+&&/g, "&& &&")
+}
 
-function child(c: Child, pad: string): string {
+function child(c: Child, ctx: { row: number; select: number }): string[] {
   switch (c.type) {
     case "text":
-      return `${pad}{text}${c.content}{/text}`
+      return [`{content: ${c.content}}`]
     case "section":
-      return `${pad}{section${attrs({
-        thumbnail: c.thumbnail,
-        "button.label": c.button?.label,
-        "button.url": c.button?.url,
-        "button.emoji": c.button?.emoji,
-      })}}${c.content}{/section}`
+      if (c.button) return [`{content: ${c.content}}`, `{accessory: ${btn(c.button)}}`]
+      return [`{content: ${c.content}}`, `{thumbnail: ${clean(c.thumbnail)}}`]
     case "gallery":
-      return `${pad}{gallery}${c.items.map(m => `{media${attrs({ url: m.url, spoiler: m.spoiler })}}`).join("")}{/gallery}`
-    case "separator":
-      return `${pad}{separator${c.spacing === "large" ? " large" : ""}${c.divider ? "" : " invisible"}}`
-    case "buttons":
-      return `${pad}{buttons}${c.buttons.map(button).join("")}{/buttons}`
-  }
-}
-
-export function toScript(msg: Message): string {
-  const out: string[] = []
-  if (msg.content.trim()) out.push(`{content}${msg.content}{/content}`)
-  for (const p of msg.parts) {
-    if (p.type === "container") {
-      out.push(`{container${attrs({ color: p.color })}}`)
-      for (const c of p.children) out.push(child(c, "  "))
-      out.push("{/container}")
-    } else if (p.type === "embed") {
-      const lines = [`{embed${attrs({ color: p.color, url: p.url })}}`]
-      if (p.author?.name) lines.push(`  {author${attrs({ icon: p.author.icon, url: p.author.url })}}${p.author.name}{/author}`)
-      if (p.title) lines.push(`  {title}${p.title}{/title}`)
-      if (p.description) lines.push(`  {description}${p.description}{/description}`)
-      for (const f of p.fields) lines.push(`  {field${f.inline ? " inline" : ""}}${f.name} || ${f.value}{/field}`)
-      if (p.thumbnail) lines.push(`  {thumbnail url=${q(p.thumbnail)}}`)
-      if (p.image) lines.push(`  {image url=${q(p.image)}}`)
-      if (p.footer?.text) lines.push(`  {footer${attrs({ icon: p.footer.icon })}}${p.footer.text}{/footer}`)
-      if (p.timestamp) lines.push("  {timestamp}")
-      lines.push("{/embed}")
-      out.push(lines.join("\n"))
-    } else {
-      out.push(child(p, ""))
+      return [`{image: ${c.items.map(i => clean(i.url)).join(" && ")}}`]
+    case "separator": {
+      const opts = [c.spacing === "large" ? "large" : "", c.divider ? "" : "invisible"].filter(Boolean)
+      return [opts.length ? `{separator: ${opts.join(" && ")}}` : "{separator}"]
+    }
+    case "buttons": {
+      const n = ++ctx.row
+      return [`{button${n}}`, ...c.buttons.map(b => `{button: ${btn(b, n)}}`)]
+    }
+    case "select": {
+      const n = ++ctx.select
+      return [
+        `{select${n}}`,
+        `{select: ${n} && ${clean(c.placeholder)} && ${c.min} && ${c.max} && ${c.disabled ? "disabled" : "enabled"}}`.replace(/&&\s+&&/g, "&& &&"),
+        ...c.options.map((o, i) => {
+          const parts = [String(i + 1), clean(o.label), clean(o.description), clean(o.emoji)]
+          if (o.reply) parts.push(`reply: ${o.reply}`)
+          while (parts.length > 2 && parts[parts.length - 1] === "") parts.pop()
+          return `{option: ${parts.join(" && ").replace(/&&\s+&&/g, "&& &&")}}`
+        }),
+      ]
     }
   }
-  return out.join("\n")
 }
 
-/* ───────────── leer ───────────── */
-
-interface Node {
-  tag: string
-  attrs: Record<string, string | true>
-  children: (Node | string)[]
-}
-
-function parseAttrs(raw: string) {
-  const out: Record<string, string | true> = {}
-  const re = /([\w.]+)(?:=(?:"([^"]*)"|(\{[^}]*\}|[^\s}]+)))?/g
-  let m
-  while ((m = re.exec(raw))) out[m[1]] = m[2] ?? m[3] ?? true
+function embed(e: Embed, content?: string): string[] {
+  const out = ["{embed}"]
+  const add = (s: string) => out.push(`$v${s}`)
+  if (clean(e.color)) add(`{color: ${e.color}}`)
+  if (content && clean(content)) add(`{message: ${content}}`)
+  if (e.author && clean(e.author.name)) add(`{author: ${[e.author.name, clean(e.author.icon), clean(e.author.url)].filter((v, i, a) => v || a.slice(i).some(Boolean)).join(" && ")}}`)
+  if (clean(e.title)) add(`{title: ${e.title}}`)
+  if (clean(e.url)) add(`{url: ${e.url}}`)
+  if (clean(e.description)) add(`{description: ${e.description}}`)
+  for (const f of e.fields) add(`{field: ${f.name} && ${f.value}${f.inline ? " && inline" : ""}}`)
+  if (clean(e.thumbnail)) add(`{thumbnail: ${e.thumbnail}}`)
+  if (clean(e.image)) add(`{image: ${e.image}}`)
+  if (e.footer && clean(e.footer.text)) add(`{footer: ${e.footer.text}${clean(e.footer.icon) ? ` && ${e.footer.icon}` : ""}}`)
+  if (e.timestamp) add("{timestamp}")
   return out
 }
 
-/** Convierte el texto en un árbol de etiquetas. Lo que no es etiqueta queda como texto. */
-export function parseTree(src: string): Node {
-  const root: Node = { tag: "root", attrs: {}, children: [] }
-  const stack: Node[] = [root]
-  let i = 0
-  let text = ""
+/** Líneas del script (para mostrarlo); `toScript` las une sin saltos. */
+export function scriptLines(msg: Message): string[] {
+  if (!msg.parts.length) return clean(msg.content) ? [msg.content] : []
 
-  const flush = () => {
-    if (text) stack[stack.length - 1].children.push(text)
-    text = ""
+  if (isV2(msg)) {
+    const ctx = { row: 0, select: 0 }
+    const out: string[] = []
+    for (const p of msg.parts) {
+      if (p.type === "container") {
+        out.push("{container}")
+        if (clean(p.color)) out.push(`{color: ${p.color}}`)
+        if (p.spoiler) out.push("{spoiler}")
+        for (const c of p.children) out.push(...child(c, ctx))
+        out.push("{/container}")
+      } else if (p.type !== "embed" && p.type !== "button") out.push(...child(p, ctx))
+    }
+    return out
   }
 
+  const embeds = msg.parts.filter((p): p is Embed => p.type === "embed")
+  const buttons = msg.parts.filter(p => p.type === "button").map(p => (p as { button: Btn }).button)
+  const out: string[] = []
+  if (!embeds.length) out.push("{embed}", ...(clean(msg.content) ? [`$v{message: ${msg.content}}`] : []))
+  embeds.forEach((e, i) => out.push(...embed(e, i === 0 ? msg.content : undefined)))
+  for (const b of buttons) out.push(`$v{button: ${btn(b)}}`)
+  return out
+}
+
+export const toScript = (msg: Message) => scriptLines(msg).join("")
+
+/* ───────────── leer ───────────── */
+
+interface Token {
+  name: string
+  value: string | null
+}
+
+export function tokenize(src: string): Token[] {
+  const out: Token[] = []
+  let i = 0
+  let text = ""
+  const pushText = () => {
+    if (text.trim()) out.push({ name: "#text", value: text.trim() })
+    text = ""
+  }
   while (i < src.length) {
+    if (src.startsWith("$v{", i)) {
+      i += 2
+      continue
+    }
     if (src[i] === "{") {
-      const m = /^\{(\/?)([a-z]+)((?:\s+[\w.]+(?:=(?:"[^"]*"|\{[^}]*\}|[^\s}]+))?)*)\s*\}/.exec(src.slice(i))
-      if (m && TAGS.has(m[2])) {
-        const [whole, closing, tag, rawAttrs] = m
-        flush()
-        if (closing) {
-          // Cerrar hasta encontrar la etiqueta (tolerante con scripts mal cerrados).
-          const idx = stack.map(n => n.tag).lastIndexOf(tag)
-          if (idx > 0) stack.length = idx
-        } else {
-          const node: Node = { tag, attrs: parseAttrs(rawAttrs), children: [] }
-          stack[stack.length - 1].children.push(node)
-          if (BLOCK.includes(tag)) stack.push(node)
+      const m = /^\{(\/?[a-z_]+\d*)\s*(:|\})/.exec(src.slice(i, i + 40))
+      if (m) {
+        pushText()
+        if (m[2] === "}") {
+          out.push({ name: m[1], value: null })
+          i += m[0].length
+          continue
         }
-        i += whole.length
+        let j = i + m[0].length
+        let depth = 1
+        while (j < src.length && depth) {
+          if (src[j] === "{") depth++
+          else if (src[j] === "}") depth--
+          if (depth) j++
+        }
+        out.push({ name: m[1], value: src.slice(i + m[0].length, j).replace(/^ /, "").replace(/↵/g, "\n") })
+        i = j + 1
         continue
       }
     }
     text += src[i++]
   }
-  flush()
-  return root
-}
-
-const textOf = (n: Node): string => n.children.map(c => (typeof c === "string" ? c : `{${c.tag}}${textOf(c)}{/${c.tag}}`)).join("")
-const trim = (s: string) => s.replace(/^\s*\n/, "").replace(/\n\s*$/, "")
-const str = (v: string | true | undefined) => (typeof v === "string" ? v : undefined)
-
-function linkButton(n: Node, prefix = ""): LinkButton | undefined {
-  const label = str(n.attrs[`${prefix}label`])
-  const url = str(n.attrs[`${prefix}url`])
-  if (!label && !url) return undefined
-  return { label: label || "Link", url: url || "", emoji: str(n.attrs[`${prefix}emoji`]) }
-}
-
-function toChild(n: Node): Child | null {
-  switch (n.tag) {
-    case "text":
-      return { id: uid(), type: "text", content: trim(textOf(n)) }
-    case "section":
-      return {
-        id: uid(),
-        type: "section",
-        content: trim(textOf(n)),
-        thumbnail: str(n.attrs.thumbnail),
-        button: linkButton(n, "button."),
-      }
-    case "gallery":
-      return {
-        id: uid(),
-        type: "gallery",
-        items: n.children
-          .filter((c): c is Node => typeof c !== "string" && c.tag === "media")
-          .map(c => ({ url: str(c.attrs.url) || "", spoiler: c.attrs.spoiler === true })),
-      }
-    case "separator":
-      return { id: uid(), type: "separator", divider: !("invisible" in n.attrs), spacing: "large" in n.attrs ? "large" : "small" }
-    case "buttons":
-      return {
-        id: uid(),
-        type: "buttons",
-        buttons: n.children
-          .filter((c): c is Node => typeof c !== "string" && c.tag === "button")
-          .map(c => linkButton(c)!)
-          .filter(Boolean),
-      }
-    default:
-      return null
-  }
-}
-
-export function fromScript(src: string): Message {
-  const root = parseTree(src)
-  const msg: Message = { content: "", parts: [] }
-  let loose = ""
-
-  for (const n of root.children) {
-    if (typeof n === "string") {
-      loose += n
-      continue
-    }
-    if (n.tag === "content") msg.content = trim(textOf(n))
-    else if (n.tag === "container") {
-      msg.parts.push({
-        id: uid(),
-        type: "container",
-        color: str(n.attrs.color),
-        children: n.children.filter((c): c is Node => typeof c !== "string").map(toChild).filter(Boolean) as Child[],
-      })
-    } else if (n.tag === "embed") {
-      const get = (tag: string) => n.children.find((c): c is Node => typeof c !== "string" && c.tag === tag)
-      const author = get("author")
-      const footer = get("footer")
-      msg.parts.push({
-        id: uid(),
-        type: "embed",
-        color: str(n.attrs.color),
-        url: str(n.attrs.url),
-        title: get("title") ? trim(textOf(get("title")!)) : undefined,
-        description: get("description") ? trim(textOf(get("description")!)) : undefined,
-        author: author ? { name: trim(textOf(author)), icon: str(author.attrs.icon), url: str(author.attrs.url) } : undefined,
-        footer: footer ? { text: trim(textOf(footer)), icon: str(footer.attrs.icon) } : undefined,
-        thumbnail: str(get("thumbnail")?.attrs.url),
-        image: str(get("image")?.attrs.url),
-        timestamp: Boolean(get("timestamp")),
-        fields: n.children
-          .filter((c): c is Node => typeof c !== "string" && c.tag === "field")
-          .map(f => {
-            const [name, ...rest] = textOf(f).split("||")
-            return { name: name.trim(), value: rest.join("||").trim(), inline: f.attrs.inline === true }
-          }),
-      })
-    } else {
-      const c = toChild(n)
-      if (c) msg.parts.push(c)
-    }
-  }
-
-  // Texto suelto sin etiquetas = contenido del mensaje.
-  if (!msg.content && loose.trim()) msg.content = loose.trim()
-  return msg
-}
-
-/* ───────────── problemas ───────────── */
-
-export function problems(msg: Message): string[] {
-  const out: string[] = []
-  const hasEmbed = msg.parts.some(p => p.type === "embed")
-  const hasV2 = msg.parts.some(p => p.type !== "embed")
-  if (hasEmbed && hasV2) out.push("Embeds can't be mixed with Components V2 parts in one message")
-  if (hasV2 && msg.content.trim()) out.push("Message text is ignored with Components V2 — use a Text part instead")
-  if (!msg.content.trim() && !msg.parts.length) out.push("The message is empty")
-  if (msg.parts.filter(p => p.type === "embed").length > 10) out.push("A message can have at most 10 embeds")
-  const walk = (cs: Child[], where: string) =>
-    cs.forEach(c => {
-      if ((c.type === "text" || c.type === "section") && !c.content.trim()) out.push(`${where}: a ${c.type} is empty`)
-      if (c.type === "gallery" && !c.items.some(i => i.url)) out.push(`${where}: a gallery has no images`)
-      if (c.type === "buttons" && c.buttons.some(b => !b.url)) out.push(`${where}: a button is missing its link`)
-      if (c.type === "buttons" && c.buttons.length > 5) out.push(`${where}: a row can have at most 5 buttons`)
-    })
-  msg.parts.forEach((p, i) => {
-    if (p.type === "container") {
-      if (!p.children.length) out.push(`Container ${i + 1} is empty`)
-      walk(p.children, `Container ${i + 1}`)
-    } else if (p.type !== "embed") walk([p], "Message")
-  })
+  pushText()
   return out
 }
 
-export function charCount(msg: Message): number {
+const split = (v: string | null) => String(v ?? "").split(/\s*&&\s*/).map(x => x.trim())
+const STYLES: Record<string, BtnStyle> = {
+  blurple: "blurple", primary: "blurple", blue: "blurple",
+  gray: "gray", grey: "gray", secondary: "gray",
+  green: "green", success: "green",
+  red: "red", danger: "red",
+  link: "link",
+}
+const isUrl = (v: string) => /^https?:\/\//.test(v) || /^\{[a-z_.]+\}$/.test(v)
+
+function parseBtn(value: string | null): Btn {
+  let p = split(value)
+  const style = STYLES[(p.shift() || "gray").toLowerCase()] ?? "gray"
+  if (p[0] === "row") p = p.slice(2)
+  const b: Btn = { id: uid(), style, label: p.shift() || "" }
+  for (const raw of p) {
+    if (!raw) continue
+    if (/^reply\s*:/i.test(raw)) b.reply = raw.replace(/^reply\s*:\s*/i, "")
+    else if (/^https?:\/\//.test(raw)) (b.url = raw), (b.style = "link")
+    else if (raw === "disabled") b.disabled = true
+    else if (raw !== "enabled") b.emoji = raw
+  }
+  return b
+}
+
+/** ¿Parece un script de bleed? */
+export const isBleedScript = (src: string) =>
+  src.includes("$v{") || (/\{(embed|message|content|title|description|image|thumbnail|button|select\d*|option|separator|color|field|author|footer)\s*[:}]/.test(src) && !/\{\/(content|text|section|embed)\}/.test(src))
+
+export function fromScript(src: string): Message {
+  src = String(src || "").trim()
+  if (!src) return { content: "", parts: [] }
+  if (!isBleedScript(src)) {
+    if (/\{(content|container|text|section|gallery|buttons|embed)[\s}]/.test(src)) return fromLegacy(src)
+    return { content: src, parts: [] }
+  }
+
+  const tokens = tokenize(src)
+  const v2 = tokens.some(t => ["container", "content", "separator", "select", "option", "accessory"].includes(t.name) || /^(button|select)\d+$/.test(t.name)) && !tokens.some(t => t.name === "embed")
+
+  if (!v2) {
+    const msg: Message = { content: "", parts: [] }
+    let e: Embed | null = null
+    const cur = () => (e ??= { id: uid(), type: "embed", fields: [] })
+    const flush = () => {
+      if (e && (e.title || e.description || e.author || e.footer || e.fields.length || e.image || e.thumbnail)) msg.parts.push(e)
+      e = null
+    }
+    const buttons: Btn[] = []
+    for (const { name, value } of tokens) {
+      const p = split(value)
+      switch (name) {
+        case "embed":
+          flush()
+          break
+        case "message":
+        case "#text":
+          msg.content = value ?? ""
+          break
+        case "color":
+          cur().color = value ?? undefined
+          break
+        case "author":
+          cur().author = { name: p[0], icon: p[1] || undefined, url: p[2] || undefined }
+          break
+        case "title":
+          cur().title = value ?? ""
+          break
+        case "url":
+          cur().url = value ?? ""
+          break
+        case "description":
+          cur().description = value ?? ""
+          break
+        case "field":
+          cur().fields.push({ id: uid(), name: p[0] || "", value: p[1] || "", inline: p[2] === "inline" })
+          break
+        case "thumbnail":
+          cur().thumbnail = value ?? ""
+          break
+        case "image":
+          cur().image = value ?? ""
+          break
+        case "footer":
+          cur().footer = { text: p[0] || "", icon: p[1] || undefined }
+          break
+        case "timestamp":
+          cur().timestamp = true
+          break
+        case "button":
+          buttons.push(parseBtn(value))
+          break
+      }
+    }
+    flush()
+    for (const b of buttons) msg.parts.push({ id: uid(), type: "button", button: b })
+    return msg
+  }
+
+  const msg: Message = { content: "", parts: [] }
+  let box: Container | null = null
+  let row: Extract<Child, { type: "buttons" }> | null = null
+  let select: Extract<Child, { type: "select" }> | null = null
+  let last: Extract<Child, { type: "text" | "section" }> | null = null
+  const push = (c: Child) => (box ? box.children.push(c) : msg.parts.push(c))
+
+  for (const { name, value } of tokens) {
+    if (name === "container") {
+      box = { id: uid(), type: "container", children: [] }
+      msg.parts.push(box)
+      row = select = last = null
+      continue
+    }
+    if (name === "/container") {
+      box = row = select = last = null
+      continue
+    }
+    if (name === "color" && box) {
+      box.color = value ?? undefined
+      continue
+    }
+    if (name === "spoiler" && box) {
+      box.spoiler = true
+      continue
+    }
+    if (name === "content" || name === "message" || name === "#text") {
+      last = { id: uid(), type: "text", content: value ?? "" }
+      push(last)
+      row = select = null
+      continue
+    }
+    if (name === "thumbnail") {
+      if (last) Object.assign(last, { type: "section", thumbnail: split(value)[0] || "" })
+      continue
+    }
+    if (name === "accessory") {
+      if (last) Object.assign(last, { type: "section", button: parseBtn(value) })
+      continue
+    }
+    last = null
+    if (name === "image" || name === "gallery") {
+      push({ id: uid(), type: "gallery", items: split(value).map(url => ({ id: uid(), url })) })
+      row = select = null
+    } else if (name === "separator") {
+      const p = split(value)
+      push({ id: uid(), type: "separator", spacing: p.includes("large") ? "large" : "small", divider: !p.includes("invisible") })
+      row = select = null
+    } else if (/^button\d*$/.test(name) && value === null) {
+      row = { id: uid(), type: "buttons", buttons: [] }
+      push(row)
+      select = null
+    } else if (name === "button") {
+      if (!row || row.buttons.length >= 5) {
+        row = { id: uid(), type: "buttons", buttons: [] }
+        push(row)
+      }
+      row.buttons.push(parseBtn(value))
+    } else if (name === "select") {
+      const p = split(value)
+      select = { id: uid(), type: "select", placeholder: p[1] || "", min: Number(p[2]) || 1, max: Number(p[3]) || 1, disabled: p[4] === "disabled", options: [] }
+      push(select)
+      row = null
+    } else if (name === "option" && select) {
+      const p = split(value).slice(1)
+      let reply: string | undefined
+      const rest = p.filter(x => (/^reply\s*:/i.test(x) ? ((reply = x.replace(/^reply\s*:\s*/i, "")), false) : true))
+      const o: Opt = { id: uid(), label: rest[0] || "Option", description: rest[1] || undefined, emoji: rest[2] || undefined, reply }
+      select.options.push(o)
+    }
+  }
+  return msg
+}
+
+/* ───────────── utilidades ───────────── */
+
+/** Caracteres "visibles" (texto que Discord cuenta). */
+export function charCount(msg: Message) {
   let n = msg.content.length
-  const c = (x: Child) => (x.type === "text" || x.type === "section" ? x.content.length : 0)
+  const btn = (b?: Btn) => (b ? b.label.length : 0)
+  const count = (c: Child) => {
+    if (c.type === "text") n += c.content.length
+    if (c.type === "section") n += c.content.length + btn(c.button)
+    if (c.type === "buttons") c.buttons.forEach(b => (n += btn(b)))
+    if (c.type === "select") c.options.forEach(o => (n += o.label.length + (o.description?.length ?? 0)))
+  }
   for (const p of msg.parts) {
-    if (p.type === "container") n += p.children.reduce((a, x) => a + c(x), 0)
-    else if (p.type === "embed") n += (p.title?.length || 0) + (p.description?.length || 0) + p.fields.reduce((a, f) => a + f.name.length + f.value.length, 0)
-    else n += c(p as Child)
+    if (p.type === "container") p.children.forEach(count)
+    else if (p.type === "embed")
+      n += (p.title?.length ?? 0) + (p.description?.length ?? 0) + (p.author?.name.length ?? 0) + (p.footer?.text.length ?? 0) + p.fields.reduce((a, f) => a + f.name.length + f.value.length, 0)
+    else if (p.type === "button") n += btn(p.button)
+    else count(p)
   }
   return n
 }
 
-/* ───────────── compartir ───────────── */
-
-export async function encodeShare(msg: Message): Promise<string> {
-  const bytes = new TextEncoder().encode(toScript(msg))
-  const cs = new CompressionStream("deflate-raw")
-  const buf = await new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer()
-  return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+export interface Problem {
+  id: string
+  text: string
 }
 
-export async function decodeShare(code: string): Promise<Message | null> {
+/** Lo que Discord rechazaría (se muestra en rojo en el esquema). */
+export function problems(msg: Message): Problem[] {
+  const out: Problem[] = []
+  const linkOk = (v?: string) => !!v && isUrl(v.trim())
+  const checkBtn = (id: string, b: Btn) => {
+    if (!b.label.trim() && !b.emoji) out.push({ id, text: "Give the button a label or an emoji" })
+    if (b.style === "link" && !linkOk(b.url)) out.push({ id, text: "Give the button a link" })
+  }
+  const checkChild = (c: Child) => {
+    if (c.type === "text" && !c.content.trim()) out.push({ id: c.id, text: "Is empty" })
+    if (c.type === "section") {
+      if (!c.content.trim()) out.push({ id: c.id, text: "Is empty" })
+      if (c.button) checkBtn(c.id, c.button)
+      else if (!linkOk(c.thumbnail)) out.push({ id: c.id, text: "Give the image's link" })
+    }
+    if (c.type === "gallery" && !c.items.some(i => linkOk(i.url))) out.push({ id: c.id, text: "Give at least one link" })
+    if (c.type === "buttons") {
+      if (!c.buttons.length) out.push({ id: c.id, text: "Add a button" })
+      c.buttons.forEach(b => checkBtn(c.id, b))
+    }
+    if (c.type === "select" && !c.options.length) out.push({ id: c.id, text: "Add an option" })
+  }
+  for (const p of msg.parts) {
+    if (p.type === "container") {
+      if (!p.children.length) out.push({ id: p.id, text: "Is empty" })
+      p.children.forEach(checkChild)
+    } else if (p.type === "embed") {
+      if (!(p.title || p.description || p.author?.name || p.footer?.text || p.fields.length || p.image || p.thumbnail)) out.push({ id: p.id, text: "Is empty" })
+      if (p.image && !linkOk(p.image)) out.push({ id: p.id, text: "The image needs a link" })
+      if (p.thumbnail && !linkOk(p.thumbnail)) out.push({ id: p.id, text: "The thumbnail needs a link" })
+    } else if (p.type === "button") checkBtn(p.id, p.button)
+    else checkChild(p)
+  }
+  return out
+}
+
+/* Enlace para compartir: script comprimido en el hash (#s=...). */
+async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionStream) {
+  const res = new Response(new Blob([data]).stream().pipeThrough(stream))
+  return new Uint8Array(await res.arrayBuffer())
+}
+const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+const unb64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))
+
+export async function encodeShare(msg: Message) {
+  return b64(await pipe(new TextEncoder().encode(toScript(msg)), new CompressionStream("deflate-raw")))
+}
+
+export async function decodeShare(hash: string): Promise<Message | null> {
   try {
-    const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"))
-    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0))
-    const ds = new DecompressionStream("deflate-raw")
-    const text = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).text()
-    return fromScript(text)
+    return fromScript(new TextDecoder().decode(await pipe(unb64(hash), new DecompressionStream("deflate-raw"))))
   } catch {
     return null
   }
 }
+
+export type { Part }

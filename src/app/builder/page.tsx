@@ -77,7 +77,7 @@ export default function BuilderLanding() {
                   autoFocus
                   value={script}
                   onChange={e => setScript(e.target.value)}
-                  placeholder="{container}…{/container}"
+                  placeholder="{embed}$v{title: ...}"
                   className="mt-3 min-h-[80px] flex-1 resize-none rounded-lg border border-white/[0.08] bg-black/30 p-2 font-mono text-xs outline-none focus:border-brand-400/50"
                 />
                 <button onClick={openScript} className="mt-2 rounded-lg bg-brand-500 py-2 text-sm font-medium hover:bg-brand-400">
@@ -87,7 +87,7 @@ export default function BuilderLanding() {
             ) : (
               <button onClick={() => setImporting(true)} className="mt-auto text-left">
                 <h2 className="font-display text-lg font-semibold">Import script</h2>
-                <p className="mt-1 text-sm text-white/45">Paste a script from ,createembed or a welcome message.</p>
+                <p className="mt-1 text-sm text-white/45">Paste a script from ,ce, a welcome message or bleed.</p>
               </button>
             )}
           </div>

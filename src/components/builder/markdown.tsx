@@ -6,7 +6,7 @@ import { ALL_VARIABLES } from "@/lib/builder/variables"
 /** Markdown de Discord (lo justo para la vista previa) con variables resaltadas. */
 function inline(text: string, key = 0): React.ReactNode[] {
   const out: React.ReactNode[] = []
-  const re = /(\{[a-z_]+\.[a-z_]+\})|(\*\*\*[^*]+\*\*\*)|(\*\*[^*]+\*\*)|(__[^_]+__)|(\*[^*\n]+\*|_[^_\n]+_)|(~~[^~]+~~)|(`[^`]+`)|(\[[^\]]+\]\([^)]+\))|(\|\|[^|]+\|\|)|(<[@#][!&]?\d+>)|(https?:\/\/\S+)/g
+  const re = /(\{(?:[a-z_]+\.[a-z_]+|user|level)\})|(\*\*\*[^*]+\*\*\*)|(\*\*[^*]+\*\*)|(__[^_]+__)|(\*[^*\n]+\*|_[^_\n]+_)|(~~[^~]+~~)|(`[^`]+`)|(\[[^\]]+\]\([^)]+\))|(\|\|[^|]+\|\|)|(<[@#][!&]?\d+>)|(https?:\/\/\S+)/g
   let last = 0
   let m: RegExpExecArray | null
   let i = 0
@@ -18,7 +18,7 @@ function inline(text: string, key = 0): React.ReactNode[] {
       const v = ALL_VARIABLES.find(x => `{${x.key}}` === t)
       out.push(
         <span key={k} className="rounded bg-brand-500/25 px-1 text-brand-100" title={v?.description}>
-          {v && (t.includes("mention") || t.includes("owner")) ? v.example : t}
+          {v && /mention|owner|display_name|^\{user\.name|^\{guild\.name|count/.test(t) ? v.example : t}
         </span>,
       )
     } else if (m[2]) out.push(<strong key={k}><em>{inline(t.slice(3, -3), i)}</em></strong>)

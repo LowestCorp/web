@@ -673,6 +673,32 @@
           "disabled": false
         },
         {
+          "name": "ce",
+          "aliases": [
+            "createembed",
+            "script",
+            "sendembed",
+            "embedcreate"
+          ],
+          "category": "utility",
+          "description": "Send a message made with the builder (lowest.pro/builder)",
+          "usage": "ce [channel] <script>",
+          "example": "ce {embed}$v{title: Hello {user.name}}$v{description: Welcome to {guild.name}}",
+          "parameters": [
+            "channel",
+            "script"
+          ],
+          "permissions": [
+            "ManageMessages"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
           "name": "clearavatars",
           "aliases": [
             "clearavh",
@@ -749,31 +775,6 @@
               "description": "Reset avatar, banner and bio of this server"
             }
           ],
-          "disabled": false
-        },
-        {
-          "name": "createembed",
-          "aliases": [
-            "ce",
-            "script",
-            "sendembed"
-          ],
-          "category": "utility",
-          "description": "Send a message made with the builder (lowest.pro/builder)",
-          "usage": "createembed [channel] <script>",
-          "example": "createembed #rules {container}{text}### Rules{/text}{/container}",
-          "parameters": [
-            "channel",
-            "script"
-          ],
-          "permissions": [
-            "ManageMessages"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [],
           "disabled": false
         },
         {
@@ -1229,42 +1230,121 @@
           "disabled": false
         },
         {
-          "name": "voicemaster",
-          "aliases": [],
+          "name": "voice",
+          "aliases": [
+            "vc"
+          ],
           "category": "utility",
-          "description": "Configure Voice Master",
-          "usage": "voicemaster",
-          "example": null,
-          "parameters": [],
+          "description": "Manage your VoiceMaster channel",
+          "usage": "voice [subcommand]",
+          "example": "voice rename Gaming",
+          "parameters": [
+            "subcommand"
+          ],
+          "permissions": [],
+          "cooldown": 2000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "voicemaster",
+          "aliases": [
+            "vm"
+          ],
+          "category": "utility",
+          "description": "Configure and manage VoiceMaster",
+          "usage": "voicemaster <subcommand>",
+          "example": "vm setup",
+          "parameters": [
+            "subcommand",
+            "options"
+          ],
           "permissions": [],
           "cooldown": 3000,
-          "type": "slash",
-          "prefix": false,
+          "type": "hybrid",
+          "prefix": true,
           "slash": true,
           "subcommands": [
             {
               "name": "voicemaster setup",
-              "description": "Create a voice channel system"
+              "description": ""
+            },
+            {
+              "name": "voicemaster unseteup",
+              "description": ""
             },
             {
               "name": "voicemaster remove",
-              "description": "Delete currently configured system"
+              "description": ""
+            },
+            {
+              "name": "voicemaster refresh",
+              "description": ""
+            },
+            {
+              "name": "voicemaster bitrate",
+              "description": ""
+            },
+            {
+              "name": "voicemaster category",
+              "description": ""
+            },
+            {
+              "name": "voicemaster name",
+              "description": ""
+            },
+            {
+              "name": "voicemaster region",
+              "description": ""
+            },
+            {
+              "name": "voicemaster savesettings",
+              "description": ""
+            },
+            {
+              "name": "voicemaster purge",
+              "description": ""
+            },
+            {
+              "name": "voicemaster blacklist",
+              "description": ""
+            },
+            {
+              "name": "voicemaster unblacklist",
+              "description": ""
+            },
+            {
+              "name": "voicemaster blacklisted",
+              "description": ""
+            },
+            {
+              "name": "voicemaster preset",
+              "description": ""
+            },
+            {
+              "name": "voicemaster unsetup",
+              "description": "Remove the VoiceMaster configuration"
             }
           ],
           "disabled": false
         },
         {
           "name": "whois",
-          "aliases": [],
+          "aliases": [
+            "profile"
+          ],
           "category": "utility",
-          "description": "Display a user's detailed profile",
+          "description": "Display a user's detailed profile.",
           "usage": "whois",
           "example": null,
           "parameters": [],
           "permissions": [],
-          "cooldown": 3000,
-          "type": "slash",
-          "prefix": false,
+          "cooldown": 3,
+          "type": "hybrid",
+          "prefix": true,
           "slash": true,
           "subcommands": [],
           "disabled": false
@@ -1719,120 +1799,118 @@
       "label": "Music",
       "commands": [
         {
-          "name": "clearqueue",
+          "name": "autoplay",
           "aliases": [
-            "cq",
-            "clearcola",
-            "limpiar",
-            "clear"
+            "ap"
           ],
           "category": "music",
-          "description": "Clear every track in the queue",
-          "usage": "clearqueue",
-          "example": null,
+          "description": "Play similar songs when the queue ends",
+          "usage": "autoplay [on|off]",
+          "example": "autoplay on",
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [],
           "disabled": false
         },
         {
-          "name": "filters",
+          "name": "disconnect",
           "aliases": [
-            "filter",
-            "filtro",
-            "filtros",
-            "fx"
+            "dc",
+            "leave",
+            "stop"
           ],
           "category": "music",
-          "description": "Apply an audio filter (bassboost, nightcore, 8d...)",
-          "usage": "filters [filter]",
-          "example": "filters nightcore",
+          "description": "Stop the music and leave the voice channel",
+          "usage": "disconnect",
+          "example": "disconnect",
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "filter",
+          "aliases": [
+            "filters",
+            "fx"
+          ],
+          "category": "music",
+          "description": "Apply an audio filter to the music",
+          "usage": "filter <off|bassboost|nightcore|vaporwave|8d|tremolo|vibrato|karaoke|soft>",
+          "example": "filter nightcore",
+          "parameters": [
+            "filter"
+          ],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
           "subcommands": [],
           "disabled": false
         },
         {
           "name": "history",
           "aliases": [
-            "historial",
-            "recientes"
+            "recentlyplayed"
           ],
           "category": "music",
-          "description": "Show the recently played tracks",
+          "description": "Show the songs that played recently",
           "usage": "history",
-          "example": null,
+          "example": "history",
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [],
           "disabled": false
         },
         {
           "name": "loop",
           "aliases": [
-            "repeat",
-            "repetir",
-            "bucle"
+            "repeat"
           ],
           "category": "music",
-          "description": "Loop the current track or the whole queue",
+          "description": "Loop the song or the queue",
           "usage": "loop [off|track|queue]",
-          "example": "loop queue",
+          "example": "loop track",
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [],
           "disabled": false
         },
         {
           "name": "lyrics",
           "aliases": [
-            "letra",
-            "letras"
+            "ly",
+            "letra"
           ],
           "category": "music",
           "description": "Get the lyrics of the current song or any song",
           "usage": "lyrics [song]",
           "example": "lyrics blinding lights",
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "move",
-          "aliases": [
-            "mover"
+          "parameters": [
+            "query"
           ],
-          "category": "music",
-          "description": "Move a track to another position in the queue",
-          "usage": "move <from> <to>",
-          "example": "move 5 1",
-          "parameters": [],
           "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
+          "cooldown": 4000,
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [],
           "disabled": false
         },
@@ -1841,36 +1919,34 @@
           "aliases": [
             "np",
             "current",
-            "ahora"
+            "playing"
           ],
           "category": "music",
-          "description": "Show the track that's playing right now",
+          "description": "Show the song that is playing",
           "usage": "nowplaying",
-          "example": null,
+          "example": "nowplaying",
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [],
           "disabled": false
         },
         {
           "name": "pause",
-          "aliases": [
-            "pausar"
-          ],
+          "aliases": [],
           "category": "music",
-          "description": "Pause the player",
+          "description": "Pause the music",
           "usage": "pause",
-          "example": null,
+          "example": "pause",
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [],
           "disabled": false
         },
@@ -1880,15 +1956,17 @@
             "p"
           ],
           "category": "music",
-          "description": "Play a song or playlist from a link or search",
-          "usage": "play <song or url>",
+          "description": "Play a song or add it to the queue",
+          "usage": "play <song, link or playlist>",
           "example": "play hotline bling",
-          "parameters": [],
+          "parameters": [
+            "query"
+          ],
           "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
+          "cooldown": 2000,
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [],
           "disabled": false
         },
@@ -1913,137 +1991,138 @@
         {
           "name": "queue",
           "aliases": [
-            "q",
-            "cola",
-            "lista"
+            "q"
           ],
           "category": "music",
-          "description": "Show the current queue",
-          "usage": "queue",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "remove",
-          "aliases": [
-            "rm",
-            "eliminar",
-            "borrar"
+          "description": "View and manage the music queue",
+          "usage": "queue [view|shuffle|remove|move|clear|repeat|autoplay|pause|resume|seek] [value]",
+          "example": "queue move 4 1",
+          "parameters": [
+            "subcommand",
+            "value"
           ],
-          "category": "music",
-          "description": "Remove a track from the queue",
-          "usage": "remove <position>",
-          "example": "remove 3",
-          "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
-          "subcommands": [],
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "queue view",
+              "description": ""
+            },
+            {
+              "name": "queue shuffle",
+              "description": ""
+            },
+            {
+              "name": "queue remove",
+              "description": ""
+            },
+            {
+              "name": "queue move",
+              "description": ""
+            },
+            {
+              "name": "queue clear",
+              "description": ""
+            },
+            {
+              "name": "queue repeat",
+              "description": ""
+            },
+            {
+              "name": "queue autoplay",
+              "description": ""
+            },
+            {
+              "name": "queue pause",
+              "description": ""
+            },
+            {
+              "name": "queue resume",
+              "description": ""
+            },
+            {
+              "name": "queue seek",
+              "description": ""
+            }
+          ],
           "disabled": false
         },
         {
           "name": "resume",
           "aliases": [
-            "unpause",
-            "continue",
-            "reanudar"
+            "unpause"
           ],
           "category": "music",
-          "description": "Resume the player",
+          "description": "Resume the music",
           "usage": "resume",
-          "example": null,
+          "example": "resume",
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [],
           "disabled": false
         },
         {
           "name": "seek",
           "aliases": [
-            "ir"
+            "jump"
           ],
           "category": "music",
-          "description": "Jump to a moment of the current track",
-          "usage": "seek <seconds | mm:ss>",
+          "description": "Jump to a time in the song",
+          "usage": "seek <time>",
           "example": "seek 1:30",
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [],
           "disabled": false
         },
         {
           "name": "shuffle",
           "aliases": [
-            "mezclar",
-            "random"
+            "mix"
           ],
           "category": "music",
           "description": "Shuffle the queue",
           "usage": "shuffle",
-          "example": null,
+          "example": "shuffle",
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [],
           "disabled": false
         },
         {
           "name": "skip",
           "aliases": [
-            "sk",
-            "next"
+            "s",
+            "next",
+            "sk"
           ],
           "category": "music",
-          "description": "Skip the current track",
-          "usage": "skip",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "stop",
-          "aliases": [
-            "leave",
-            "dc",
-            "disconnect",
-            "salir"
+          "description": "Skip the current song",
+          "usage": "skip [amount]",
+          "example": "skip 2",
+          "parameters": [
+            "amount"
           ],
-          "category": "music",
-          "description": "Stop the music and leave the voice channel",
-          "usage": "stop",
-          "example": null,
-          "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [],
           "disabled": false
         },
@@ -2054,15 +2133,17 @@
             "v"
           ],
           "category": "music",
-          "description": "Change the player volume",
-          "usage": "volume <1-150>",
+          "description": "Change or view the music volume",
+          "usage": "volume [0-200]",
           "example": "volume 80",
-          "parameters": [],
+          "parameters": [
+            "volume"
+          ],
           "permissions": [],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [],
           "disabled": false
         }
@@ -2800,6 +2881,6 @@
       ]
     }
   ],
-  "total": 114,
-  "updatedAt": "2026-12-14T21:31:57.065Z"
+  "total": 113,
+  "updatedAt": "2026-12-15T15:57:39.371Z"
 }

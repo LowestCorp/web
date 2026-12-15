@@ -1,197 +1,99 @@
-import { Message, uid } from "./types"
+import { Message } from "./types"
+import { fromScript } from "./script"
 
 export interface Template {
   id: string
   name: string
   description: string
   category: "Members" | "Community" | "Tickets" | "Announcements"
-  feature: "embed" | "welcome" | "goodbye" | "boost"
+  /** Feature del builder que se elige al abrirla (ver FEATURES). */
+  feature: string
+  script: string
   build: () => Message
 }
 
-const purple = "#7c5cbf"
+const t = (x: Omit<Template, "build">): Template => ({ ...x, build: () => fromScript(x.script) })
 
 export const TEMPLATES: Template[] = [
-  {
+  t({
     id: "welcome",
     name: "Welcome",
     description: "Greet new members when they join your server.",
     category: "Members",
     feature: "welcome",
-    build: () => ({
-      content: "",
-      parts: [
-        { id: uid(), type: "text", content: "Welcome {user.mention}!" },
-        {
-          id: uid(),
-          type: "container",
-          color: purple,
-          children: [
-            { id: uid(), type: "section", content: "-# {guild.name}\n### You made it, {user.display_name}\nYou're member **#{guild.count}**. Read the rules, pick your roles and say hi.", thumbnail: "{user.avatar}" },
-            { id: uid(), type: "separator", divider: true, spacing: "small" },
-            { id: uid(), type: "text", content: "**Start here**\n> Read the rules first\n**Roles**\n> Pick what you're into" },
-            { id: uid(), type: "separator", divider: true, spacing: "small" },
-            { id: uid(), type: "text", content: "-# Joined {date.now_short}" },
-          ],
-        },
-      ],
-    }),
-  },
-  {
+    script:
+      "{embed}$v{color: #7c5cbf}$v{message: Welcome {user.mention}!}$v{author: {guild.name} && {guild.icon}}$v{title: You made it, {user.display_name}}$v{description: You're our **{user.join_position_suffix}** member. Read the rules, pick your roles and say hi.}$v{field: Start here && Read the rules first && inline}$v{field: Roles && Pick what you're into && inline}$v{thumbnail: {user.avatar}}$v{footer: Joined {date.now_short}}$v{timestamp}$v{button: green && Say hi && 👋 && reply: Welcome in, {user.mention}!}",
+  }),
+  t({
     id: "goodbye",
     name: "Goodbye",
     description: "Let everyone know when someone leaves.",
     category: "Members",
     feature: "goodbye",
-    build: () => ({
-      content: "",
-      parts: [
-        {
-          id: uid(),
-          type: "container",
-          color: "#4e3a7a",
-          children: [{ id: uid(), type: "text", content: "**{user.name}** left **{guild.name}** 👋\n-# We're now {guild.count} members." }],
-        },
-      ],
-    }),
-  },
-  {
+    script: "{container}{color: #4e3a7a}{content: **{user.name}** left **{guild.name}** 👋\n-# We're now {guild.count} members.}{/container}",
+  }),
+  t({
     id: "boost",
     name: "Boost",
     description: "Thank members who boost the server.",
     category: "Members",
     feature: "boost",
-    build: () => ({
-      content: "",
-      parts: [
-        { id: uid(), type: "text", content: "{user.mention}" },
-        {
-          id: uid(),
-          type: "container",
-          color: "#f47fff",
-          children: [
-            { id: uid(), type: "section", content: "### Thank you for boosting! 💎\n**{guild.name}** now has **{guild.boost_count}** boosts and is at **level {guild.boost_tier}**.", thumbnail: "{user.avatar}" },
-          ],
-        },
-      ],
-    }),
-  },
-  {
+    script:
+      "{container}{color: #f47fff}{content: ### Thanks for boosting, {user.display_name}!\n{guild.name} now has **{guild.boost_count}** boosts and is at level **{guild.boost_tier}**.}{thumbnail: {user.avatar}}{separator}{content: -# Boosting since {user.boost_since}}{/container}",
+  }),
+  t({
+    id: "level-up",
+    name: "Level Up",
+    description: "Celebrate when a member reaches a new level.",
+    category: "Members",
+    feature: "level",
+    script: "{embed}$v{color: #7c5cbf}$v{message: {user.mention}}$v{description: 🎉 You reached **level {level}**!}$v{thumbnail: {user.avatar}}",
+  }),
+  t({
     id: "rules",
     name: "Rules",
-    description: "A clean rules panel with a link to your guidelines.",
+    description: "A clean rules panel for your server.",
     category: "Community",
-    feature: "embed",
-    build: () => ({
-      content: "",
-      parts: [
-        {
-          id: uid(),
-          type: "container",
-          color: purple,
-          children: [
-            { id: uid(), type: "text", content: "## 📜 Server rules" },
-            { id: uid(), type: "separator", divider: true, spacing: "small" },
-            { id: uid(), type: "text", content: "**1.** Be respectful to everyone\n**2.** No spam, ads or self promotion\n**3.** Keep content in the right channels\n**4.** Follow Discord's Terms of Service" },
-            { id: uid(), type: "separator", divider: false, spacing: "small" },
-            { id: uid(), type: "buttons", buttons: [{ label: "Discord ToS", url: "https://discord.com/terms" }] },
-          ],
-        },
-      ],
-    }),
-  },
-  {
+    feature: "message",
+    script:
+      "{container}{color: #7c5cbf}{content: ## {guild.name} rules\nBreaking these can get you muted or banned.}{thumbnail: {guild.icon}}{separator}{content: **1. Be respectful**\n> No harassment, hate speech or drama.\n**2. No spam**\n> Don't flood chats, mention spam or self promote.\n**3. Keep it safe**\n> No NSFW, gore or anything illegal.\n**4. Follow Discord's rules**\n> [Terms](https://discord.com/terms) and [Guidelines](https://discord.com/guidelines).}{separator}{content: -# Last updated {date.now_short}}{/container}",
+  }),
+  t({
     id: "roles",
-    name: "Roles info",
-    description: "Explain the roles members can get.",
+    name: "Pick your roles",
+    description: "A menu people use to read about each role.",
     category: "Community",
-    feature: "embed",
-    build: () => ({
-      content: "",
-      parts: [
-        {
-          id: uid(),
-          type: "container",
-          color: purple,
-          children: [
-            { id: uid(), type: "text", content: "## Roles\nReact or use the menu below to pick your roles." },
-            { id: uid(), type: "separator", divider: true, spacing: "small" },
-            { id: uid(), type: "text", content: "🎮 **Gamer** — game nights and LFG\n🎵 **Music** — listening parties\n📢 **Updates** — server announcements" },
-          ],
-        },
-      ],
-    }),
-  },
-  {
+    feature: "message",
+    script:
+      "{container}{color: #7c5cbf}{content: ### Pick your roles\nChoose what you're into to learn more.}{select1}{select: 1 && Choose a role && 1 && 1 && enabled}{option: 1 && Gaming && Game nights and LFG && 🎮 && reply: Ask a mod for **Gaming** to join game nights!}{option: 2 && Music && Share what you listen to && 🎧 && reply: Ask a mod for **Music** to see the music channels!}{/container}",
+  }),
+  t({
     id: "announcement",
     name: "Announcement",
-    description: "Big news with an image and a link.",
+    description: "Share news with a banner and a link.",
     category: "Announcements",
-    feature: "embed",
-    build: () => ({
-      content: "",
-      parts: [
-        {
-          id: uid(),
-          type: "container",
-          color: purple,
-          children: [
-            { id: uid(), type: "text", content: "-# announcement\n# Something new is here\nWrite the details of your announcement here. Keep it short and clear." },
-            { id: uid(), type: "gallery", items: [{ url: "https://lowest.pro/lowest.png" }] },
-            { id: uid(), type: "buttons", buttons: [{ label: "Learn more", url: "https://lowest.pro" }] },
-          ],
-        },
-      ],
-    }),
-  },
-  {
-    id: "tickets",
-    name: "Ticket panel",
-    description: "Tell members how to open a support ticket.",
-    category: "Tickets",
-    feature: "embed",
-    build: () => ({
-      content: "",
-      parts: [
-        {
-          id: uid(),
-          type: "container",
-          color: purple,
-          children: [
-            { id: uid(), type: "section", content: "### Need help?\nOpen a ticket and a staff member will be with you shortly.", thumbnail: "{guild.icon}" },
-            { id: uid(), type: "separator", divider: true, spacing: "small" },
-            { id: uid(), type: "text", content: "-# Please don't open tickets for no reason." },
-          ],
-        },
-      ],
-    }),
-  },
-  {
+    feature: "message",
+    script:
+      "{container}{color: #7c5cbf}{content: -# Announcement\n## Something new is here\nWrite what changed and why people should care.}{image: {guild.banner}}{button1}{button: link && row && 1 && Read more && 📰 && https://lowest.pro}{/container}",
+  }),
+  t({
     id: "classic",
     name: "Classic embed",
-    description: "A regular embed with fields, footer and timestamp.",
+    description: "A simple embed with fields and a footer.",
     category: "Announcements",
-    feature: "embed",
-    build: () => ({
-      content: "",
-      parts: [
-        {
-          id: uid(),
-          type: "embed",
-          color: purple,
-          author: { name: "{guild.name}", icon: "{guild.icon}" },
-          title: "Embed title",
-          description: "Describe something here. **Markdown** works.",
-          fields: [
-            { name: "Field", value: "Value", inline: true },
-            { name: "Another", value: "Value", inline: true },
-          ],
-          footer: { text: "lowest" },
-          timestamp: true,
-        },
-      ],
-    }),
-  },
+    feature: "message",
+    script:
+      "{embed}$v{color: #7c5cbf}$v{author: {guild.name} && {guild.icon}}$v{title: Title}$v{description: Write something here.}$v{field: Field && Value && inline}$v{field: Another && Value && inline}$v{footer: {guild.name}}$v{timestamp}",
+  }),
+  t({
+    id: "ticket-panel",
+    name: "Support panel",
+    description: "Point people to the right place for help.",
+    category: "Tickets",
+    feature: "message",
+    script:
+      "{embed}$v{color: #5865f2}$v{author: {guild.name} Support && {guild.icon}}$v{title: Need help?}$v{description: Press the button and a staff member will answer you.\n-# Please don't ask for roles here.}$v{button: blurple && Get help && 📩 && reply: A staff member will be with you soon, {user.mention}.}",
+  }),
 ]
 
 export const TEMPLATE_CATEGORIES = ["Members", "Community", "Tickets", "Announcements"] as const
