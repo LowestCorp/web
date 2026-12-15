@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { AnimatePresence, motion } from "framer-motion"
+import { motion } from "framer-motion"
 import { Check, Eye, EyeOff, Gavel, Headphones, Lock, LockOpen, Mic, Minus, MonitorSmartphone, Plus, ScrollText, Volume2, Wand2 } from "lucide-react"
 import { SectionHeading } from "@/components/site/reveal"
 import { cn } from "@/lib/utils"
@@ -93,21 +93,21 @@ function Channels() {
       <p className="mt-2 flex items-center gap-2 font-medium text-white/90">
         <Volume2 className="h-4 w-4" /> ilicitar&apos;s channel
       </p>
-      <div className="ml-6 mt-1 space-y-1.5">
-        <AnimatePresence initial={false}>
-          {people.slice(0, count).map((p, i) => (
-            <motion.div
-              key={p}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0 }}
-              className="flex items-center gap-2 text-white/60"
-            >
-              <span className="h-5 w-5 rounded-full bg-gradient-to-br from-brand-300 to-brand-700" style={{ filter: `hue-rotate(${i * 25}deg)` }} />
-              {p}
-            </motion.div>
-          ))}
-        </AnimatePresence>
+      {/* Altura fija: las filas siempre ocupan su sitio, solo cambia la opacidad (no mueve la página). */}
+      <div className="ml-6 mt-1 grid h-[112px] content-start gap-1.5">
+        {people.map((p, i) => (
+          <motion.div
+            key={p}
+            initial={false}
+            animate={{ opacity: i < count ? 1 : 0, x: i < count ? 0 : -8 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="flex h-[22px] items-center gap-2 text-white/60"
+            aria-hidden={i >= count}
+          >
+            <span className="h-5 w-5 shrink-0 rounded-full bg-gradient-to-br from-brand-300 to-brand-700" style={{ filter: `hue-rotate(${i * 25}deg)` }} />
+            {p}
+          </motion.div>
+        ))}
       </div>
     </div>
   )
