@@ -21,7 +21,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     subtitle:
       "Moderation, security, voice channels, music and last.fm in one bot. Clean messages, slash and prefix commands, and a setup that takes seconds.",
   },
-  cta: { title: "Ready to *level up* your server?", subtitle: "Add lowest in a few seconds. Slash commands show up right away." },
+  cta: { title: "Get *lowest* in your server today.", subtitle: "Enhance your community's experience." },
   links: {
     invite: "https://discord.com/oauth2/authorize?client_id=1449779503546241197",
     support: "https://discord.gg/n6A3GPABX9",

@@ -1,161 +1,180 @@
 "use client"
 
-import { PageTransition } from "@/components/page-transition"
-import { useState, useEffect } from "react"
-import { motion, useScroll, useSpring } from "framer-motion"
-import { ChevronUp, HelpCircle } from "lucide-react"
+import Link from "next/link"
+import { useState } from "react"
+import { AnimatePresence, motion } from "framer-motion"
+import { ChevronRight, HelpCircle } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { useSite } from "@/components/site/settings"
+import { DiscordIcon } from "@/components/site/discord-icon"
 
-interface FaqSection {
-  id: string
-  title: string
-  content: React.ReactNode
+type QA = { q: string; a: React.ReactNode }
+
+const Code = ({ children }: { children: React.ReactNode }) => <code className="rounded-md bg-white/[0.07] px-1.5 py-0.5 font-mono text-[12.5px] text-brand-100">{children}</code>
+
+function useSections(support: string, invite: string): { title: string; items: QA[] }[] {
+  const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <a href={href} target="_blank" rel="noreferrer" className="text-brand-200 underline-offset-2 hover:underline">
+      {children}
+    </a>
+  )
+  return [
+    {
+      title: "General",
+      items: [
+        {
+          q: "What is lowest?",
+          a: "lowest is an all-in-one Discord bot: moderation and security (antinuke, antiraid, fake permissions), VoiceMaster, music, Last.fm, levels, giveaways, starboard, logging and much more, with both prefix and slash commands.",
+        },
+        {
+          q: "Is lowest free to use?",
+          a: "Yes. Every feature of lowest is free. We may add optional extras in the future to support development, but the core tools will always stay free.",
+        },
+        {
+          q: "How do I add lowest to my server?",
+          a: (
+            <>
+              Use the <A href={invite}>invite link</A>, pick your server and keep the requested permissions. You need the <Code>Manage Server</Code> permission in that server.
+            </>
+          ),
+        },
+        {
+          q: "What is the prefix?",
+          a: (
+            <>
+              The default prefix is <Code>,</Code> and you can change it with <Code>,prefix set (symbol)</Code>. Most commands also work as slash commands, just type <Code>/</Code>.
+            </>
+          ),
+        },
+      ],
+    },
+    {
+      title: "Setup",
+      items: [
+        {
+          q: "How do I protect my server?",
+          a: (
+            <>
+              Run <Code>,antinuke</Code> to open the antinuke panel and turn on the modules you want, then <Code>,antiraid</Code> for mass joins and new accounts. Only the server owner and antinuke admins can change these settings.
+            </>
+          ),
+        },
+        {
+          q: "How do I set up welcome messages?",
+          a: (
+            <>
+              Build the message in the <Link href="/builder" className="text-brand-200 underline-offset-2 hover:underline">Builder</Link>, copy the script and run <Code>,welcome add #channel (script)</Code>. Goodbye and boost messages work the same way.
+            </>
+          ),
+        },
+        {
+          q: "How do I set up VoiceMaster?",
+          a: (
+            <>
+              Run <Code>,voicemaster setup</Code>. lowest creates the Join to Create channel and the interface panel. Members get their own voice channel when they join it.
+            </>
+          ),
+        },
+      ],
+    },
+    {
+      title: "Permissions",
+      items: [
+        {
+          q: "Why isn't lowest responding?",
+          a: "Make sure lowest can view the channel, send messages and embed links there, and that you're using the right prefix. If a command was disabled by the server staff, it won't run.",
+        },
+        {
+          q: "Why can't lowest give or remove a role?",
+          a: "Discord only lets bots manage roles that are below their own highest role. Move the lowest role above the roles you want it to manage and make sure it has Manage Roles.",
+        },
+      ],
+    },
+    {
+      title: "Support",
+      items: [
+        {
+          q: "Where can I get help if I'm confused or have any questions?",
+          a: (
+            <>
+              Join our <A href={support}>Support Server</A>. You can ask in the support channel or open a ticket for anything more serious.
+            </>
+          ),
+        },
+        {
+          q: "How do I report a bug or suggest a feature?",
+          a: (
+            <>
+              Open a ticket in the <A href={support}>Support Server</A> with what happened and the command you used. Screenshots help a lot.
+            </>
+          ),
+        },
+      ],
+    },
+  ]
+}
+
+function Item({ qa, open, onToggle, first }: { qa: QA; open: boolean; onToggle: () => void; first: boolean }) {
+  return (
+    <div className={cn(!first && "border-t border-white/[0.06]")}>
+      <button onClick={onToggle} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-medium transition hover:bg-white/[0.02]">
+        {qa.q}
+        <ChevronRight className={cn("h-4 w-4 shrink-0 text-white/40 transition-transform duration-200", open && "rotate-90 text-white/70")} />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
+            <div className="px-5 pb-5 text-[14.5px] leading-relaxed text-white/60">{qa.a}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
 }
 
 export default function FaqPage() {
-  const [isMobileView, setIsMobileView] = useState(false)
-  const [mounted, setMounted] = useState(false)
-  const [showScrollTop, setShowScrollTop] = useState(false)
-
-  const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 })
-
-  useEffect(() => {
-    if (!mounted) {
-      setMounted(true)
-
-      const checkMobile = () => setIsMobileView(window.innerWidth < 768)
-
-      const handleBasicScroll = () => setShowScrollTop(window.scrollY > 300)
-
-      checkMobile()
-      window.addEventListener("resize", checkMobile, { passive: true })
-      window.addEventListener("scroll", handleBasicScroll, { passive: true })
-
-      return () => {
-        window.removeEventListener("resize", checkMobile)
-        window.removeEventListener("scroll", handleBasicScroll)
-      }
-    }
-  }, [mounted])
-
-  const sections: FaqSection[] = [
-    {
-      id: "what-is",
-      title: "What is lowest?",
-      content: (
-        <p className="text-white/80 leading-relaxed">
-          lowest is an all-in-one Discord bot designed to handle moderation, voice channel management, music, and more. It aims to be the only bot your community needs.
-        </p>
-      )
-    },
-    {
-      id: "free",
-      title: "Is it free to use?",
-      content: (
-        <p className="text-white/80 leading-relaxed">
-          Yes! All core features of lowest are completely free. We may offer premium enhancements in the future to support development, but essential tools will always remain accessible.
-        </p>
-      )
-    },
-    {
-      id: "add",
-      title: "How do I add the bot?",
-      content: (
-        <p className="text-white/80 leading-relaxed">
-          You can add lowest by clicking the <strong>"Add to Discord"</strong> button on our home page. Make sure you have the <strong>"Manage Server"</strong> permission in the server you wish to add it to.
-        </p>
-      )
-    },
-    {
-      id: "support",
-      title: "Where can I get support?",
-      content: (
-        <p className="text-white/80 leading-relaxed">
-          If you need help or have questions, join our{" "}
-          <a
-            href="https://discord.gg/n6A3GPABX9"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-violet-400 hover:text-violet-300 hover:underline transition-colors font-medium"
-          >
-            Support Server
-          </a>{" "}
-          where our staff is ready to assist you.
-        </p>
-      )
-    }
-  ]
-
-  const scrollToTop = () => window.scrollTo(0, 0)
-
-  const StaticSection = ({ section }: { section: FaqSection }) => (
-    <section id={section.id} className="py-6 border-b border-white/10 last:border-b-0">
-      <h2 className="text-xl md:text-2xl font-semibold mb-3 flex items-center gap-2 group">
-        <HelpCircle className="h-6 w-6 text-violet-400/80 shrink-0" />
-        <span>{section.title}</span>
-        <span className="ml-2 text-violet-400 opacity-0 group-hover:opacity-100 transition-opacity text-lg">#</span>
-      </h2>
-      <div className="pl-8">{section.content}</div>
-    </section>
-  )
+  const site = useSite()
+  const sections = useSections(site.links.support, site.links.invite)
+  const [open, setOpen] = useState<string | null>(null)
 
   return (
-    <PageTransition>
-      <div className="flex min-h-[70vh] flex-col items-center justify-start relative overflow-x-hidden">
-
-        {/* Progress bar */}
-        <motion.div
-          className="fixed top-0 left-0 right-0 h-1 bg-violet-500 z-50 origin-left"
-          style={{ scaleX }}
-        />
-
-        <div className="z-10 w-full max-w-4xl mx-auto px-4 py-12 md:py-16">
-          <div className="mb-8 md:mb-12 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-violet-400 to-purple-500">
-              Frequently Asked <span className="italic">Questions</span>
-            </h1>
-            <p className="text-white/60">Everything you need to know about lowest bot</p>
-          </div>
-
-          {/* TOC */}
-          {!isMobileView && mounted && (
-            <div className="hidden md:block mb-8 bg-black/40 backdrop-blur-sm border border-white/10 rounded-lg p-4">
-              <h3 className="text-lg font-medium mb-3">Table of Contents</h3>
-              <div className="grid grid-cols-2 gap-2">
-                {sections.map((s) => (
-                  <a
-                    key={s.id}
-                    href={`#${s.id}`}
-                    className="text-sm py-1 px-2 rounded hover:bg-white/5 transition-colors text-white/70 hover:text-violet-400"
-                  >
-                    {s.title}
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="bg-black/40 backdrop-blur-sm border border-white/10 rounded-lg p-6 md:p-8">
-            {sections.map((section) => (
-              <StaticSection key={section.id} section={section} />
-            ))}
-          </div>
-
-          <div className="mt-8 text-center text-white/40 text-sm">
-            &copy; 2026 lowest. All Rights Reserved.
-          </div>
+    <div className="mx-auto max-w-[1000px] px-5 pb-10 pt-14">
+      <div className="flex flex-wrap items-end justify-between gap-5 border-b border-white/[0.07] pb-8">
+        <div>
+          <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-brand-200">
+            <HelpCircle className="h-5 w-5" />
+          </span>
+          <h1 className="mt-6 font-display text-[34px] font-semibold tracking-tight">FAQ</h1>
+          <p className="mt-2 text-[15px] text-white/50">Find answers to common questions about {site.name}.</p>
         </div>
-
-        {showScrollTop && (
-          <button
-            className="fixed bottom-6 right-6 p-3 rounded-full bg-violet-500/80 backdrop-blur-sm text-white shadow-lg z-50 hover:bg-violet-500 transition-colors"
-            onClick={scrollToTop}
-            aria-label="Scroll to top"
-          >
-            <ChevronUp size={20} />
-          </button>
-        )}
+        <a
+          href={site.links.support}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-[13.5px] font-medium transition hover:bg-white/[0.07]"
+        >
+          <DiscordIcon className="h-4 w-4" /> Make a Ticket
+        </a>
       </div>
-    </PageTransition>
+
+      <div className="mt-8 space-y-8">
+        {sections.map((s, si) => (
+          <motion.section
+            key={s.title}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: si * 0.06, duration: 0.4 }}
+            className="grid gap-4 md:grid-cols-[260px_1fr]"
+          >
+            <h2 className="pt-4 text-lg font-semibold">{s.title}</h2>
+            <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02]">
+              {s.items.map((qa, i) => (
+                <Item key={qa.q} qa={qa} first={i === 0} open={open === qa.q} onToggle={() => setOpen(o => (o === qa.q ? null : qa.q))} />
+              ))}
+            </div>
+          </motion.section>
+        ))}
+      </div>
+    </div>
   )
 }

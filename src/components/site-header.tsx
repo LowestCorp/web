@@ -8,14 +8,8 @@ import { AnimatePresence, motion } from "framer-motion"
 import { cn } from "@/lib/utils"
 import { nav } from "@/lib/site"
 import { Logo, useSite } from "@/components/site/settings"
+import { DiscordIcon } from "@/components/site/discord-icon"
 
-function DiscordIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
-      <path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.5 0L8.7 3a19.7 19.7 0 0 0-4.9 1.5C.7 9.1-.2 13.6.3 18a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.7.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.1-.9-9.6-3.7-13.6ZM8.5 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4Zm7 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4Z" />
-    </svg>
-  )
-}
 
 export function SiteHeader() {
   const pathname = usePathname()
@@ -48,8 +42,10 @@ export function SiteHeader() {
         <nav className="hidden items-center gap-0.5 rounded-full border border-white/[0.07] bg-white/[0.03] p-1 backdrop-blur md:flex">
           {nav.map(item => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`)
+            // Docs vive en Mintlify (lowest.pro/docs por proxy): navegación normal, no del router.
+            const Item = item.href === "/docs" ? "a" : Link
             return (
-              <Link
+              <Item
                 key={item.href}
                 href={item.href}
                 className={cn(
@@ -65,7 +61,7 @@ export function SiteHeader() {
                   />
                 )}
                 <span className="relative">{item.label}</span>
-              </Link>
+              </Item>
             )
           })}
         </nav>
@@ -98,11 +94,17 @@ export function SiteHeader() {
             className="overflow-hidden border-t border-white/[0.06] bg-[#07060b]/95 backdrop-blur-xl md:hidden"
           >
             <div className="flex flex-col px-5 py-3">
-              {nav.map(item => (
-                <Link key={item.href} href={item.href} className="py-2.5 text-white/75 hover:text-white">
-                  {item.label}
-                </Link>
-              ))}
+              {nav.map(item =>
+                item.href === "/docs" ? (
+                  <a key={item.href} href={item.href} className="py-2.5 text-white/75 hover:text-white">
+                    {item.label}
+                  </a>
+                ) : (
+                  <Link key={item.href} href={item.href} className="py-2.5 text-white/75 hover:text-white">
+                    {item.label}
+                  </Link>
+                ),
+              )}
               <a href={site.links.invite} className="mt-2 rounded-full bg-brand-500 px-4 py-2.5 text-center font-medium">
                 Invite {site.name}
               </a>

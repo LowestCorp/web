@@ -205,3 +205,8 @@
 ::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+/* La página 404 no lleva footer (como bleed) */
+body[data-not-found] .site-footer {
+  display: none;
+}

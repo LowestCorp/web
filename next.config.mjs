@@ -23,7 +23,12 @@ const nextConfig = {
   },
 
   async rewrites() {
+    // Docs de Mintlify servidos en lowest.pro/docs (proyecto lyzorllc).
+    const docs = process.env.MINTLIFY_HOST || 'https://lyzorllc.mintlify.dev'
     return [
+      { source: '/_mintlify/:path*', destination: `${docs}/_mintlify/:path*` },
+      { source: '/docs', destination: `${docs}/docs` },
+      { source: '/docs/:match*', destination: `${docs}/docs/:match*` },
       {
         source: '/api/:path*',
         destination: 'http://nc.lynxnodes.es:25578/:path*',

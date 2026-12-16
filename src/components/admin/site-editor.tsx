@@ -168,11 +168,11 @@ export function SiteEditor({ apiKey }: { apiKey: string }) {
             <textarea className={cn(field, "min-h-[70px] resize-y")} maxLength={400} value={form.hero.subtitle} onChange={e => set("hero", { subtitle: e.target.value })} />
           </label>
           <label className="block">
-            <Label>Bottom call to action</Label>
+            <Label>Bottom card, big line</Label>
             <input className={cn(field, "font-mono text-[13px]")} maxLength={120} value={form.cta.title} onChange={e => set("cta", { title: e.target.value })} />
           </label>
           <label className="block">
-            <Label>Call to action text</Label>
+            <Label>Bottom card, line above</Label>
             <input className={field} maxLength={300} value={form.cta.subtitle} onChange={e => set("cta", { subtitle: e.target.value })} />
           </label>
         </Section>

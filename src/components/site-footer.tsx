@@ -1,5 +1,7 @@
 "use client"
 
+import { ArrowUp } from "lucide-react"
+
 import Link from "next/link"
 import { Logo, useSite } from "@/components/site/settings"
 import { useLive } from "@/lib/api/live"
@@ -18,7 +20,7 @@ const columnsFor = (site: { links: { invite: string; support: string } }) => [
   {
     title: "Help",
     links: [
-      { href: "/docs", label: "Docs" },
+      { href: "/docs", label: "Docs", external: true },
       { href: "/faq", label: "FAQ" },
       { href: site.links.support, label: "Support", external: true },
     ],
@@ -66,8 +68,15 @@ export function SiteFooter() {
   const site = useSite()
   const columns = columnsFor(site)
   return (
-    <footer className="relative z-10 mt-24 border-t border-white/[0.06] bg-[#08070c]/80 backdrop-blur">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 md:grid-cols-4">
+    <footer className="site-footer relative z-10 mt-24 border-t border-white/[0.06] bg-[#08070c]/80 backdrop-blur">
+      <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 md:grid-cols-4">
+        <button
+          aria-label="Back to top"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="absolute bottom-10 right-5 grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.05] text-white/70 transition hover:-translate-y-0.5 hover:bg-white/[0.1] hover:text-white"
+        >
+          <ArrowUp className="h-4 w-4" />
+        </button>
         <div>
           <Logo size={36} />
           <p className="mt-4 text-[13px] leading-relaxed text-white/45">
@@ -87,7 +96,7 @@ export function SiteFooter() {
               {col.links.map(l => (
                 <li key={l.label}>
                   {"external" in l && l.external ? (
-                    <a href={l.href} target="_blank" rel="noreferrer" className="text-sm text-white/50 transition-colors hover:text-white">
+                    <a href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="text-sm text-white/50 transition-colors hover:text-white">
                       {l.label}
                     </a>
                   ) : (
