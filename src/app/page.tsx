@@ -28,12 +28,12 @@ export default function Home() {
       <ServerMarquee />
       <SecuritySection more={plus(count("moderation", "security"))} />
       <DotWave />
+      <IntegrationsSection />
+      <DotWave flip />
       <VoicemasterSection />
       <DotWave />
       <MusicSection />
-      <IntegrationsSection />
-
-      <DotWave />
+      <DotWave flip />
       <FeaturesSection />
       <CommandsDivider total={plus(catalog.total)} />
 

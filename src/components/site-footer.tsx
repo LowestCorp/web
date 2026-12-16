@@ -20,7 +20,7 @@ const columnsFor = (site: { links: { invite: string; support: string } }) => [
   {
     title: "Help",
     links: [
-      { href: "/docs", label: "Docs", external: true },
+      { href: "https://docs.lowest.pro", label: "Docs", external: true },
       { href: "/faq", label: "FAQ" },
       { href: site.links.support, label: "Support", external: true },
     ],

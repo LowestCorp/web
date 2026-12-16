@@ -1,317 +1,544 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { Fragment, useEffect, useMemo, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
-import { Check, Copy, Hash, Search, Slash, X } from "lucide-react"
+import {
+  AtSign,
+  BarChart3,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Command,
+  Copy,
+  Gift,
+  Hammer,
+  Info,
+  Link2,
+  Music2,
+  Search,
+  Settings2,
+  Shield,
+  ShieldCheck,
+  Smile,
+  Sparkles,
+  Users,
+  Wrench,
+  X,
+  type LucideIcon,
+} from "lucide-react"
 import { cn } from "@/lib/utils"
-import { BotCommand, Catalog, CommandCategory, fetchCatalog, prettyPermission } from "@/lib/api/commands"
+import { BotCommand, Catalog, fetchCatalog, prettyPermission } from "@/lib/api/commands"
 import staticCatalog from "@/data/commands.json"
+import { useSite } from "@/components/site/settings"
 
-type Mode = "all" | "prefix" | "slash"
+type Mode = "slash" | "prefix"
 const PREFIX = ","
 
-function CopyButton({ value }: { value: string }) {
+/* ── Módulos: icono, descripción y grupo del menú (como bleed) ── */
+const META: Record<string, { icon: LucideIcon; text: string; group: string }> = {
+  config: { icon: Settings2, text: "Useful and essential commands for server management.", group: "Server Management" },
+  roles: { icon: Users, text: "Autoroles, reaction roles and booster roles.", group: "Server Management" },
+  community: { icon: Sparkles, text: "Tools to keep your community active.", group: "Server Management" },
+  levels: { icon: BarChart3, text: "Leveling system to reward your members.", group: "Server Management" },
+  giveaways: { icon: Gift, text: "Host giveaways fast and easily for your members.", group: "Server Management" },
+  moderation: { icon: Hammer, text: "Easily moderate and manage your server.", group: "Moderation & Security" },
+  security: { icon: ShieldCheck, text: "Antinuke, antiraid and more to keep your server safe.", group: "Moderation & Security" },
+  music: { icon: Music2, text: "Play music from many platforms with filters and a queue.", group: "Music" },
+  lastfm: { icon: Music2, text: "Everything from Last.fm, right in your server.", group: "Music" },
+  socials: { icon: AtSign, text: "Look up and follow your favorite platforms.", group: "Integrations" },
+  utility: { icon: Wrench, text: "Handy tools for everyday use.", group: "Fun & Utility" },
+  information: { icon: Info, text: "Information about the bot, servers and users.", group: "Fun & Utility" },
+  fun: { icon: Smile, text: "Games and fun commands to play with friends.", group: "Fun & Utility" },
+}
+const GROUPS = ["Server Management", "Moderation & Security", "Music", "Integrations", "Fun & Utility"]
+const meta = (id: string) => META[id] ?? { icon: Command, text: "", group: "Fun & Utility" }
+
+/* ── Utilidades ── */
+function Highlight({ text, q }: { text: string; q: string }) {
+  if (!q) return <>{text}</>
+  const i = text.toLowerCase().indexOf(q)
+  if (i < 0) return <>{text}</>
+  return (
+    <>
+      {text.slice(0, i)}
+      <span className="rounded-[3px] bg-brand-400/25 text-white">{text.slice(i, i + q.length)}</span>
+      {text.slice(i + q.length)}
+    </>
+  )
+}
+
+function CopyButton({ value, icon: Icon = Copy, label }: { value: string; icon?: LucideIcon; label: string }) {
   const [done, setDone] = useState(false)
   return (
     <button
-      onClick={() => {
+      onClick={e => {
+        e.stopPropagation()
         navigator.clipboard?.writeText(value)
         setDone(true)
         setTimeout(() => setDone(false), 1200)
       }}
-      className="rounded-md p-1.5 text-white/35 transition hover:bg-white/5 hover:text-white"
-      aria-label="Copy"
+      className="grid h-8 w-8 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-white/45 transition hover:bg-white/[0.07] hover:text-white"
+      aria-label={label}
+      title={label}
     >
-      {done ? <Check className="h-3.5 w-3.5 text-brand-300" /> : <Copy className="h-3.5 w-3.5" />}
+      {done ? <Check className="h-3.5 w-3.5 text-brand-200" /> : <Icon className="h-3.5 w-3.5" />}
     </button>
   )
 }
 
-function Badge({ children, tone = "default" }: { children: React.ReactNode; tone?: "default" | "brand" | "warn" }) {
+/** Sintaxis con los parámetros en cajitas: ,ban [member] [reason] */
+function Syntax({ usage, sign }: { usage: string; sign: string }) {
+  const clean = usage.replace(/^[,./!?$]/, "")
+  const parts = clean.split(/(<[^>]+>|\[[^\]]+\])/g).filter(p => p.trim())
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[10.5px] leading-none",
-        tone === "brand" && "bg-brand-500/15 text-brand-200 ring-1 ring-inset ring-brand-400/25",
-        tone === "warn" && "bg-amber-400/10 text-amber-200 ring-1 ring-inset ring-amber-300/20",
-        tone === "default" && "bg-white/[0.05] text-white/55 ring-1 ring-inset ring-white/10",
+    <span className="flex flex-wrap items-center gap-1.5">
+      {parts.map((p, i) =>
+        /^[<[]/.test(p) ? (
+          <span
+            key={i}
+            className={cn(
+              "rounded-md px-1.5 py-0.5 text-[12px] ring-1 ring-inset",
+              p.startsWith("<") ? "bg-white/[0.07] text-white/85 ring-white/10" : "bg-white/[0.03] text-white/50 ring-white/[0.06]",
+            )}
+            title={p.startsWith("<") ? "required" : "optional"}
+          >
+            {p.slice(1, -1)}
+          </span>
+        ) : (
+          <span key={i} className="font-semibold text-white">
+            {i === 0 ? sign : ""}
+            {p.trim()}
+          </span>
+        ),
       )}
-    >
-      {children}
     </span>
   )
 }
 
-function CommandRow({ cmd, highlight }: { cmd: BotCommand; highlight: boolean }) {
-  const syntax = `${cmd.type === "slash" ? "/" : PREFIX}${cmd.usage.replace(/^[,./!?$]/, "")}`
-  const example = cmd.example ? `${cmd.type === "slash" ? "/" : PREFIX}${cmd.example.replace(/^[,./!?$]/, "")}` : null
-
+function Detail({ cmd, usage, sign, description }: { cmd: BotCommand; usage: string; sign: string; description: string }) {
+  const name = usage.split(/\s+[<[]/)[0]
   return (
-    <motion.article
-      id={cmd.name}
-      layout="position"
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.18 }}
-      className={cn(
-        "scroll-mt-28 rounded-xl border bg-white/[0.02] p-5 transition-colors",
-        highlight ? "border-brand-400/60 bg-brand-500/[0.06]" : "border-white/[0.06] hover:border-white/[0.12]",
-      )}
+    <motion.div
+      initial={{ height: 0, opacity: 0 }}
+      animate={{ height: "auto", opacity: 1 }}
+      exit={{ height: 0, opacity: 0 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      className="overflow-hidden"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-mono text-[15px] font-semibold text-white">{cmd.name}</h3>
-        {cmd.prefix && <Badge tone="brand">{PREFIX} prefix</Badge>}
-        {cmd.slash && (
-          <Badge tone="brand">
-            <Slash className="h-2.5 w-2.5" /> slash
-          </Badge>
-        )}
-        {cmd.disabled && <Badge tone="warn">disabled</Badge>}
-        <a href={`#${cmd.name}`} className="ml-auto text-white/20 transition hover:text-white/60" aria-label="Link">
-          <Hash className="h-3.5 w-3.5" />
-        </a>
-      </div>
-
-      <p className="mt-1.5 text-sm text-white/60">{cmd.description}</p>
-
-      <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-3">
-        <div>
-          <dt className="text-white/35">Aliases</dt>
-          <dd className="mt-1 text-white/75">{cmd.aliases.length ? cmd.aliases.join(", ") : "n/a"}</dd>
+      <div className="space-y-3 px-5 pb-5 pt-1">
+        <p className="text-[13.5px] text-white/60">{description}</p>
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1 rounded-lg border border-white/[0.07] bg-black/30 px-3.5 py-2.5 font-mono text-[13px]">
+            <Syntax usage={usage} sign={sign} />
+          </div>
+          <CopyButton value={`${sign}${usage.replace(/^[,./!?$]/, "")}`} label="Copy syntax" />
+          <CopyButton value={`${typeof window !== "undefined" ? window.location.origin : ""}/commands?q=${encodeURIComponent(name)}`} icon={Link2} label="Copy link" />
         </div>
-        <div>
-          <dt className="text-white/35">Parameters</dt>
-          <dd className="mt-1 text-white/75">{cmd.parameters.length ? cmd.parameters.join(", ") : "n/a"}</dd>
-        </div>
-        <div>
-          <dt className="text-white/35">Permissions</dt>
-          <dd className="mt-1 text-white/75">
-            {cmd.permissions.length ? cmd.permissions.map(prettyPermission).join(", ") : "n/a"}
-          </dd>
-        </div>
-      </dl>
-
-      {cmd.subcommands.length > 0 && (
-        <div className="mt-4 rounded-lg border border-white/[0.05] bg-black/20 p-3">
-          <p className="text-[11px] uppercase tracking-[0.12em] text-white/35">Subcommands</p>
-          <ul className="mt-2 space-y-1.5">
-            {cmd.subcommands.map(s => (
-              <li key={s.name} className="text-xs">
-                <span className="font-mono text-brand-200">{s.name}</span>
-                {s.description && <span className="text-white/45"> · {s.description}</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <div className="mt-4 flex items-start justify-between gap-2 rounded-lg bg-black/40 px-3.5 py-3 font-mono text-[12.5px] ring-1 ring-inset ring-white/[0.05]">
-        <div className="min-w-0 space-y-1">
-          <p className="truncate">
-            <span className="text-white/35">Syntax </span>
-            <span className="text-white/90">{syntax}</span>
-          </p>
-          {example && (
-            <p className="truncate">
-              <span className="text-white/35">Example </span>
-              <span className="text-brand-200">{example}</span>
-            </p>
+        <dl className="grid gap-x-6 gap-y-2 text-[12.5px] sm:grid-cols-[110px_1fr]">
+          {cmd.permissions.length > 0 && (
+            <>
+              <dt className="text-white/35">Permission</dt>
+              <dd className="flex flex-wrap gap-1.5">
+                {cmd.permissions.map(p => (
+                  <span key={p} className="rounded-md bg-amber-400/10 px-2 py-0.5 text-[11.5px] text-amber-200 ring-1 ring-inset ring-amber-300/25">
+                    {prettyPermission(p)}
+                  </span>
+                ))}
+              </dd>
+            </>
           )}
-        </div>
-        <CopyButton value={example || syntax} />
+          {cmd.aliases.length > 0 && (
+            <>
+              <dt className="text-white/35">Aliases</dt>
+              <dd className="font-mono text-white/70">{cmd.aliases.join(", ")}</dd>
+            </>
+          )}
+          {cmd.example && (
+            <>
+              <dt className="text-white/35">Example</dt>
+              <dd className="font-mono text-brand-200">
+                {sign}
+                {cmd.example.replace(/^[,./!?$]/, "")}
+              </dd>
+            </>
+          )}
+        </dl>
       </div>
-    </motion.article>
+    </motion.div>
   )
 }
 
+function CommandRow({ cmd, sign, q, open, onToggle }: { cmd: BotCommand; sign: string; q: string; open: boolean; onToggle: () => void }) {
+  const [sub, setSub] = useState<string | null>(null)
+  const subs = cmd.subcommands
+  const shownSubs = q ? subs.filter(s => s.name.includes(q) || s.description.toLowerCase().includes(q)) : subs
+  const expanded = open || (!!q && shownSubs.length > 0 && !cmd.name.includes(q))
+
+  return (
+    <div
+      id={cmd.name}
+      className={cn(
+        "scroll-mt-28 overflow-hidden rounded-xl border transition-colors",
+        expanded ? "border-white/[0.09] bg-white/[0.035]" : "border-white/[0.06] bg-white/[0.025] hover:bg-white/[0.04]",
+      )}
+    >
+      <button onClick={onToggle} className="flex w-full items-center gap-4 px-5 py-3.5 text-left">
+        <span className="w-[38%] shrink-0 truncate font-mono text-[14px] font-semibold text-white md:w-[30%]">
+          {sign}
+          <Highlight text={cmd.name} q={q} />
+        </span>
+        <span className="hidden min-w-0 flex-1 truncate text-[13.5px] text-white/65 sm:block">
+          <Highlight text={cmd.description} q={q} />
+        </span>
+        <span className="ml-auto flex shrink-0 items-center gap-3">
+          {subs.length > 0 && (
+            <span className="text-[12px] text-white/35">
+              {subs.length} subcommand{subs.length === 1 ? "" : "s"}
+            </span>
+          )}
+          {expanded ? <ChevronDown className="h-4 w-4 text-white/40" /> : <ChevronRight className="h-4 w-4 text-white/40" />}
+        </span>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {expanded &&
+          (subs.length === 0 ? (
+            <Detail key="d" cmd={cmd} usage={cmd.usage} sign={sign} description={cmd.description} />
+          ) : (
+            <motion.div
+              key="s"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden border-t border-white/[0.05]"
+            >
+              {shownSubs.map(s => {
+                const last = s.name.split(" ").pop() ?? s.name
+                const head = s.name.slice(0, s.name.length - last.length)
+                const on = sub === s.name
+                return (
+                  <div key={s.name} className={cn("border-b border-white/[0.04] last:border-0", on && "bg-white/[0.03]")}>
+                    <button onClick={() => setSub(on ? null : s.name)} className="flex w-full items-center gap-4 px-5 py-2.5 text-left">
+                      <span className="w-[38%] shrink-0 truncate font-mono text-[13px] text-white/45 md:w-[30%]">
+                        {sign}
+                        {head}
+                        <span className="font-semibold text-white">
+                          <Highlight text={last} q={q} />
+                        </span>
+                      </span>
+                      <span className="hidden min-w-0 flex-1 truncate text-[13px] text-white/60 sm:block">
+                        <Highlight text={s.description} q={q} />
+                      </span>
+                      <ChevronRight className={cn("ml-auto h-4 w-4 shrink-0 text-white/30 transition-transform", on && "rotate-90")} />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {on && <Detail cmd={{ ...cmd, aliases: [], example: null }} usage={s.name} sign={sign} description={s.description} />}
+                    </AnimatePresence>
+                  </div>
+                )
+              })}
+            </motion.div>
+          ))}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/* ── Filtro de permisos ── */
+const NONE = "__none__"
+function PermissionsFilter({ all, value, onChange }: { all: string[]; value: string[]; onChange: (v: string[]) => void }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false)
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
+    document.addEventListener("mousedown", close)
+    document.addEventListener("keydown", esc)
+    return () => {
+      document.removeEventListener("mousedown", close)
+      document.removeEventListener("keydown", esc)
+    }
+  }, [])
+  const toggle = (p: string) => onChange(value.includes(p) ? value.filter(x => x !== p) : [...value, p])
+  const Box = ({ on }: { on: boolean }) => (
+    <span className={cn("grid h-4 w-4 place-items-center rounded-[5px] border", on ? "border-brand-300 bg-brand-500" : "border-white/20")}>
+      {on && <Check className="h-3 w-3 text-white" />}
+    </span>
+  )
+  return (
+    <div ref={ref} className="static md:relative">
+      <button
+        onClick={() => setOpen(v => !v)}
+        className={cn(
+          "flex h-full items-center gap-1.5 whitespace-nowrap border-l border-white/[0.07] px-3.5 text-[13px] transition",
+          value.length ? "text-brand-200" : "text-white/60 hover:text-white",
+        )}
+      >
+        <Shield className="h-3.5 w-3.5" />
+        Permissions{value.length ? ` (${value.length})` : ""}
+        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.16 }}
+            className="absolute right-0 top-[calc(100%+8px)] z-40 w-[min(520px,calc(100vw-40px))] rounded-2xl border border-white/[0.09] bg-[#121018]/95 p-2 shadow-2xl backdrop-blur-xl"
+          >
+            <button onClick={() => toggle(NONE)} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] hover:bg-white/[0.04]">
+              <Box on={value.includes(NONE)} />
+              <span className="text-white/85">No Permissions</span>
+              <span className="ml-auto text-[11.5px] text-white/35">Commands anyone can use</span>
+            </button>
+            <div className="mx-3 my-1.5 h-px bg-white/[0.06]" />
+            <p className="px-3 pb-1 pt-1 text-[11px] text-white/35">Discord Permissions</p>
+            <div className="grid grid-cols-2">
+              {all.map(p => (
+                <button key={p} onClick={() => toggle(p)} className="flex items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] text-white/75 hover:bg-white/[0.04]">
+                  <Box on={value.includes(p)} />
+                  {prettyPermission(p)}
+                </button>
+              ))}
+            </div>
+            <div className="mt-1.5 flex items-center justify-between border-t border-white/[0.06] px-3 pt-2 text-[11.5px] text-white/35">
+              <button onClick={() => onChange([])} className="hover:text-white">
+                Clear All
+              </button>
+              <span>
+                <kbd className="rounded border border-white/10 px-1">Esc</kbd> Close
+              </span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/* ── Página ── */
 export default function CommandsPage() {
+  const site = useSite()
   const [catalog, setCatalog] = useState<Catalog>(staticCatalog as Catalog)
-  const [live, setLive] = useState(false)
-  const [active, setActive] = useState<string>((staticCatalog as Catalog).categories[0]?.id ?? "")
+  const [mode, setMode] = useState<Mode>("slash")
+  const [active, setActive] = useState<string>("")
   const [query, setQuery] = useState("")
-  const [mode, setMode] = useState<Mode>("all")
-  const [hash, setHash] = useState("")
+  const [perms, setPerms] = useState<string[]>([])
+  const [open, setOpen] = useState<string | null>(null)
   const searchRef = useRef<HTMLInputElement>(null)
+  const sign = mode === "slash" ? "/" : PREFIX
+  const q = query.trim().toLowerCase()
 
   useEffect(() => {
-    fetchCatalog().then(({ catalog, live }) => {
-      setCatalog(catalog)
-      setLive(live)
-    })
-
+    fetchCatalog().then(({ catalog }) => setCatalog(catalog))
     const params = new URLSearchParams(window.location.search)
-    const cat = params.get("category")
-    if (cat) setActive(cat)
-
-    const onHash = () => setHash(decodeURIComponent(window.location.hash.slice(1)))
-    onHash()
-    window.addEventListener("hashchange", onHash)
-
+    if (params.get("type") === "prefix") setMode("prefix")
+    if (params.get("q")) setQuery(params.get("q")!)
+    if (params.get("category")) setActive(params.get("category")!)
+    const hash = decodeURIComponent(window.location.hash.slice(1))
+    if (hash) setQuery(hash)
     const onKey = (e: KeyboardEvent) => {
-      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && document.activeElement?.tagName !== "INPUT")) {
+      const typing = ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName ?? "")
+      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
         e.preventDefault()
         searchRef.current?.focus()
       }
     }
     window.addEventListener("keydown", onKey)
-    return () => {
-      window.removeEventListener("hashchange", onHash)
-      window.removeEventListener("keydown", onKey)
-    }
+    return () => window.removeEventListener("keydown", onKey)
   }, [])
 
-  // Si llega #comando, abrir su categoría.
+  // URL al día (sin recargar)
   useEffect(() => {
-    if (!hash) return
-    const owner = catalog.categories.find(c => c.commands.some(cmd => cmd.name === hash))
-    if (owner) {
-      setActive(owner.id)
-      setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60)
+    const p = new URLSearchParams()
+    if (mode === "prefix") p.set("type", "prefix")
+    if (query) p.set("q", query)
+    else if (active) p.set("category", active)
+    const s = p.toString()
+    history.replaceState(null, "", s ? `?${s}` : location.pathname)
+  }, [mode, query, active])
+
+  const allPerms = useMemo(
+    () => [...new Set(catalog.categories.flatMap(c => c.commands.flatMap(cmd => cmd.permissions)))].sort(),
+    [catalog],
+  )
+
+  // Comandos por módulo según el modo, permisos y búsqueda.
+  const filtered = useMemo(() => {
+    const ok = (cmd: BotCommand) => {
+      if (cmd.disabled) return false
+      if (mode === "slash" ? !cmd.slash : !cmd.prefix) return false
+      if (perms.length) {
+        const none = perms.includes(NONE) && cmd.permissions.length === 0
+        if (!none && !cmd.permissions.some(p => perms.includes(p))) return false
+      }
+      if (!q) return true
+      return (
+        cmd.name.includes(q) ||
+        cmd.aliases.some(a => a.includes(q)) ||
+        cmd.description.toLowerCase().includes(q) ||
+        cmd.subcommands.some(s => s.name.includes(q) || s.description.toLowerCase().includes(q))
+      )
     }
-  }, [hash, catalog])
+    return catalog.categories.map(c => ({ ...c, commands: c.commands.filter(ok) }))
+  }, [catalog, mode, perms, q])
 
-  const byMode = (cmd: BotCommand) => mode === "all" || (mode === "prefix" ? cmd.prefix : cmd.slash)
+  const total = useMemo(
+    () => catalog.categories.reduce((n, c) => n + c.commands.filter(cmd => !cmd.disabled && (mode === "slash" ? cmd.slash : cmd.prefix)).length, 0),
+    [catalog, mode],
+  )
+  const found = filtered.reduce((n, c) => n + c.commands.length, 0)
+  const searching = !!q || perms.length > 0
 
-  const results: CommandCategory[] = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (!q) {
-      const cat = catalog.categories.find(c => c.id === active) ?? catalog.categories[0]
-      return cat ? [{ ...cat, commands: cat.commands.filter(byMode) }] : []
-    }
-    return catalog.categories
-      .map(c => ({
-        ...c,
-        commands: c.commands.filter(
-          cmd =>
-            byMode(cmd) &&
-            (cmd.name.includes(q) ||
-              cmd.aliases.some(a => a.includes(q)) ||
-              cmd.description.toLowerCase().includes(q) ||
-              cmd.subcommands.some(s => s.name.includes(q))),
-        ),
-      }))
-      .filter(c => c.commands.length)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [catalog, active, query, mode])
-
-  const found = results.reduce((n, c) => n + c.commands.length, 0)
+  const ordered = useMemo(
+    () => GROUPS.map(g => ({ group: g, cats: filtered.filter(c => meta(c.id).group === g) })).filter(g => g.cats.length),
+    [filtered],
+  )
+  const firstWith = ordered.flatMap(g => g.cats).find(c => c.commands.length)?.id ?? ""
+  const current = filtered.find(c => c.id === active && c.commands.length) ? active : firstWith
+  const shown = searching ? filtered.filter(c => c.commands.length) : filtered.filter(c => c.id === current)
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden">
-
-
-      <div className="relative z-10 mx-auto max-w-6xl px-5 pb-10 pt-10">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+    <div className="relative min-h-screen">
+      <div className="relative z-10 mx-auto max-w-[980px] px-5 pb-24 pt-12">
+        {/* Cabecera */}
+        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-xs font-medium uppercase tracking-[0.16em] text-brand-300">Commands</p>
-            <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight md:text-5xl">
-              Every command, <span className="text-gradient">one place.</span>
-            </h1>
-            <p className="mt-3 max-w-lg text-sm text-white/50">
-              {catalog.total} commands across {catalog.categories.length} modules. Default prefix is{" "}
-              <code className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-brand-200">{PREFIX}</code> and most
-              commands also work as slash commands.
-              <span className="ml-2 inline-flex items-center gap-1.5 text-white/35">
-                <span className={cn("h-1.5 w-1.5 rounded-full", live ? "bg-emerald-400" : "bg-white/30")} />
-                {live ? "live" : "cached"}
-              </span>
-            </p>
+            <div className="grid h-[54px] w-[54px] place-items-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-brand-200">
+              <Command className="h-6 w-6" />
+            </div>
+            <h1 className="mt-7 font-display text-[38px] font-semibold tracking-tight">Commands</h1>
+            <p className="mt-1 text-[15px] text-white/55">View and search all of {site.name}&apos;s commands.</p>
           </div>
 
-          <div className="flex w-full flex-col gap-3 md:w-auto md:items-end">
-            <label className="group relative block w-full md:w-80">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30 group-focus-within:text-brand-300" />
+          <div className="relative flex h-[46px] w-full items-stretch rounded-xl border border-white/[0.08] bg-white/[0.025] transition focus-within:border-brand-400/40 md:w-[510px]">
+            <label className="flex min-w-0 flex-1 items-center gap-2.5 pl-3.5 pr-2">
+              <Search className="h-4 w-4 shrink-0 text-white/35" />
               <input
                 ref={searchRef}
                 value={query}
-                onChange={e => setQuery(e.target.value)}
-                placeholder="Search commands…"
-                className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] py-2.5 pl-9 pr-16 text-sm outline-none transition placeholder:text-white/30 focus:border-brand-400/50 focus:bg-white/[0.05]"
+                onChange={e => {
+                  setQuery(e.target.value)
+                  setOpen(null)
+                }}
+                placeholder={`Search ${total} ${mode} commands`}
+                className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-white/30"
               />
               {query ? (
-                <button onClick={() => setQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white">
-                  <X className="h-4 w-4" />
-                </button>
+                <>
+                  <span className="shrink-0 text-[12px] text-white/35">
+                    {found} result{found === 1 ? "" : "s"}
+                  </span>
+                  <button onClick={() => setQuery("")} className="text-white/40 hover:text-white" aria-label="Clear">
+                    <X className="h-4 w-4" />
+                  </button>
+                </>
               ) : (
-                <kbd className="absolute right-3 top-1/2 -translate-y-1/2 rounded border border-white/10 px-1.5 font-mono text-[10px] text-white/35">
-                  ctrl K
-                </kbd>
+                <kbd className="rounded-md border border-white/10 bg-white/[0.04] px-1.5 font-mono text-[11px] text-white/40">/</kbd>
               )}
             </label>
-            <div className="flex gap-1 rounded-lg bg-white/[0.03] p-1 ring-1 ring-inset ring-white/[0.06]">
-              {(["all", "prefix", "slash"] as Mode[]).map(m => (
-                <button
-                  key={m}
-                  onClick={() => setMode(m)}
-                  className={cn(
-                    "rounded-md px-3 py-1 text-xs capitalize transition",
-                    mode === m ? "bg-brand-500 text-white" : "text-white/50 hover:text-white",
-                  )}
-                >
-                  {m}
-                </button>
-              ))}
-            </div>
+            <PermissionsFilter all={allPerms} value={perms} onChange={setPerms} />
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[210px_minmax(0,1fr)]">
-          {/* Módulos */}
-          <aside className="min-w-0 md:sticky md:top-24 md:self-start">
-            <p className="mb-3 hidden text-[11px] uppercase tracking-[0.14em] text-white/30 md:block">Modules</p>
-            <nav className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pb-2 scrollbar-hide md:mx-0 md:flex-col md:gap-0.5 md:overflow-visible md:px-0">
-              {catalog.categories.map(c => {
-                const selected = !query && c.id === active
-                return (
-                  <button
-                    key={c.id}
-                    onClick={() => {
-                      setQuery("")
-                      setActive(c.id)
-                      history.replaceState(null, "", `?category=${c.id}`)
-                    }}
-                    className={cn(
-                      "group flex shrink-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition",
-                      selected
-                        ? "bg-brand-500/15 text-white ring-1 ring-inset ring-brand-400/30"
-                        : "text-white/55 hover:bg-white/[0.04] hover:text-white",
-                    )}
-                  >
-                    <span>{c.label}</span>
-                    <span className={cn("font-mono text-[11px]", selected ? "text-brand-200" : "text-white/25")}>
-                      {c.commands.length}
-                    </span>
-                  </button>
-                )
-              })}
+        <div className="mt-8 h-px bg-white/[0.07]" />
+
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10">
+          {/* Menú */}
+          <aside className="min-w-0 md:sticky md:top-24 md:max-h-[calc(100vh-7rem)] md:self-start md:overflow-y-auto md:pb-6 scrollbar-hide">
+            <div className="relative grid grid-cols-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-1">
+              {(["slash", "prefix"] as Mode[]).map(m => (
+                <button
+                  key={m}
+                  onClick={() => {
+                    setMode(m)
+                    setOpen(null)
+                  }}
+                  className={cn("relative rounded-lg py-2 text-[13px] capitalize transition-colors", mode === m ? "text-white" : "text-white/45 hover:text-white/80")}
+                >
+                  {mode === m && (
+                    <motion.span layoutId="mode-pill" className="absolute inset-0 rounded-lg bg-white/[0.08] ring-1 ring-inset ring-white/10" transition={{ type: "spring", stiffness: 400, damping: 34 }} />
+                  )}
+                  <span className="relative">{m}</span>
+                </button>
+              ))}
+            </div>
+
+            <nav className="-mx-5 mt-5 flex gap-1.5 overflow-x-auto px-5 pb-2 scrollbar-hide md:mx-0 md:block md:overflow-visible md:px-0">
+              {ordered.map(({ group, cats }) => (
+                <Fragment key={group}>
+                  <p className="mb-1.5 mt-4 hidden px-1.5 text-[12px] text-white/35 first:mt-0 md:block">{group}</p>
+                  {cats.map(c => {
+                    const M = meta(c.id)
+                    const selected = !searching && c.id === current
+                    const empty = c.commands.length === 0
+                    return (
+                      <button
+                        key={c.id}
+                        disabled={empty}
+                        onClick={() => {
+                          setActive(c.id)
+                          setOpen(null)
+                          if (searching) {
+                            setTimeout(() => document.getElementById(`cat-${c.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 10)
+                          }
+                        }}
+                        className={cn(
+                          "relative flex w-full shrink-0 items-center gap-3 rounded-xl px-1.5 py-1.5 text-left text-[14px] transition md:mb-0.5",
+                          selected ? "text-white" : "text-white/60 hover:bg-white/[0.03] hover:text-white",
+                          empty && "pointer-events-none opacity-35",
+                        )}
+                      >
+                        {selected && (
+                          <motion.span layoutId="cat-pill" className="absolute inset-0 rounded-xl bg-white/[0.07] ring-1 ring-inset ring-white/[0.08]" transition={{ type: "spring", stiffness: 400, damping: 34 }} />
+                        )}
+                        <span className={cn("relative grid h-7 w-7 shrink-0 place-items-center rounded-lg", selected ? "bg-brand-500/25 text-brand-100" : "bg-white/[0.05] text-white/50")}>
+                          <M.icon className="h-3.5 w-3.5" />
+                        </span>
+                        <span className="relative whitespace-nowrap">{c.label}</span>
+                        <span className="relative ml-auto hidden pl-2 font-mono text-[12px] text-white/35 md:inline">{c.commands.length}</span>
+                      </button>
+                    )
+                  })}
+                </Fragment>
+              ))}
             </nav>
           </aside>
 
           {/* Lista */}
           <section className="min-w-0">
-            {query && (
-              <p className="mb-4 text-sm text-white/40">
-                {found} result{found === 1 ? "" : "s"} for <span className="text-white">“{query}”</span>
-              </p>
-            )}
-
-            <AnimatePresence mode="popLayout">
-              {results.map(cat => (
-                <div key={cat.id} className="mb-10">
-                  <div className="mb-4 flex items-baseline gap-3">
-                    <h2 className="font-display text-xl font-semibold">{cat.label}</h2>
-                    <span className="text-xs text-white/30">{cat.commands.length} commands</span>
+            {shown.map(cat => {
+              const M = meta(cat.id)
+              return (
+                <div key={cat.id} id={`cat-${cat.id}`} className="mb-10 scroll-mt-28">
+                  <div className="mb-5 flex items-center gap-3.5">
+                    <div className="grid h-[46px] w-[46px] place-items-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-brand-200">
+                      <M.icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h2 className="font-display text-[20px] font-medium leading-tight">{cat.label}</h2>
+                      <p className="text-[13px] text-white/45">{M.text}</p>
+                    </div>
                   </div>
-                  <div className="flex flex-col gap-3">
+                  <motion.div key={`${mode}-${cat.id}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="flex flex-col gap-2.5">
                     {cat.commands.map(cmd => (
-                      <CommandRow key={cmd.name} cmd={cmd} highlight={hash === cmd.name} />
+                      <CommandRow
+                        key={cmd.name}
+                        cmd={cmd}
+                        sign={sign}
+                        q={q}
+                        open={open === cmd.name}
+                        onToggle={() => setOpen(v => (v === cmd.name ? null : cmd.name))}
+                      />
                     ))}
-                  </div>
+                  </motion.div>
                 </div>
-              ))}
-            </AnimatePresence>
+              )
+            })}
 
-            {!found && (
+            {found === 0 && (
               <div className="rounded-xl border border-dashed border-white/10 py-16 text-center text-sm text-white/40">
                 No commands match that search.
               </div>

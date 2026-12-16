@@ -35,15 +35,15 @@ export function SiteHeader() {
     >
       <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 md:grid md:grid-cols-[1fr_auto_1fr]">
         <Link href="/" className="group flex items-center gap-2.5 justify-self-start">
-          <Logo size={32} className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
-          <span className="font-display text-[17px] font-semibold tracking-tight">{site.name}</span>
+          <Logo size={36} className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
+          <span className="sr-only">{site.name}</span>
         </Link>
 
         <nav className="hidden items-center gap-0.5 rounded-full border border-white/[0.07] bg-white/[0.03] p-1 backdrop-blur md:flex">
           {nav.map(item => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`)
-            // Docs vive en Mintlify (lowest.pro/docs por proxy): navegación normal, no del router.
-            const Item = item.href === "/docs" ? "a" : Link
+            // Docs vive en Mintlify (docs.lowest.pro): enlace normal.
+            const Item = item.href.startsWith("http") ? "a" : Link
             return (
               <Item
                 key={item.href}
@@ -95,7 +95,7 @@ export function SiteHeader() {
           >
             <div className="flex flex-col px-5 py-3">
               {nav.map(item =>
-                item.href === "/docs" ? (
+                item.href.startsWith("http") ? (
                   <a key={item.href} href={item.href} className="py-2.5 text-white/75 hover:text-white">
                     {item.label}
                   </a>

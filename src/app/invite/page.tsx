@@ -32,7 +32,7 @@ export default function InvitePage() {
   const navItems = [
     { href: "/", label: "Home" },
     { href: "/commands", label: "Commands" },
-    { href: "/docs", label: "Documentation" },
+    { href: "https://docs.lowest.pro", label: "Documentation" },
     { href: "/status", label: "Status" },
   ]
 

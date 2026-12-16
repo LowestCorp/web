@@ -210,3 +210,11 @@
 body[data-not-found] .site-footer {
   display: none;
 }
+
+/* Luz del borde de las píldoras y cinta de puntos (bleed) */
+@keyframes beam-spin { to { transform: rotate(360deg); } }
+@keyframes dash-flow { to { stroke-dashoffset: -50; } }
+@keyframes chip-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-[beam-spin"], [class*="animate-[dash-flow"] { animation: none !important; }
+}
