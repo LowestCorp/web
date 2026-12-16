@@ -1,16 +1,15 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
-import { site } from "@/lib/site"
+import { Logo, useSite } from "@/components/site/settings"
 import { useLive } from "@/lib/api/live"
 import { cn } from "@/lib/utils"
 
-const columns = [
+const columnsFor = (site: { links: { invite: string; support: string } }) => [
   {
     title: "Bot",
     links: [
-      { href: site.invite, label: "Invite", external: true },
+      { href: site.links.invite, label: "Invite", external: true },
       { href: "/commands", label: "Commands" },
       { href: "/status", label: "Status" },
       { href: "/builder", label: "Builder" },
@@ -21,7 +20,7 @@ const columns = [
     links: [
       { href: "/docs", label: "Docs" },
       { href: "/faq", label: "FAQ" },
-      { href: site.discord, label: "Support", external: true },
+      { href: site.links.support, label: "Support", external: true },
     ],
   },
   {
@@ -64,16 +63,19 @@ export function StatusDot({ compact = false }: { compact?: boolean }) {
 }
 
 export function SiteFooter() {
+  const site = useSite()
+  const columns = columnsFor(site)
   return (
     <footer className="relative z-10 mt-24 border-t border-white/[0.06] bg-[#08070c]/80 backdrop-blur">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 md:grid-cols-4">
         <div>
-          <Image src="/lowest.png" alt="lowest" width={36} height={36} />
+          <Logo size={36} />
           <p className="mt-4 text-[13px] leading-relaxed text-white/45">
             © {new Date().getFullYear()} lowest.pro.
             <br />
             All rights reserved.
           </p>
+          {site.footer.note && <p className="mt-2 max-w-[220px] text-[12.5px] leading-relaxed text-white/40">{site.footer.note}</p>}
           <div className="mt-5">
             <StatusDot />
           </div>

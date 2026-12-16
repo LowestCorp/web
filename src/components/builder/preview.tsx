@@ -1,11 +1,11 @@
 "use client"
 
-import Image from "next/image"
 import { ChevronDown, ExternalLink } from "lucide-react"
 import { Btn, Child, Message, Part } from "@/lib/builder/types"
 import { preview } from "@/lib/builder/variables"
 import { Markdown } from "./markdown"
 import { cn } from "@/lib/utils"
+import { BotAvatar, useSite } from "@/components/site/settings"
 
 const img = (url?: string) => (url ? preview(url) : "")
 
@@ -130,13 +130,14 @@ export function PartView({ p }: { p: Part }) {
 
 /** Mensaje de Discord completo (avatar, nombre, APP) para vistas previas de solo lectura. */
 export function MessagePreview({ msg, className }: { msg: Message; className?: string }) {
+  const site = useSite()
   const buttons = msg.parts.filter(p => p.type === "button")
   return (
     <div className={cn("flex gap-3 font-sans text-[15px] leading-[1.375] text-[#dbdee1]", className)}>
-      <Image src="/lowest.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full bg-brand-900" />
+      <BotAvatar size={40} />
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex items-center gap-1.5">
-          <span className="font-medium text-white">lowest</span>
+          <span className="font-medium text-white">{site.name}</span>
           <span className="rounded bg-[#5865f2] px-1 text-[10px] font-semibold leading-[15px] text-white">APP</span>
           <span className="text-xs text-[#949ba4]">Today at 12:00 PM</span>
         </div>

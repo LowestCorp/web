@@ -12,7 +12,7 @@ export interface Variable {
 const v = (group: VarGroup, key: string, description: string, example: string, common = false): Variable => ({ key, description, example, group, common })
 
 const AVATAR = "https://cdn.discordapp.com/embed/avatars/0.png"
-const ICON = "/lowest.png"
+const ICON = "/api/lowest/logo.png?variant=avatar"
 
 export const VARIABLES: Variable[] = [
   // Member

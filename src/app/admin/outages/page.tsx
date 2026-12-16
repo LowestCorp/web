@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { Announcement, compact, useLive } from "@/lib/api/live"
 import { Counter } from "@/components/home/counter"
 import { site } from "@/lib/site"
+import { SiteEditor } from "@/components/admin/site-editor"
 
 type Kind = Announcement["kind"]
 type Status = Announcement["status"]
@@ -56,6 +57,7 @@ function LiveStats() {
 
 export default function AdminPage() {
   const [key, setKey] = useState("")
+  const [tab, setTab] = useState<"posts" | "site">("posts")
   const [authed, setAuthed] = useState(false)
   const [checking, setChecking] = useState(true)
   const [items, setItems] = useState<Announcement[]>([])
@@ -187,8 +189,10 @@ export default function AdminPage() {
     <div className="mx-auto max-w-5xl px-5 pb-10 pt-12">
       <div className="flex items-end justify-between">
         <div>
-          <h1 className="font-display text-4xl font-semibold tracking-tight">Announcements</h1>
-          <p className="mt-2 text-sm text-white/50">Publish to the site banner and the status page. Stats update in real time.</p>
+          <h1 className="font-display text-4xl font-semibold tracking-tight">Admin</h1>
+          <p className="mt-2 text-sm text-white/50">
+            {tab === "posts" ? "Publish to the site banner and the status page. Stats update in real time." : "Change the logo, texts and links of lowest.pro."}
+          </p>
         </div>
         <button
           onClick={() => {
@@ -206,7 +210,34 @@ export default function AdminPage() {
         <LiveStats />
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+      <div role="tablist" className="mt-8 inline-flex gap-1 rounded-full border border-white/[0.07] bg-white/[0.02] p-1">
+        {(
+          [
+            ["posts", "Announcements"],
+            ["site", "Site"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={cn("rounded-full px-4 py-1.5 text-sm transition", tab === id ? "bg-white/[0.09] text-white" : "text-white/50 hover:text-white")}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "site" && (
+        <div className="mt-6">
+          <SiteEditor apiKey={key} />
+        </div>
+      )}
+
+      {tab === "posts" && (
+      <>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.1fr]">
         {/* Formulario */}
         <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5">
           <p className="text-sm font-semibold">{editing ? "Edit" : "New"} post</p>
@@ -343,6 +374,8 @@ export default function AdminPage() {
       <p className="mt-8 text-center text-xs text-white/30">
         {compact(items.length)} posts · banner shows the newest unresolved post with &quot;site banner&quot; on
       </p>
+      </>
+      )}
     </div>
   )
 }

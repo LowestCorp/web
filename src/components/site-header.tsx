@@ -1,13 +1,13 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Menu, X } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
 import { cn } from "@/lib/utils"
-import { nav, site } from "@/lib/site"
+import { nav } from "@/lib/site"
+import { Logo, useSite } from "@/components/site/settings"
 
 function DiscordIcon({ className }: { className?: string }) {
   return (
@@ -19,6 +19,7 @@ function DiscordIcon({ className }: { className?: string }) {
 
 export function SiteHeader() {
   const pathname = usePathname()
+  const site = useSite()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -40,14 +41,8 @@ export function SiteHeader() {
     >
       <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 md:grid md:grid-cols-[1fr_auto_1fr]">
         <Link href="/" className="group flex items-center gap-2.5 justify-self-start">
-          <Image
-            src="/lowest.png"
-            alt="lowest"
-            width={32}
-            height={32}
-            className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105"
-          />
-          <span className="font-display text-[17px] font-semibold tracking-tight">lowest</span>
+          <Logo size={32} className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
+          <span className="font-display text-[17px] font-semibold tracking-tight">{site.name}</span>
         </Link>
 
         <nav className="hidden items-center gap-0.5 rounded-full border border-white/[0.07] bg-white/[0.03] p-1 backdrop-blur md:flex">
@@ -77,7 +72,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2 justify-self-end">
           <a
-            href={site.invite}
+            href={site.links.invite}
             target="_blank"
             rel="noreferrer"
             className="hidden items-center gap-2 rounded-full bg-brand-500 px-4 py-2 text-[13.5px] font-medium text-white shadow-[0_0_0_1px_rgba(196,181,253,0.25),0_8px_24px_-8px_rgba(124,92,191,0.9)] transition hover:bg-brand-400 md:inline-flex"
@@ -108,8 +103,8 @@ export function SiteHeader() {
                   {item.label}
                 </Link>
               ))}
-              <a href={site.invite} className="mt-2 rounded-full bg-brand-500 px-4 py-2.5 text-center font-medium">
-                Invite lowest
+              <a href={site.links.invite} className="mt-2 rounded-full bg-brand-500 px-4 py-2.5 text-center font-medium">
+                Invite {site.name}
               </a>
             </div>
           </motion.nav>

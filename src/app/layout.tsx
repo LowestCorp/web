@@ -5,24 +5,21 @@ import "./globals.css"
 import { cn } from "@/lib/utils"
 import { Toaster } from "@/components/ui/toaster"
 import { Shell } from "@/components/site/shell"
+import { SiteProvider } from "@/components/site/settings"
+import { getSiteSettings } from "@/lib/site-settings"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700"] })
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" })
 
-export const metadata: Metadata = {
-  title: { default: "lowest", template: "%s · lowest" },
-  description:
-    "a free discord bot giving you the resources to create a powerful and versatile community at the tip of your fingers.",
-  openGraph: {
-    title: "lowest",
-    description:
-      "a free discord bot giving you the resources to create a powerful and versatile community at the tip of your fingers.",
-    siteName: "lowest.pro",
-    type: "website",
-    images: ["/lowest.png"],
-  },
-  icons: { icon: "/favicon.ico", shortcut: "/favicon.ico", apple: "/lowest.png" },
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await getSiteSettings()
+  return {
+    title: { default: s.name, template: `%s · ${s.name}` },
+    description: s.description,
+    openGraph: { title: s.name, description: s.description, siteName: "lowest.pro", type: "website", images: [s.logoUrl] },
+    icons: { icon: [{ url: s.logoUrl, type: "image/png" }], shortcut: s.logoUrl, apple: s.logoUrl },
+  }
 }
 
 export const viewport: Viewport = {
@@ -31,14 +28,17 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const settings = await getSiteSettings()
   return (
     <html lang="en" className="dark">
       <head>
         <meta name="referrer" content="no-referrer" />
       </head>
       <body className={cn(inter.className, inter.variable, display.variable, mono.variable, "bg-[#07060b] text-white min-h-screen antialiased overflow-x-hidden")}>
-        <Shell>{children}</Shell>
+        <SiteProvider value={settings}>
+          <Shell>{children}</Shell>
+        </SiteProvider>
         <Toaster />
       </body>
     </html>

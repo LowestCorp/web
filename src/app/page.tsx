@@ -12,7 +12,7 @@ import { DotWave } from "@/components/home/bits"
 import { Reveal } from "@/components/site/reveal"
 import { Catalog } from "@/lib/api/commands"
 import staticCatalog from "@/data/commands.json"
-import { site } from "@/lib/site"
+import { Fancy, useSite } from "@/components/site/settings"
 
 const catalog = staticCatalog as Catalog
 const count = (...ids: string[]) =>
@@ -20,6 +20,7 @@ const count = (...ids: string[]) =>
 const plus = (n: number) => `${Math.max(5, Math.floor(n / 5) * 5)}+`
 
 export default function Home() {
+  const site = useSite()
   return (
     <div className="relative">
       <Hero fallbackCommands={catalog.total} />
@@ -36,12 +37,12 @@ export default function Home() {
           <div className="absolute -right-24 -top-24 h-72 w-72 glow-orb" />
           <div className="absolute -bottom-24 -left-24 h-72 w-72 glow-orb opacity-60" />
           <h2 className="relative font-display text-3xl font-semibold tracking-tight md:text-5xl">
-            Ready to <span className="text-gradient">level up</span> your server?
+            <Fancy text={site.cta.title} />
           </h2>
-          <p className="relative mx-auto mt-4 max-w-md text-white/55">Add lowest in a few seconds. Slash commands show up right away.</p>
+          <p className="relative mx-auto mt-4 max-w-md text-white/55">{site.cta.subtitle}</p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-            <a href={site.invite} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-black transition hover:bg-brand-100">
-              Invite lowest <ArrowRight className="h-4 w-4" />
+            <a href={site.links.invite} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-black transition hover:bg-brand-100">
+              Invite {site.name} <ArrowRight className="h-4 w-4" />
             </a>
             <Link href="/commands" className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm transition hover:bg-white/5">
               Browse {catalog.total} commands

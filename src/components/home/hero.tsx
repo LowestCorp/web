@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { motion } from "framer-motion"
 import { ChevronRight, Headphones, Music2, ShieldCheck, Sparkles, Ticket } from "lucide-react"
-import { site } from "@/lib/site"
+import { Fancy, useSite } from "@/components/site/settings"
 import { useLive } from "@/lib/api/live"
 import { Counter } from "./counter"
 
@@ -16,6 +16,7 @@ const chips = [
 
 export function Hero({ fallbackCommands }: { fallbackCommands: number }) {
   const { data } = useLive()
+  const site = useSite()
 
   return (
     <section className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-10 pt-16 md:grid-cols-[1.15fr_1fr] md:pt-28">
@@ -26,11 +27,7 @@ export function Hero({ fallbackCommands }: { fallbackCommands: number }) {
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
           className="font-display text-[44px] font-semibold leading-[1.08] tracking-tight md:text-[60px]"
         >
-          lowest is the
-          <br />
-          <span className="text-gradient">all-in-one</span> bot
-          <br />
-          your server needs
+          <Fancy text={site.hero.title} />
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: 16 }}
@@ -38,8 +35,7 @@ export function Hero({ fallbackCommands }: { fallbackCommands: number }) {
           transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           className="mt-6 max-w-md text-[15px] leading-relaxed text-white/55"
         >
-          Moderation, security, voice channels, music and last.fm in one bot. Clean messages, slash and prefix
-          commands, and a setup that takes seconds.
+          {site.hero.subtitle}
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -48,7 +44,7 @@ export function Hero({ fallbackCommands }: { fallbackCommands: number }) {
           className="mt-9 flex flex-wrap gap-3"
         >
           <a
-            href={site.invite}
+            href={site.links.invite}
             target="_blank"
             rel="noreferrer"
             className="group inline-flex items-center gap-2 rounded-full border border-brand-300/30 bg-gradient-to-b from-brand-500 to-brand-600 px-5 py-2.5 text-sm font-medium shadow-[0_10px_40px_-10px_rgba(124,92,191,0.9)] transition hover:brightness-110"

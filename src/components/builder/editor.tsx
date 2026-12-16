@@ -1,6 +1,5 @@
 "use client"
 
-import Image from "next/image"
 import { ReactNode, useMemo, useRef, useState } from "react"
 import {
   ArrowDown,
@@ -38,6 +37,7 @@ import { Btn, Child, ChildType, Container, Embed, Message, Part, PartType, isCla
 import { preview } from "@/lib/builder/variables"
 import { BUTTON_STYLES } from "./preview"
 import { AutoText, ColorPicker, ImagePicker, Input, Popover, RichText, Tool, ToolSep, Toolbar } from "./ui"
+import { BotAvatar, useSite } from "@/components/site/settings"
 import { cloneWithIds, create, findPart, locate, newButton, useEditor } from "./state"
 
 /* ───────────── catálogo para "Add" ───────────── */
@@ -955,6 +955,7 @@ function ClassicButton({ id, b }: { id: string; b: Btn }) {
 
 export function MessageCanvas() {
   const { msg, edit, select } = useEditor()
+  const site = useSite()
   const v2 = isV2(msg)
   const buttons = msg.parts.filter((p): p is Extract<Part, { type: "button" }> => p.type === "button")
   const time = useMemo(() => new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }), [])
@@ -962,10 +963,10 @@ export function MessageCanvas() {
 
   return (
     <div ref={ref} className="flex gap-3 font-sans text-[15px] leading-[1.375] text-[#dbdee1]" onClick={() => select(null)}>
-      <Image src="/lowest.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full bg-brand-900" />
+      <BotAvatar size={40} />
       <div className="min-w-0 flex-1 space-y-1.5 pb-24">
         <div className="flex items-center gap-1.5">
-          <span className="font-medium text-white">lowest</span>
+          <span className="font-medium text-white">{site.name}</span>
           <span className="inline-flex items-center gap-0.5 rounded bg-[#5865f2] px-1 text-[10px] font-semibold leading-[15px] text-white">✓ APP</span>
           <span className="text-xs text-[#949ba4]">{time}</span>
         </div>
