@@ -24,9 +24,10 @@ const nextConfig = {
 
   async redirects() {
     // Los docs viven en Mintlify con dominio propio.
+    const docs = process.env.NEXT_PUBLIC_DOCS_URL || 'https://docs.lowest.pro'
     return [
-      { source: '/docs', destination: 'https://docs.lowest.pro', permanent: false },
-      { source: '/docs/:path*', destination: 'https://docs.lowest.pro/:path*', permanent: false },
+      { source: '/docs', destination: docs, permanent: false },
+      { source: '/docs/:path*', destination: `${docs}/:path*`, permanent: false },
     ]
   },
 
@@ -34,7 +35,8 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: 'http://nc.lynxnodes.es:25578/:path*',
+        // API del bot (api.js en el panel). Cambia LOWEST_API_URL si mueves el bot.
+        destination: `${process.env.LOWEST_API_URL || 'http://nc.lynxnodes.es:25578'}/:path*`,
       },
     ]
   },

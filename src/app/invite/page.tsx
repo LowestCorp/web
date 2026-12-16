@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { Check } from "lucide-react"
 import Link from "next/link"
+import { site } from "@/lib/site"
 import { PageTransition } from "@/components/page-transition"
 import { motion } from "framer-motion"
 import { usePathname } from "next/navigation"
@@ -32,7 +33,7 @@ export default function InvitePage() {
   const navItems = [
     { href: "/", label: "Home" },
     { href: "/commands", label: "Commands" },
-    { href: "https://docs.lowest.pro", label: "Documentation" },
+    { href: site.docs, label: "Documentation" },
     { href: "/status", label: "Status" },
   ]
 

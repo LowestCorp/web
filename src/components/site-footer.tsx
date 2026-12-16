@@ -4,6 +4,7 @@ import { ArrowUp } from "lucide-react"
 
 import Link from "next/link"
 import { Logo, useSite } from "@/components/site/settings"
+import { site as siteConfig } from "@/lib/site"
 import { useLive } from "@/lib/api/live"
 import { cn } from "@/lib/utils"
 
@@ -20,7 +21,7 @@ const columnsFor = (site: { links: { invite: string; support: string } }) => [
   {
     title: "Help",
     links: [
-      { href: "https://docs.lowest.pro", label: "Docs", external: true },
+      { href: siteConfig.docs, label: "Docs", external: true },
       { href: "/faq", label: "FAQ" },
       { href: site.links.support, label: "Support", external: true },
     ],

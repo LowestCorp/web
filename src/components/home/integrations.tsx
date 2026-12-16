@@ -85,7 +85,7 @@ export function IntegrationsSection() {
           subtitle="Effortlessly look up, track, search and play from the platforms your community already uses."
         />
       </div>
-      <Marquee speed={45} className="mt-14">
+      <Marquee speed={110} className="mt-14">
         {items.map(it => (
           <div
             key={it.name}

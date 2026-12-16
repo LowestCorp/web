@@ -49,8 +49,8 @@ export function ServerMarquee() {
   const list = Array.from({ length: Math.max(1, Math.ceil(8 / guilds.length)) }, () => guilds).flat()
 
   return (
-    <div className="relative w-full py-8">
-      <Marquee speed={Math.max(30, list.length * 6)} className="[mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
+    <div className="relative mx-auto w-full max-w-[1150px] px-5 py-6">
+      <Marquee speed={Math.max(40, list.length * 3.2)} className="[mask-image:linear-gradient(90deg,transparent,black_6%,black_94%,transparent)]">
         {list.map((g, i) => (
           <div key={`${g.id}-${i}`} className="flex shrink-0 items-center gap-5 pr-10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
