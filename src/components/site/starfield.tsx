@@ -1,0 +1,64 @@
+"use client"
+
+import { useEffect, useRef } from "react"
+
+/** Fondo de estrellas que titilan y se mueven muy lento (canvas, barato). */
+export function Starfield({ density = 0.00012 }: { density?: number }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const canvas = ref.current!
+    const ctx = canvas.getContext("2d")!
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let w = 0
+    let h = 0
+    let raf = 0
+    let stars: { x: number; y: number; r: number; a: number; s: number; v: number }[] = []
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      w = canvas.clientWidth
+      h = canvas.clientHeight
+      canvas.width = w * dpr
+      canvas.height = h * dpr
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const count = Math.round(w * h * density)
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.1 + 0.2,
+        a: Math.random(),
+        s: Math.random() * 0.015 + 0.003,
+        v: Math.random() * 0.06 + 0.01,
+      }))
+    }
+
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h)
+      for (const st of stars) {
+        st.a += st.s
+        st.y -= reduce ? 0 : st.v
+        if (st.y < -2) {
+          st.y = h + 2
+          st.x = Math.random() * w
+        }
+        const alpha = 0.25 + Math.abs(Math.sin(st.a)) * 0.55
+        ctx.beginPath()
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2)
+        ctx.fillStyle = `rgba(214, 200, 255, ${alpha})`
+        ctx.fill()
+      }
+      raf = requestAnimationFrame(draw)
+    }
+
+    resize()
+    draw()
+    window.addEventListener("resize", resize)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener("resize", resize)
+    }
+  }, [density])
+
+  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 -z-10 h-full w-full" />
+}

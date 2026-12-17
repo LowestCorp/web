@@ -1,0 +1,2886 @@
+{
+  "categories": [
+    {
+      "id": "information",
+      "label": "Information",
+      "commands": [
+        {
+          "name": "botinfo",
+          "aliases": [
+            "bi",
+            "bot",
+            "about",
+            "info"
+          ],
+          "category": "information",
+          "description": "Displays information about the bot or any other bot",
+          "usage": "botinfo",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "help",
+          "aliases": [
+            "h",
+            "commands",
+            "cmds"
+          ],
+          "category": "information",
+          "description": "View all commands or get details on a specific one",
+          "usage": "help [command or module]",
+          "example": "help ban",
+          "parameters": [
+            "command"
+          ],
+          "permissions": [],
+          "cooldown": 2000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "invite",
+          "aliases": [
+            "inv",
+            "support"
+          ],
+          "category": "information",
+          "description": "Invite the bot or join the support server",
+          "usage": "invite",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "ping",
+          "aliases": [
+            "latency"
+          ],
+          "category": "information",
+          "description": "Check the bot's latency",
+          "usage": "ping",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "id": "moderation",
+      "label": "Moderation",
+      "commands": [
+        {
+          "name": "ban",
+          "aliases": [
+            "b",
+            "hackban"
+          ],
+          "category": "moderation",
+          "description": "Ban a member (or any user by ID) from the server",
+          "usage": "ban <member> [reason]",
+          "example": "ban @user spamming in general",
+          "parameters": [
+            "member",
+            "reason"
+          ],
+          "permissions": [
+            "BanMembers"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "case",
+          "aliases": [
+            "modcase",
+            "cases",
+            "modlogs",
+            "modhistory"
+          ],
+          "category": "moderation",
+          "description": "View a moderation case, or the latest cases of a user",
+          "usage": "case <case id | member>",
+          "example": "case 12",
+          "parameters": [
+            "case"
+          ],
+          "permissions": [
+            "ModerateMembers"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "clearsnipe",
+          "aliases": [
+            "cs"
+          ],
+          "category": "moderation",
+          "description": "Clear sniped messages in this channel",
+          "usage": "clearsnipe",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "ManageMessages"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "clearwarns",
+          "aliases": [
+            "warnclear",
+            "clearwarnings"
+          ],
+          "category": "moderation",
+          "description": "Clear every warning of a member",
+          "usage": "clearwarns <member>",
+          "example": "clearwarns @user",
+          "parameters": [
+            "member"
+          ],
+          "permissions": [
+            "ModerateMembers"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "delwarn",
+          "aliases": [
+            "warnremove",
+            "unwarn",
+            "rmwarn"
+          ],
+          "category": "moderation",
+          "description": "Remove a single warning by its ID",
+          "usage": "delwarn <member> <warn id>",
+          "example": "delwarn @user a1b2c3",
+          "parameters": [
+            "member",
+            "id"
+          ],
+          "permissions": [
+            "ModerateMembers"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "editsnipe",
+          "aliases": [
+            "es"
+          ],
+          "category": "moderation",
+          "description": "Show the last edited message in this channel",
+          "usage": "editsnipe [index]",
+          "example": "editsnipe 2",
+          "parameters": [
+            "index"
+          ],
+          "permissions": [],
+          "cooldown": 2000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "hide",
+          "aliases": [
+            "hidechannel"
+          ],
+          "category": "moderation",
+          "description": "Hide a channel from @everyone",
+          "usage": "hide [channel]",
+          "example": "hide #staff",
+          "parameters": [
+            "channel"
+          ],
+          "permissions": [
+            "ManageChannels"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "kick",
+          "aliases": [
+            "k"
+          ],
+          "category": "moderation",
+          "description": "Kick a member from the server",
+          "usage": "kick <member> [reason]",
+          "example": "kick @user being rude",
+          "parameters": [
+            "member",
+            "reason"
+          ],
+          "permissions": [
+            "KickMembers"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "lock",
+          "aliases": [
+            "lockdown"
+          ],
+          "category": "moderation",
+          "description": "Stop everyone from sending messages in a channel",
+          "usage": "lock [channel] [reason]",
+          "example": "lock #general",
+          "parameters": [
+            "channel",
+            "reason"
+          ],
+          "permissions": [
+            "ManageChannels"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "nick",
+          "aliases": [
+            "nickname",
+            "setnick"
+          ],
+          "category": "moderation",
+          "description": "Change or reset a member's nickname",
+          "usage": "nick <member> [new nickname]",
+          "example": "nick @user cool guy",
+          "parameters": [
+            "member",
+            "nickname"
+          ],
+          "permissions": [
+            "ManageNicknames"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "nuke",
+          "aliases": [],
+          "category": "moderation",
+          "description": "Nukes the current channel",
+          "usage": "nuke",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 5000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "purge",
+          "aliases": [
+            "c",
+            "prune"
+          ],
+          "category": "moderation",
+          "description": "Bulk delete messages, optionally filtered",
+          "usage": "purge <amount> [bots|humans|links|images|member|contains <text>]",
+          "example": "purge 50 bots",
+          "parameters": [
+            "amount",
+            "filter"
+          ],
+          "permissions": [
+            "ManageMessages"
+          ],
+          "cooldown": 4000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "reactionsnipe",
+          "aliases": [
+            "rs"
+          ],
+          "category": "moderation",
+          "description": "Show the last removed reaction in this channel",
+          "usage": "reactionsnipe [index]",
+          "example": "reactionsnipe 2",
+          "parameters": [
+            "index"
+          ],
+          "permissions": [],
+          "cooldown": 2000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "slowmode",
+          "aliases": [
+            "slow",
+            "sm"
+          ],
+          "category": "moderation",
+          "description": "Set the slowmode of a channel (0 / off to disable, max 6h)",
+          "usage": "slowmode <duration|off> [channel]",
+          "example": "slowmode 10s",
+          "parameters": [
+            "duration",
+            "channel"
+          ],
+          "permissions": [
+            "ManageChannels"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "snipe",
+          "aliases": [
+            "s"
+          ],
+          "category": "moderation",
+          "description": "Show the last deleted message in this channel",
+          "usage": "snipe [index]",
+          "example": "snipe 2",
+          "parameters": [
+            "index"
+          ],
+          "permissions": [],
+          "cooldown": 2000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "softban",
+          "aliases": [
+            "sb"
+          ],
+          "category": "moderation",
+          "description": "Ban and instantly unban a member to wipe their recent messages",
+          "usage": "softban <member> [reason]",
+          "example": "softban @user raid spam",
+          "parameters": [
+            "member",
+            "reason"
+          ],
+          "permissions": [
+            "BanMembers"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "timeout",
+          "aliases": [
+            "mute",
+            "to",
+            "tm"
+          ],
+          "category": "moderation",
+          "description": "Time out a member (default 5 minutes, max 28 days)",
+          "usage": "timeout <member> [duration] [reason]",
+          "example": "timeout @user 10m spamming",
+          "parameters": [
+            "member",
+            "duration",
+            "reason"
+          ],
+          "permissions": [
+            "ModerateMembers"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "unban",
+          "aliases": [
+            "ub"
+          ],
+          "category": "moderation",
+          "description": "Unban a user from the server",
+          "usage": "unban <user id> [reason]",
+          "example": "unban 123456789012345678 appealed",
+          "parameters": [
+            "user",
+            "reason"
+          ],
+          "permissions": [
+            "BanMembers"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "unhide",
+          "aliases": [
+            "unhidechannel",
+            "show"
+          ],
+          "category": "moderation",
+          "description": "Make a hidden channel visible again",
+          "usage": "unhide [channel]",
+          "example": "unhide #staff",
+          "parameters": [
+            "channel"
+          ],
+          "permissions": [
+            "ManageChannels"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "unlock",
+          "aliases": [
+            "unlockdown"
+          ],
+          "category": "moderation",
+          "description": "Allow everyone to send messages again",
+          "usage": "unlock [channel] [reason]",
+          "example": "unlock #general",
+          "parameters": [
+            "channel",
+            "reason"
+          ],
+          "permissions": [
+            "ManageChannels"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "untimeout",
+          "aliases": [
+            "unmute",
+            "uto",
+            "untm"
+          ],
+          "category": "moderation",
+          "description": "Remove the timeout from a member",
+          "usage": "untimeout <member> [reason]",
+          "example": "untimeout @user",
+          "parameters": [
+            "member",
+            "reason"
+          ],
+          "permissions": [
+            "ModerateMembers"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "warn",
+          "aliases": [],
+          "category": "moderation",
+          "description": "Warn a member (saved to their record)",
+          "usage": "warn <member> <reason>",
+          "example": "warn @user please keep it civil",
+          "parameters": [
+            "member",
+            "reason"
+          ],
+          "permissions": [
+            "ModerateMembers"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "warnings",
+          "aliases": [
+            "warns",
+            "warnlist",
+            "warninfo"
+          ],
+          "category": "moderation",
+          "description": "View a member's warnings",
+          "usage": "warnings <member>",
+          "example": "warnings @user",
+          "parameters": [
+            "member"
+          ],
+          "permissions": [
+            "ModerateMembers"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "id": "utility",
+      "label": "Utility",
+      "commands": [
+        {
+          "name": "afk",
+          "aliases": [],
+          "category": "utility",
+          "description": "Set an AFK status that's shown when someone mentions you",
+          "usage": "afk [reason]",
+          "example": "afk eating",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "avatarhistory",
+          "aliases": [
+            "avh",
+            "pfps"
+          ],
+          "category": "utility",
+          "description": "View a user's previous avatars",
+          "usage": "avatarhistory [user]",
+          "example": "avatarhistory @user",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 5000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "boostbadges",
+          "aliases": [
+            "bb",
+            "boostbadge",
+            "badgesboost"
+          ],
+          "category": "utility",
+          "description": "Displays an image with Discord Boost badges",
+          "usage": "boostbadges",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "ce",
+          "aliases": [
+            "createembed",
+            "script",
+            "sendembed",
+            "embedcreate"
+          ],
+          "category": "utility",
+          "description": "Send a message made with the builder (lowest.pro/builder)",
+          "usage": "ce [channel] <script>",
+          "example": "ce {embed}$v{title: Hello {user.name}}$v{description: Welcome to {guild.name}}",
+          "parameters": [
+            "channel",
+            "script"
+          ],
+          "permissions": [
+            "ManageMessages"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "clearavatars",
+          "aliases": [
+            "clearavh",
+            "resetavatars"
+          ],
+          "category": "utility",
+          "description": "Clear your saved avatar history",
+          "usage": "clearavatars",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 5000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "clearnames",
+          "aliases": [
+            "resetnames",
+            "clearnh"
+          ],
+          "category": "utility",
+          "description": "Clear your saved name history",
+          "usage": "clearnames [all]",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 5000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "config",
+          "aliases": [],
+          "category": "utility",
+          "description": "Bot configuration (per server)",
+          "usage": "config",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "slash",
+          "prefix": false,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "config customize namestyle",
+              "description": "Customize the bot's display name style"
+            },
+            {
+              "name": "config customize namestyle-reset",
+              "description": "Reset the bot's display name style"
+            },
+            {
+              "name": "config customize avatar",
+              "description": "Set a server-specific avatar for the bot"
+            },
+            {
+              "name": "config customize banner",
+              "description": "Set a server-specific banner for the bot"
+            },
+            {
+              "name": "config customize bio",
+              "description": "Set a server-specific bio for the bot"
+            },
+            {
+              "name": "config customize reset",
+              "description": "Reset avatar, banner and bio of this server"
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "embed",
+          "aliases": [
+            "embeds"
+          ],
+          "category": "utility",
+          "description": "Create and manage custom embeds.",
+          "usage": "embed <setup|send|edit|eliminar|list|clonar|exportar|importar> [args]",
+          "example": "embed setup bienvenida #general",
+          "parameters": [
+            "subcommand"
+          ],
+          "permissions": [
+            "ManageMessages"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "embed clonar",
+              "description": "Clone the embeds of a message and save them in this server."
+            },
+            {
+              "name": "embed edit",
+              "description": "Edit an embed."
+            },
+            {
+              "name": "embed eliminar",
+              "description": "Delete an embed."
+            },
+            {
+              "name": "embed exportar",
+              "description": "Get a code to take an embed to another server."
+            },
+            {
+              "name": "embed importar",
+              "description": "Import an embed exported from another server."
+            },
+            {
+              "name": "embed list",
+              "description": "List all the embeds in this server."
+            },
+            {
+              "name": "embed send",
+              "description": "Send the embed to the chosen channel."
+            },
+            {
+              "name": "embed setup",
+              "description": "Create an embed, or open the editor of an existing one."
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "firstmessage",
+          "aliases": [
+            "firstmsg",
+            "fmsg",
+            "first"
+          ],
+          "category": "utility",
+          "description": "Shows the first message sent in a channel",
+          "usage": "firstmessage",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "inviteinfo",
+          "aliases": [
+            "ii",
+            "invinfo",
+            "vanityinfo"
+          ],
+          "category": "utility",
+          "description": "Shows information about a server using its vanity invite code",
+          "usage": "inviteinfo",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "jumbo",
+          "aliases": [
+            "jumboemoji",
+            "bigemoji",
+            "e"
+          ],
+          "category": "utility",
+          "description": "Displays a large version of an emoji",
+          "usage": "jumbo",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "legacybadges",
+          "aliases": [
+            "legacy",
+            "oldbadges",
+            "badgeslegacy"
+          ],
+          "category": "utility",
+          "description": "Displays an image with legacy Discord badges",
+          "usage": "legacybadges",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "membercount",
+          "aliases": [
+            "mc",
+            "members",
+            "count"
+          ],
+          "category": "utility",
+          "description": "Displays the member count of the current or specified server",
+          "usage": "membercount",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "minecraftskin",
+          "aliases": [
+            "mcskin",
+            "skin",
+            "mcskinview"
+          ],
+          "category": "utility",
+          "description": "Displays a Minecraft player’s skin",
+          "usage": "minecraftskin",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "namehistory",
+          "aliases": [
+            "nh",
+            "names"
+          ],
+          "category": "utility",
+          "description": "View a user's previous usernames and display names",
+          "usage": "namehistory [user]",
+          "example": "namehistory @user",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 5000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "roblox",
+          "aliases": [
+            "rbx",
+            "robloxprofile"
+          ],
+          "category": "utility",
+          "description": "Displays detailed information about a Roblox user profile",
+          "usage": "roblox",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "robloxavatar",
+          "aliases": [
+            "rbxavatar",
+            "rbxav",
+            "avatar"
+          ],
+          "category": "utility",
+          "description": "Displays a Roblox user’s avatar",
+          "usage": "robloxavatar",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "role",
+          "aliases": [
+            "r"
+          ],
+          "category": "utility",
+          "description": "Manage roles | Subcommands: info, create, delete, icon, add/remove, edit",
+          "usage": "role",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "roles",
+          "aliases": [
+            "role",
+            "serverroles"
+          ],
+          "category": "utility",
+          "description": "Display all roles in the server.",
+          "usage": "roles",
+          "example": "roles",
+          "parameters": [
+            "none"
+          ],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "serveravatar",
+          "aliases": [
+            "servericon",
+            "savatar",
+            "guildicon"
+          ],
+          "category": "utility",
+          "description": "Show the server icon",
+          "usage": "serveravatar",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "serverbanner",
+          "aliases": [
+            "guildbanner",
+            "sbanner"
+          ],
+          "category": "utility",
+          "description": "Show the server banner",
+          "usage": "serverbanner",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "serverinfo",
+          "aliases": [
+            "server",
+            "si",
+            "guildinfo"
+          ],
+          "category": "utility",
+          "description": "Displays detailed server information",
+          "usage": "serverinfo",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "ticket",
+          "aliases": [],
+          "category": "utility",
+          "description": "Manage the ticket system",
+          "usage": "ticket",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "slash",
+          "prefix": false,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "ticket panel",
+              "description": "Send the ticket panel"
+            },
+            {
+              "name": "ticket category-add",
+              "description": "Add a ticket category"
+            },
+            {
+              "name": "ticket category-remove",
+              "description": "Remove a ticket category"
+            },
+            {
+              "name": "ticket setup",
+              "description": "Configure general settings"
+            },
+            {
+              "name": "ticket close",
+              "description": "Close a ticket (force)"
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "uid",
+          "aliases": [
+            "userinfo",
+            "ui"
+          ],
+          "category": "utility",
+          "description": "view stats about a user",
+          "usage": "uid <user>",
+          "example": "uid dangersite",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "user",
+          "aliases": [],
+          "category": "utility",
+          "description": "User utilities",
+          "usage": "user",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "slash",
+          "prefix": false,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "user avatar",
+              "description": "Display user avatar"
+            },
+            {
+              "name": "user banner",
+              "description": "Display user banner"
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "useravatar",
+          "aliases": [
+            "av",
+            "pic",
+            "avatar"
+          ],
+          "category": "utility",
+          "description": "Show a user's avatar",
+          "usage": "avatar [user]",
+          "example": "avatar @user",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "userbanner",
+          "aliases": [
+            "bnr",
+            "banner",
+            "profilebanner"
+          ],
+          "category": "utility",
+          "description": "Show a user's banner",
+          "usage": "banner [user]",
+          "example": "banner @user",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "voice",
+          "aliases": [
+            "vc"
+          ],
+          "category": "utility",
+          "description": "Manage your VoiceMaster channel",
+          "usage": "voice [subcommand]",
+          "example": "voice rename Gaming",
+          "parameters": [
+            "subcommand"
+          ],
+          "permissions": [],
+          "cooldown": 2000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "voicemaster",
+          "aliases": [
+            "vm"
+          ],
+          "category": "utility",
+          "description": "Configure and manage VoiceMaster",
+          "usage": "voicemaster <subcommand>",
+          "example": "vm setup",
+          "parameters": [
+            "subcommand",
+            "options"
+          ],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "voicemaster setup",
+              "description": ""
+            },
+            {
+              "name": "voicemaster unseteup",
+              "description": ""
+            },
+            {
+              "name": "voicemaster remove",
+              "description": ""
+            },
+            {
+              "name": "voicemaster refresh",
+              "description": ""
+            },
+            {
+              "name": "voicemaster bitrate",
+              "description": ""
+            },
+            {
+              "name": "voicemaster category",
+              "description": ""
+            },
+            {
+              "name": "voicemaster name",
+              "description": ""
+            },
+            {
+              "name": "voicemaster region",
+              "description": ""
+            },
+            {
+              "name": "voicemaster savesettings",
+              "description": ""
+            },
+            {
+              "name": "voicemaster purge",
+              "description": ""
+            },
+            {
+              "name": "voicemaster blacklist",
+              "description": ""
+            },
+            {
+              "name": "voicemaster unblacklist",
+              "description": ""
+            },
+            {
+              "name": "voicemaster blacklisted",
+              "description": ""
+            },
+            {
+              "name": "voicemaster preset",
+              "description": ""
+            },
+            {
+              "name": "voicemaster unsetup",
+              "description": "Remove the VoiceMaster configuration"
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "whois",
+          "aliases": [
+            "profile"
+          ],
+          "category": "utility",
+          "description": "Display a user's detailed profile.",
+          "usage": "whois",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "id": "config",
+      "label": "Configuration",
+      "commands": [
+        {
+          "name": "autoresponder",
+          "aliases": [
+            "autoreply",
+            "trigger"
+          ],
+          "category": "config",
+          "description": "Reply automatically when someone says a trigger word",
+          "usage": "autoresponder <add|remove|list|clear> <trigger>, <response> [--strict] [--reply]",
+          "example": "autoresponder add hello, hey {user.mention}!",
+          "parameters": [
+            "subcommand",
+            "trigger",
+            "response"
+          ],
+          "permissions": [
+            "ManageGuild"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "autoresponder add",
+              "description": ""
+            },
+            {
+              "name": "autoresponder remove",
+              "description": ""
+            },
+            {
+              "name": "autoresponder list",
+              "description": ""
+            },
+            {
+              "name": "autoresponder clear",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "boost",
+          "aliases": [],
+          "category": "config",
+          "description": "Dispatched whenever a user boosts the server.",
+          "usage": "boost add/remove/view",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [
+            {
+              "name": "boost add",
+              "description": ""
+            },
+            {
+              "name": "boost remove",
+              "description": ""
+            },
+            {
+              "name": "boost view",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "customize",
+          "aliases": [],
+          "category": "config",
+          "description": "Customize your server profile.",
+          "usage": "customize bio hi, lowest best",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [
+            {
+              "name": "customize avatar",
+              "description": ""
+            },
+            {
+              "name": "customize banner",
+              "description": ""
+            },
+            {
+              "name": "customize bio",
+              "description": ""
+            },
+            {
+              "name": "customize avatar reset",
+              "description": ""
+            },
+            {
+              "name": "customize banner reset",
+              "description": ""
+            },
+            {
+              "name": "customize bio reset",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "fakepermissions",
+          "aliases": [
+            "fakeperms",
+            "fp"
+          ],
+          "category": "config",
+          "description": "Let a role use the bot's commands without giving it real Discord permissions",
+          "usage": "fakepermissions <add|remove|list> [role] [permission]",
+          "example": "fakepermissions add @Mods BanMembers",
+          "parameters": [
+            "subcommand",
+            "role",
+            "permission"
+          ],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "fakepermissions add",
+              "description": ""
+            },
+            {
+              "name": "fakepermissions remove",
+              "description": ""
+            },
+            {
+              "name": "fakepermissions list",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "goodbye",
+          "aliases": [],
+          "category": "config",
+          "description": "Dispatched whenever a user leaves the server.",
+          "usage": "goodbye add/remove/view",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [
+            {
+              "name": "goodbye add",
+              "description": ""
+            },
+            {
+              "name": "goodbye remove",
+              "description": ""
+            },
+            {
+              "name": "goodbye view",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "logs",
+          "aliases": [
+            "logging",
+            "log"
+          ],
+          "category": "config",
+          "description": "Log server events to channels",
+          "usage": "logs <set|remove|ignore|config> [type|all] [channel]",
+          "example": "logs set all #logs",
+          "parameters": [
+            "subcommand",
+            "type",
+            "channel"
+          ],
+          "permissions": [
+            "ManageGuild"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "logs set",
+              "description": ""
+            },
+            {
+              "name": "logs remove",
+              "description": ""
+            },
+            {
+              "name": "logs ignore",
+              "description": ""
+            },
+            {
+              "name": "logs config",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "prefix",
+          "aliases": [],
+          "category": "config",
+          "description": "Set or reset the server prefix",
+          "usage": "prefix set/reset",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [
+            {
+              "name": "prefix set",
+              "description": ""
+            },
+            {
+              "name": "prefix reset",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "welcome",
+          "aliases": [],
+          "category": "config",
+          "description": "Dispatched whenever a user joins the server.",
+          "usage": "welcome add/remove/view",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [
+            {
+              "name": "welcome add",
+              "description": ""
+            },
+            {
+              "name": "welcome remove",
+              "description": ""
+            },
+            {
+              "name": "welcome view",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "label": "Security",
+      "commands": [
+        {
+          "name": "anti-bots",
+          "aliases": [],
+          "category": "security",
+          "description": "Protection system against unauthorized bots",
+          "usage": "anti-bots",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "slash",
+          "prefix": false,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "anti-bots enable",
+              "description": "Enable anti-bots protection"
+            },
+            {
+              "name": "anti-bots disable",
+              "description": "Disable anti-bots protection"
+            },
+            {
+              "name": "anti-bots channel",
+              "description": "Set the notifications channel"
+            },
+            {
+              "name": "anti-bots status",
+              "description": "Show current configuration"
+            },
+            {
+              "name": "anti-bots add",
+              "description": "Allow a specific bot to join"
+            },
+            {
+              "name": "anti-bots remove",
+              "description": "Remove a bot from the allowed list"
+            },
+            {
+              "name": "anti-bots clean",
+              "description": "Clear the entire allowed bots list"
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "antinuke",
+          "aliases": [
+            "an"
+          ],
+          "category": "security",
+          "description": "Protect the server from mass bans, kicks, deletes and rogue bots",
+          "usage": "antinuke [config|module|whitelist|admin|botjoins|logs] ...",
+          "example": "antinuke module ban on 3 ban",
+          "parameters": [
+            "subcommand"
+          ],
+          "permissions": [],
+          "cooldown": 2000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "antinuke config",
+              "description": ""
+            },
+            {
+              "name": "antinuke module",
+              "description": ""
+            },
+            {
+              "name": "antinuke whitelist",
+              "description": ""
+            },
+            {
+              "name": "antinuke admin",
+              "description": ""
+            },
+            {
+              "name": "antinuke botjoins",
+              "description": ""
+            },
+            {
+              "name": "antinuke logs",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "antiraid",
+          "aliases": [
+            "ar",
+            "raid"
+          ],
+          "category": "security",
+          "description": "Stop raids with mass-join, new account and avatar filters",
+          "usage": "antiraid [config|massjoin|age|avatar|action|whitelist|logs] ...",
+          "example": "antiraid massjoin on 10",
+          "parameters": [
+            "subcommand"
+          ],
+          "permissions": [
+            "ManageGuild"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "antiraid config",
+              "description": ""
+            },
+            {
+              "name": "antiraid massjoin",
+              "description": ""
+            },
+            {
+              "name": "antiraid age",
+              "description": ""
+            },
+            {
+              "name": "antiraid avatar",
+              "description": ""
+            },
+            {
+              "name": "antiraid action",
+              "description": ""
+            },
+            {
+              "name": "antiraid whitelist",
+              "description": ""
+            },
+            {
+              "name": "antiraid logs",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "automod",
+          "aliases": [],
+          "category": "security",
+          "description": "Abre el panel de AutoMod",
+          "usage": "automod",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "slash",
+          "prefix": false,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "label": "Music",
+      "commands": [
+        {
+          "name": "autoplay",
+          "aliases": [
+            "ap"
+          ],
+          "category": "music",
+          "description": "Play similar songs when the queue ends",
+          "usage": "autoplay [on|off]",
+          "example": "autoplay on",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "disconnect",
+          "aliases": [
+            "dc",
+            "leave",
+            "stop"
+          ],
+          "category": "music",
+          "description": "Stop the music and leave the voice channel",
+          "usage": "disconnect",
+          "example": "disconnect",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "filter",
+          "aliases": [
+            "filters",
+            "fx"
+          ],
+          "category": "music",
+          "description": "Apply an audio filter to the music",
+          "usage": "filter <off|bassboost|nightcore|vaporwave|8d|tremolo|vibrato|karaoke|soft>",
+          "example": "filter nightcore",
+          "parameters": [
+            "filter"
+          ],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "history",
+          "aliases": [
+            "recentlyplayed"
+          ],
+          "category": "music",
+          "description": "Show the songs that played recently",
+          "usage": "history",
+          "example": "history",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "loop",
+          "aliases": [
+            "repeat"
+          ],
+          "category": "music",
+          "description": "Loop the song or the queue",
+          "usage": "loop [off|track|queue]",
+          "example": "loop track",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "lyrics",
+          "aliases": [
+            "ly",
+            "letra"
+          ],
+          "category": "music",
+          "description": "Get the lyrics of the current song or any song",
+          "usage": "lyrics [song]",
+          "example": "lyrics blinding lights",
+          "parameters": [
+            "query"
+          ],
+          "permissions": [],
+          "cooldown": 4000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "nowplaying",
+          "aliases": [
+            "np",
+            "current",
+            "playing"
+          ],
+          "category": "music",
+          "description": "Show the song that is playing",
+          "usage": "nowplaying",
+          "example": "nowplaying",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "pause",
+          "aliases": [],
+          "category": "music",
+          "description": "Pause the music",
+          "usage": "pause",
+          "example": "pause",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "play",
+          "aliases": [
+            "p"
+          ],
+          "category": "music",
+          "description": "Play a song or add it to the queue",
+          "usage": "play <song, link or playlist>",
+          "example": "play hotline bling",
+          "parameters": [
+            "query"
+          ],
+          "permissions": [],
+          "cooldown": 2000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "playlist",
+          "aliases": [
+            "pl"
+          ],
+          "category": "music",
+          "description": "Save and play your own playlists",
+          "usage": "playlist <create|add|remove|play|list|delete> [name]",
+          "example": "playlist create gym",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "queue",
+          "aliases": [
+            "q"
+          ],
+          "category": "music",
+          "description": "View and manage the music queue",
+          "usage": "queue [view|shuffle|remove|move|clear|repeat|autoplay|pause|resume|seek] [value]",
+          "example": "queue move 4 1",
+          "parameters": [
+            "subcommand",
+            "value"
+          ],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "queue view",
+              "description": ""
+            },
+            {
+              "name": "queue shuffle",
+              "description": ""
+            },
+            {
+              "name": "queue remove",
+              "description": ""
+            },
+            {
+              "name": "queue move",
+              "description": ""
+            },
+            {
+              "name": "queue clear",
+              "description": ""
+            },
+            {
+              "name": "queue repeat",
+              "description": ""
+            },
+            {
+              "name": "queue autoplay",
+              "description": ""
+            },
+            {
+              "name": "queue pause",
+              "description": ""
+            },
+            {
+              "name": "queue resume",
+              "description": ""
+            },
+            {
+              "name": "queue seek",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "resume",
+          "aliases": [
+            "unpause"
+          ],
+          "category": "music",
+          "description": "Resume the music",
+          "usage": "resume",
+          "example": "resume",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "seek",
+          "aliases": [
+            "jump"
+          ],
+          "category": "music",
+          "description": "Jump to a time in the song",
+          "usage": "seek <time>",
+          "example": "seek 1:30",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "shuffle",
+          "aliases": [
+            "mix"
+          ],
+          "category": "music",
+          "description": "Shuffle the queue",
+          "usage": "shuffle",
+          "example": "shuffle",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "skip",
+          "aliases": [
+            "s",
+            "next",
+            "sk"
+          ],
+          "category": "music",
+          "description": "Skip the current song",
+          "usage": "skip [amount]",
+          "example": "skip 2",
+          "parameters": [
+            "amount"
+          ],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "volume",
+          "aliases": [
+            "vol",
+            "v"
+          ],
+          "category": "music",
+          "description": "Change or view the music volume",
+          "usage": "volume [0-200]",
+          "example": "volume 80",
+          "parameters": [
+            "volume"
+          ],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "id": "lastfm",
+      "label": "Last.fm",
+      "commands": [
+        {
+          "name": "artistinfo",
+          "aliases": [
+            "ai",
+            "artist"
+          ],
+          "category": "lastfm",
+          "description": "Info and your plays for an artist",
+          "usage": "artistinfo [artist]",
+          "example": "artistinfo frank ocean",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "chart",
+          "aliases": [
+            "collage"
+          ],
+          "category": "lastfm",
+          "description": "Generate a collage of your top albums",
+          "usage": "chart [size] [period]",
+          "example": "chart 3x3 7day",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "compare",
+          "aliases": [
+            "cmp"
+          ],
+          "category": "lastfm",
+          "description": "Compare your top artists with another user",
+          "usage": "compare <user>",
+          "example": "compare @user",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "compatibility",
+          "aliases": [
+            "compat"
+          ],
+          "category": "lastfm",
+          "description": "See how compatible your music taste is with someone",
+          "usage": "compatibility <user>",
+          "example": "compatibility @user",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "crowns",
+          "aliases": [
+            "cr"
+          ],
+          "category": "lastfm",
+          "description": "View your artist crowns in this server",
+          "usage": "crowns [user]",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "fm",
+          "aliases": [
+            "np"
+          ],
+          "category": "lastfm",
+          "description": "Show what you're scrobbling right now",
+          "usage": "fm [user]",
+          "example": "fm @user",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "login",
+          "aliases": [],
+          "category": "lastfm",
+          "description": "Link your Last.fm account",
+          "usage": "login",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "milestones",
+          "aliases": [
+            "ms",
+            "milestone"
+          ],
+          "category": "lastfm",
+          "description": "Your Last.fm scrobble milestones",
+          "usage": "milestones [user]",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "recent",
+          "aliases": [
+            "rc",
+            "recenttracks"
+          ],
+          "category": "lastfm",
+          "description": "Your most recent scrobbles",
+          "usage": "recent [user]",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "scrobbles",
+          "aliases": [
+            "sc",
+            "plays"
+          ],
+          "category": "lastfm",
+          "description": "How many times you've played the current artist",
+          "usage": "scrobbles [user]",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "streak",
+          "aliases": [
+            "str"
+          ],
+          "category": "lastfm",
+          "description": "Your current listening streak",
+          "usage": "streak [user]",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "taste",
+          "aliases": [
+            "tc"
+          ],
+          "category": "lastfm",
+          "description": "Compare music taste with another user",
+          "usage": "taste <user>",
+          "example": "taste @user",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "topalbums",
+          "aliases": [
+            "tab",
+            "albums"
+          ],
+          "category": "lastfm",
+          "description": "Your top albums",
+          "usage": "topalbums [user] [period]",
+          "example": "topalbums 1month",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "topartists",
+          "aliases": [
+            "ta",
+            "artists"
+          ],
+          "category": "lastfm",
+          "description": "Your top artists",
+          "usage": "topartists [user] [period]",
+          "example": "topartists overall",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "toptracks",
+          "aliases": [
+            "tt",
+            "tracks"
+          ],
+          "category": "lastfm",
+          "description": "Your top tracks",
+          "usage": "toptracks [user] [period]",
+          "example": "toptracks 7day",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "unset",
+          "aliases": [],
+          "category": "lastfm",
+          "description": "Unlink your Last.fm account",
+          "usage": "unset",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "whoknows",
+          "aliases": [
+            "wk"
+          ],
+          "category": "lastfm",
+          "description": "Who listens to an artist the most in this server",
+          "usage": "whoknows [artist]",
+          "example": "whoknows tyler the creator",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "id": "fun",
+      "label": "Fun",
+      "commands": [
+        {
+          "name": "8ball",
+          "aliases": [
+            "magicball",
+            "ask"
+          ],
+          "category": "fun",
+          "description": "Ask the magic 8-ball a question",
+          "usage": "8ball <question>",
+          "example": "8ball will i pass my exam",
+          "parameters": [
+            "question"
+          ],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "coinflip",
+          "aliases": [
+            "cf",
+            "flip",
+            "coin"
+          ],
+          "category": "fun",
+          "description": "Flip a coin",
+          "usage": "coinflip",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "id": "socials",
+      "label": "Socials",
+      "commands": [
+        {
+          "name": "spotify",
+          "aliases": [
+            "sp"
+          ],
+          "category": "socials",
+          "description": "Show what a user is listening to on Spotify",
+          "usage": "spotify [user]",
+          "example": "spotify @user",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "id": "giveaways",
+      "label": "Giveaways",
+      "commands": [
+        {
+          "name": "giveaway",
+          "aliases": [
+            "gw"
+          ],
+          "category": "giveaways",
+          "description": "Create and manage giveaways in your server",
+          "usage": "giveaway start/end/reroll",
+          "example": "gw start 10m Discord Nitro 1",
+          "parameters": [
+            "messageID",
+            "duration",
+            "prize",
+            "winners"
+          ],
+          "permissions": [
+            "ManageGuild"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [
+            {
+              "name": "giveaway start",
+              "description": ""
+            },
+            {
+              "name": "giveaway end",
+              "description": ""
+            },
+            {
+              "name": "giveaway reroll",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "id": "roles",
+      "label": "Roles",
+      "commands": [
+        {
+          "name": "autorole",
+          "aliases": [
+            "joinrole"
+          ],
+          "category": "roles",
+          "description": "Give roles to members (or bots) automatically when they join",
+          "usage": "autorole <add|remove|list|clear> [role] [humans|bots]",
+          "example": "autorole add @Member",
+          "parameters": [
+            "subcommand",
+            "role",
+            "target"
+          ],
+          "permissions": [
+            "ManageRoles"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "autorole add",
+              "description": ""
+            },
+            {
+              "name": "autorole remove",
+              "description": ""
+            },
+            {
+              "name": "autorole list",
+              "description": ""
+            },
+            {
+              "name": "autorole clear",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "boosterrole",
+          "aliases": [
+            "br",
+            "boostrole"
+          ],
+          "category": "roles",
+          "description": "Boosters can create and edit their own custom role",
+          "usage": "boosterrole <create|color|name|icon|delete|base|toggle> [value]",
+          "example": "boosterrole create cool kid #ff66cc",
+          "parameters": [
+            "subcommand",
+            "value"
+          ],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "boosterrole create",
+              "description": ""
+            },
+            {
+              "name": "boosterrole color",
+              "description": ""
+            },
+            {
+              "name": "boosterrole name",
+              "description": ""
+            },
+            {
+              "name": "boosterrole icon",
+              "description": ""
+            },
+            {
+              "name": "boosterrole delete",
+              "description": ""
+            },
+            {
+              "name": "boosterrole base",
+              "description": ""
+            },
+            {
+              "name": "boosterrole toggle",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "reactionrole",
+          "aliases": [
+            "rr",
+            "reactionroles"
+          ],
+          "category": "roles",
+          "description": "Give roles when members react to a message",
+          "usage": "reactionrole <add|remove|list|clear> <message link> <emoji> [role]",
+          "example": "reactionrole add https://discord.com/channels/.../... 🎮 @Gamer",
+          "parameters": [
+            "subcommand",
+            "message",
+            "emoji",
+            "role"
+          ],
+          "permissions": [
+            "ManageRoles"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "reactionrole add",
+              "description": ""
+            },
+            {
+              "name": "reactionrole remove",
+              "description": ""
+            },
+            {
+              "name": "reactionrole list",
+              "description": ""
+            },
+            {
+              "name": "reactionrole clear",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "id": "community",
+      "label": "Community",
+      "commands": [
+        {
+          "name": "starboard",
+          "aliases": [
+            "star",
+            "starb"
+          ],
+          "category": "community",
+          "description": "Highlight the best messages when they get enough reactions",
+          "usage": "starboard <channel|emoji|threshold|selfstar|disable|config> [value]",
+          "example": "starboard channel #starboard",
+          "parameters": [
+            "subcommand",
+            "value"
+          ],
+          "permissions": [
+            "ManageGuild"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "starboard channel",
+              "description": ""
+            },
+            {
+              "name": "starboard emoji",
+              "description": ""
+            },
+            {
+              "name": "starboard threshold",
+              "description": ""
+            },
+            {
+              "name": "starboard selfstar",
+              "description": ""
+            },
+            {
+              "name": "starboard disable",
+              "description": ""
+            },
+            {
+              "name": "starboard config",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "id": "levels",
+      "label": "Levels",
+      "commands": [
+        {
+          "name": "leaderboard",
+          "aliases": [
+            "lb",
+            "top"
+          ],
+          "category": "levels",
+          "description": "Most active members by XP",
+          "usage": "leaderboard [page]",
+          "example": null,
+          "parameters": [
+            "page"
+          ],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "levels",
+          "aliases": [
+            "leveling",
+            "lvl"
+          ],
+          "category": "levels",
+          "description": "Members earn XP by chatting and unlock role rewards",
+          "usage": "levels <enable|disable|channel|message|reward|unreward|reset|config> [value]",
+          "example": "levels reward 10 @Active",
+          "parameters": [
+            "subcommand",
+            "value"
+          ],
+          "permissions": [
+            "ManageGuild"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "levels enable",
+              "description": ""
+            },
+            {
+              "name": "levels disable",
+              "description": ""
+            },
+            {
+              "name": "levels channel",
+              "description": ""
+            },
+            {
+              "name": "levels message",
+              "description": ""
+            },
+            {
+              "name": "levels reward",
+              "description": ""
+            },
+            {
+              "name": "levels unreward",
+              "description": ""
+            },
+            {
+              "name": "levels reset",
+              "description": ""
+            },
+            {
+              "name": "levels config",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "rank",
+          "aliases": [
+            "level",
+            "xp"
+          ],
+          "category": "levels",
+          "description": "See your level or someone else's",
+          "usage": "rank [member]",
+          "example": "rank @user",
+          "parameters": [
+            "member"
+          ],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
+        }
+      ]
+    }
+  ],
+  "total": 113,
+  "updatedAt": "2026-12-15T15:57:39.371Z"
+}
