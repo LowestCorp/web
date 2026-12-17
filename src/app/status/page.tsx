@@ -273,11 +273,11 @@ export default function StatusPage() {
       <Announcements />
 
       {/* Bases de datos */}
-      {(data?.databases?.length ?? 0) > 0 && (
+      {(data?.databases?.flat().length ?? 0) > 0 && (
         <section className="mt-12">
           <h2 className="text-sm font-semibold text-white/80">Databases</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {data!.databases!.map(db => (
+            {data!.databases!.flat().map(db => (
               <div key={db.name} className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
                 <span className={cn("grid h-9 w-9 place-items-center rounded-lg", db.online ? "bg-brand-500/15 text-brand-200" : "bg-red-500/15 text-red-300")}>
                   <Database className="h-4 w-4" />
