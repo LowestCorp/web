@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/toaster"
 import { Shell } from "@/components/site/shell"
 import { SiteProvider } from "@/components/site/settings"
 import { getSiteSettings } from "@/lib/site-settings"
+import { pageMeta } from "@/lib/meta"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700"] })
@@ -15,9 +16,8 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" })
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSiteSettings()
   return {
-    title: { default: s.name, template: `%s · ${s.name}` },
-    description: s.description,
-    openGraph: { title: s.name, description: s.description, siteName: "lowest.pro", type: "website", images: [s.logoUrl] },
+    ...(await pageMeta(null)),
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://lowest.pro"),
     icons: { icon: [{ url: s.logoUrl, type: "image/png" }], shortcut: s.logoUrl, apple: s.logoUrl },
   }
 }
