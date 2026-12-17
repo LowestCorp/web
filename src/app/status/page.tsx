@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
-import { Activity, Gauge, Hash, Megaphone, Server, ShieldAlert, SignalHigh, TriangleAlert, Users, Wrench } from "lucide-react"
+import { Activity, Database, Gauge, Hash, Megaphone, Server, ShieldAlert, SignalHigh, TriangleAlert, Users, Wrench } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Announcement, compact, ShardInfo, useAnnouncements, useStatus } from "@/lib/api/live"
 import { Counter } from "@/components/home/counter"
@@ -271,6 +271,32 @@ export default function StatusPage() {
       </div>
 
       <Announcements />
+
+      {/* Bases de datos */}
+      {(data?.databases?.length ?? 0) > 0 && (
+        <section className="mt-12">
+          <h2 className="text-sm font-semibold text-white/80">Databases</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {data!.databases!.map(db => (
+              <div key={db.name} className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
+                <span className={cn("grid h-9 w-9 place-items-center rounded-lg", db.online ? "bg-brand-500/15 text-brand-200" : "bg-red-500/15 text-red-300")}>
+                  <Database className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">{db.name === "Primary" ? "Main database" : "Second database"}</p>
+                  <p className="truncate text-[11.5px] text-white/40">
+                    {db.name === "Primary" ? "Server settings" : "History, levels, tickets, warns and more"}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className={cn("text-xs font-medium", db.online ? "text-emerald-300" : "text-red-300")}>{db.online ? "Operational" : "Offline"}</p>
+                  <p className="text-[11px] text-white/35">{db.online ? `${db.latency}ms` : "—"}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Shards */}
       <section className="mt-12">

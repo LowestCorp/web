@@ -30,6 +30,14 @@ export interface StatusData extends Omit<LiveStats, "shards"> {
   slowest: number
   lastRestart: number
   shards: ShardInfo[]
+  databases?: DatabaseInfo[]
+}
+
+export interface DatabaseInfo {
+  name: string
+  online: boolean
+  latency: number
+  collections: string[] | null
 }
 
 export interface Announcement {
