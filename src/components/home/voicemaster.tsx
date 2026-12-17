@@ -5,6 +5,7 @@ import { motion } from "framer-motion"
 import { Check, Eye, EyeOff, Gavel, Headphones, Lock, LockOpen, Mic, Minus, MonitorSmartphone, Plus, ScrollText, Volume2, Wand2 } from "lucide-react"
 import { SectionHeading } from "@/components/site/reveal"
 import { cn } from "@/lib/utils"
+import { site } from "@/lib/site"
 import { Card, CardText, MorePill } from "./bits"
 
 const buttons = [Lock, LockOpen, Eye, EyeOff, Mic, Gavel, MonitorSmartphone, ScrollText, Plus, Minus]
@@ -77,35 +78,51 @@ function SetupSteps() {
   )
 }
 
+const PEOPLE = [
+  { id: "1453149320546095198", name: "ilicitar" },
+  { id: "632491007170052127", name: "ii_v" },
+  { id: "1227331345680699435", name: "xme" },
+  { id: "1356013188235133009", name: "Bri" },
+]
+
 function Channels() {
-  const people = ["ilicitar", "ii_v", "xme", "mely"]
   const [count, setCount] = useState(1)
+  const [avatars, setAvatars] = useState<Record<string, string>>({})
   useEffect(() => {
-    const t = setInterval(() => setCount(c => (c >= people.length ? 1 : c + 1)), 1400)
+    const t = setInterval(() => setCount(c => (c >= PEOPLE.length ? 1 : c + 1)), 1400)
+    fetch(`${site.api}/users?ids=${PEOPLE.map(p => p.id).join(",")}`)
+      .then(r => (r.ok ? r.json() : []))
+      .then((list: { id: string; avatar: string }[]) => Array.isArray(list) && setAvatars(Object.fromEntries(list.map(u => [u.id, u.avatar]))))
+      .catch(() => {})
     return () => clearInterval(t)
-  }, [people.length])
+  }, [])
   return (
-    <div className="px-7 pb-8 text-sm">
+    <div className="px-7 pb-8 pt-6 text-sm md:px-9">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-white/35">⌄ voice channels</p>
       <p className="mt-3 flex items-center gap-2 text-white/45">
         <Volume2 className="h-4 w-4" /> Join to Create
       </p>
       <p className="mt-2 flex items-center gap-2 font-medium text-white/90">
-        <Volume2 className="h-4 w-4" /> ilicitar&apos;s channel
+        <Volume2 className="h-4 w-4" /> {PEOPLE[0].name}&apos;s channel
       </p>
       {/* Altura fija: las filas siempre ocupan su sitio, solo cambia la opacidad (no mueve la página). */}
-      <div className="ml-6 mt-1 grid h-[112px] content-start gap-1.5">
-        {people.map((p, i) => (
+      <div className="ml-6 mt-1.5 grid h-[124px] content-start gap-2">
+        {PEOPLE.map((p, i) => (
           <motion.div
-            key={p}
+            key={p.id}
             initial={false}
             animate={{ opacity: i < count ? 1 : 0, x: i < count ? 0 : -8 }}
             transition={{ duration: 0.35, ease: "easeOut" }}
-            className="flex h-[22px] items-center gap-2 text-white/60"
+            className="flex h-6 items-center gap-2.5 text-white/65"
             aria-hidden={i >= count}
           >
-            <span className="h-5 w-5 shrink-0 rounded-full bg-gradient-to-br from-brand-300 to-brand-700" style={{ filter: `hue-rotate(${i * 25}deg)` }} />
-            {p}
+            {avatars[p.id] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={avatars[p.id]} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover" />
+            ) : (
+              <span className="h-6 w-6 shrink-0 rounded-full bg-gradient-to-br from-brand-300 to-brand-700" style={{ filter: `hue-rotate(${i * 25}deg)` }} />
+            )}
+            {p.name}
           </motion.div>
         ))}
       </div>

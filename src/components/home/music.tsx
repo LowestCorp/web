@@ -80,22 +80,22 @@ function PresetWave() {
   )
 }
 
+// Portadas: Apple Music (iTunes). Mezcla de éxitos latinos y gringos.
+const COVER = (path: string) => `https://is1-ssl.mzstatic.com/image/thumb/${path}/160x160bb.jpg`
 const TRACKS = [
-  { t: "Midnight Drive", a: "Neon Coast", d: "4:52", c: ["#e11d48", "#7f1d1d"] },
-  { t: "Glasshouse", a: "Velvet Static", d: "3:58", c: ["#e5e7eb", "#6b7280"] },
-  { t: "Afterglow", a: "Lumen", d: "3:12", c: ["#dc2626", "#450a0a"] },
-  { t: "Paper Planes", a: "Skyline Kids", d: "4:05", c: ["#7c5cbf", "#2e1065"] },
-  { t: "Low Tide", a: "Harbor", d: "3:41", c: ["#0ea5e9", "#0c4a6e"] },
+  { t: "DtMF", a: "Bad Bunny", d: "3:57", cover: COVER("Music211/v4/e7/3d/ca/e73dca71-449b-7c65-bbe6-6d3f1edee4cc/1155852.jpg") },
+  { t: "luther", a: "Kendrick Lamar & SZA", d: "2:58", cover: COVER("Music211/v4/50/c2/cc/50c2cc95-3658-9417-0d4b-831abde44ba1/24UM1IM28978.rgb.jpg") },
+  { t: "Si Antes Te Hubiera Conocido", a: "KAROL G", d: "3:16", cover: COVER("Music221/v4/a0/60/94/a060947c-54d8-0fad-c558-eed12600224c/24UMGIM62705.rgb.jpg") },
+  { t: "Ordinary", a: "Alex Warren", d: "3:07", cover: COVER("Music211/v4/46/78/fb/4678fb84-d19e-f11b-93ff-4dc17660bff8/075679619075.jpg") },
+  { t: "Soltera", a: "Shakira", d: "3:35", cover: COVER("Music211/v4/cb/e4/a5/cbe4a5ca-085e-e3ef-eda5-d521ee55bb4b/196872485844.jpg") },
+  { t: "Die With A Smile", a: "Lady Gaga & Bruno Mars", d: "4:12", cover: COVER("Music221/v4/11/ae/f2/11aef294-f57c-bab9-c9fc-529162984e62/24UMGIM85348.rgb.jpg") },
+  { t: "Manchild", a: "Sabrina Carpenter", d: "3:34", cover: COVER("Music211/v4/1f/60/6e/1f606e12-c37f-4218-5e20-602286429c31/25UMGIM81699.rgb.jpg") },
 ]
 
-function Art({ c, size }: { c: string[]; size: number }) {
+function Art({ src, size }: { src: string; size: number }) {
   return (
-    <div
-      className="grid shrink-0 place-items-center rounded-md shadow-inner"
-      style={{ width: size, height: size, background: `linear-gradient(135deg, ${c[0]}, ${c[1]})` }}
-    >
-      <Music2 className="text-white/70" style={{ width: size * 0.38, height: size * 0.38 }} />
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt="" width={size} height={size} loading="lazy" className="shrink-0 rounded-md object-cover shadow-md" style={{ width: size, height: size }} />
   )
 }
 
@@ -140,7 +140,7 @@ function QueueStack() {
                 </div>
               )}
               <div className="flex items-center gap-3.5">
-                <Art c={tr.c} size={k === 0 ? 46 : 34} />
+                <Art src={tr.cover} size={k === 0 ? 46 : 34} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] text-white/90">
                     {tr.t} <span className="text-white/45">{tr.a}</span>
