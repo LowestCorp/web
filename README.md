@@ -1,14 +1,16 @@
 # lowest-web
 
-Web de lowest (Next.js 14 + Tailwind). Paleta morada a juego con el avatar del bot.
+Web de lowest (Next.js 15 + Tailwind). Paleta morada a juego con el avatar del bot.
 
 ## Páginas
 
 - `/` página principal
+- `/dashboard` métricas públicas en beta
+- `/changelog` últimas 100 publicaciones de tipo Changelog creadas en `/admin/outages`
 - `/commands` todos los comandos: buscador (Ctrl K), módulos, filtro prefijo/slash, enlace directo `#comando`
 - `/status` estado de shards, bases de datos y anuncios
 - `/builder` y `/builder/edit` constructor de embeds
-- `/admin/outages` panel de incidencias y ajustes del sitio (pide la API key del bot)
+- `/admin/outages` panel de incidencias y ajustes del sitio (sesión HttpOnly; la API key del bot no llega al navegador)
 - `/invite`, `/faq`, `/privacy`, `/terms` y `/transcripts/:id`
 
 ## API del bot
@@ -21,7 +23,13 @@ Variables de entorno (copia `.env.example` a `.env.local`):
 - `NEXT_PUBLIC_INVITE_URL`, `NEXT_PUBLIC_SUPPORT_URL`, `NEXT_PUBLIC_DOCS_URL`: enlaces de la web.
 - `NEXT_PUBLIC_API_URL`: base pública para imágenes de estado.
 
-`ADMIN_API_KEY` **no** va aquí: se introduce en el panel `/admin/outages` y se envía a la API del bot.
+### Seguridad del panel
+
+Configura tres secretos independientes: `ADMIN_PASSWORD` (16–512 caracteres, para entrar), `ADMIN_API_KEY` (compartida con el bot) y `ADMIN_SESSION_SECRET` (aleatorio, mínimo 32 caracteres). Cada acción comprueba la sesión firmada HttpOnly de ocho horas. Rota la clave anterior si se guardó en localStorage. Aplica límites de acceso también en el proxy, porque los del proceso no se comparten entre instancias.
+
+`LOWEST_API_URL` debe apuntar al servidor donde corre `api.js`, no a `https://api.lowest.pro`, porque el middleware de ese dominio ya reescribe hacia el bot. Usa HTTPS en producción.
+
+Los endpoints admin del bot aceptan la key solo por cabecera (`Authorization: Bearer` o `X-API-Key`), comparan en tiempo constante y tienen rate limit. `/badges` se sirve desde `https://api.lowest.pro/badges`.
 
 ## Desarrollo
 

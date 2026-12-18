@@ -72,6 +72,10 @@ export function Hero({ fallbackCommands }: { fallbackCommands: number }) {
   return (
     <section className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-10 pt-16 md:grid-cols-[1.15fr_1fr] md:pt-28">
       <motion.div style={{ y: lift, opacity: fade }}>
+        <Link href="/changelog" className="group mb-6 inline-flex items-center gap-2 rounded-full border border-brand-300/20 bg-brand-400/5 px-4 py-2 text-xs text-brand-200 transition hover:bg-brand-400/15">
+          <span className="h-1.5 w-1.5 rounded-full bg-brand-300 motion-safe:animate-pulse" />
+          What’s new in lowest <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
+        </Link>
         <motion.h1
           initial={{ opacity: 0, y: 24, filter: "blur(10px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}

@@ -498,7 +498,7 @@ function Editor() {
                 Paste the script where it says <span className="font-mono text-brand-200">{"<script>"}</span>
               </p>
               <p className="mt-1 flex items-center gap-1.5 text-[11.5px] text-white/40">
-                <Kbd>Ctrl</Kbd> <Kbd>V</Kbd> it's already in your clipboard
+                <Kbd>Ctrl</Kbd> <Kbd>V</Kbd> it&apos;s already in your clipboard
               </p>
             </div>
           </li>
@@ -519,7 +519,7 @@ function Editor() {
             >
               <span className={cn("absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all", noPopup ? "left-3.5" : "left-0.5")} />
             </button>
-            Don't pop up again
+            Don&apos;t pop up again
           </label>
           <a href="https://discord.com/app" target="_blank" rel="noreferrer" className="rounded-full bg-brand-500 px-4 py-1.5 text-[12.5px] font-medium hover:bg-brand-400">
             Open Discord

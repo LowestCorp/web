@@ -5,6 +5,24 @@
       "label": "Information",
       "commands": [
         {
+          "name": "boosters",
+          "aliases": [
+            "boosterlist"
+          ],
+          "category": "information",
+          "description": "List the members boosting the server",
+          "usage": "boosters",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
           "name": "botinfo",
           "aliases": [
             "bi",
@@ -15,6 +33,61 @@
           "category": "information",
           "description": "Displays information about the bot or any other bot",
           "usage": "botinfo",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "bots",
+          "aliases": [
+            "botlist"
+          ],
+          "category": "information",
+          "description": "List the bots in the server",
+          "usage": "bots",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "channelinfo",
+          "aliases": [
+            "ci"
+          ],
+          "category": "information",
+          "description": "Information about a channel",
+          "usage": "channelinfo [channel]",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "emotes",
+          "aliases": [
+            "emojis",
+            "emojilist"
+          ],
+          "category": "information",
+          "description": "List the server emojis",
+          "usage": "emotes",
           "example": null,
           "parameters": [],
           "permissions": [],
@@ -48,6 +121,25 @@
           "disabled": false
         },
         {
+          "name": "hex",
+          "aliases": [
+            "color",
+            "colour"
+          ],
+          "category": "information",
+          "description": "Information about a color",
+          "usage": "hex <#hex>",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
           "name": "invite",
           "aliases": [
             "inv",
@@ -67,6 +159,24 @@
           "disabled": false
         },
         {
+          "name": "invites",
+          "aliases": [
+            "invitecount"
+          ],
+          "category": "information",
+          "description": "How many people a member has invited",
+          "usage": "invites [member]",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
           "name": "ping",
           "aliases": [
             "latency"
@@ -81,6 +191,60 @@
           "type": "hybrid",
           "prefix": true,
           "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "roleinfo",
+          "aliases": [
+            "ri"
+          ],
+          "category": "information",
+          "description": "Information about a role",
+          "usage": "roleinfo <role>",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "splash",
+          "aliases": [
+            "invitesplash"
+          ],
+          "category": "information",
+          "description": "Show the server invite background",
+          "usage": "splash",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "sticker",
+          "aliases": [
+            "stickerinfo"
+          ],
+          "category": "information",
+          "description": "Show the sticker of the message you reply to",
+          "usage": "sticker (reply to a message)",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
           "subcommands": [],
           "disabled": false
         }
@@ -136,6 +300,26 @@
           "type": "hybrid",
           "prefix": true,
           "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "clearinvites",
+          "aliases": [
+            "deleteinvites"
+          ],
+          "category": "moderation",
+          "description": "Delete every invite of the server",
+          "usage": "clearinvites",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "ManageGuild"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
           "subcommands": [],
           "disabled": false
         },
@@ -204,6 +388,24 @@
           "type": "hybrid",
           "prefix": true,
           "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "drag",
+          "aliases": [],
+          "category": "moderation",
+          "description": "Move a member to your voice channel (or another)",
+          "usage": "drag <member> [channel]",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "MoveMembers"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
           "subcommands": [],
           "disabled": false
         },
@@ -296,6 +498,65 @@
           "disabled": false
         },
         {
+          "name": "lockdown",
+          "aliases": [
+            "lockall"
+          ],
+          "category": "moderation",
+          "description": "Lock every text channel (use \"end\" to unlock)",
+          "usage": "lockdown [end]",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "Administrator"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "moveall",
+          "aliases": [
+            "massmove"
+          ],
+          "category": "moderation",
+          "description": "Move everyone from one voice channel to another",
+          "usage": "moveall <from> <to>",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "MoveMembers"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "newmembers",
+          "aliases": [
+            "newusers",
+            "recentjoins"
+          ],
+          "category": "moderation",
+          "description": "Show the newest members",
+          "usage": "newmembers [amount]",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
           "name": "nick",
           "aliases": [
             "nickname",
@@ -380,6 +641,68 @@
           "disabled": false
         },
         {
+          "name": "recentban",
+          "aliases": [
+            "recentbans",
+            "rb"
+          ],
+          "category": "moderation",
+          "description": "Show the latest bans",
+          "usage": "recentban [amount]",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "BanMembers"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "renamechannel",
+          "aliases": [
+            "rc",
+            "channelrename"
+          ],
+          "category": "moderation",
+          "description": "Rename this channel",
+          "usage": "renamechannel <name>",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "ManageChannels"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "revokefiles",
+          "aliases": [
+            "nofiles"
+          ],
+          "category": "moderation",
+          "description": "Toggle file and embed permissions for a member in this channel",
+          "usage": "revokefiles <member>",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "ManageChannels"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
           "name": "slowmode",
           "aliases": [
             "slow",
@@ -447,6 +770,44 @@
           "disabled": false
         },
         {
+          "name": "stripstaff",
+          "aliases": [
+            "strip"
+          ],
+          "category": "moderation",
+          "description": "Remove every role with dangerous permissions from a member",
+          "usage": "stripstaff <member>",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "ManageRoles"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "talk",
+          "aliases": [],
+          "category": "moderation",
+          "description": "Toggle permission to talk in this channel for a member",
+          "usage": "talk <member>",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "ManageChannels"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
           "name": "timeout",
           "aliases": [
             "mute",
@@ -473,6 +834,26 @@
           "disabled": false
         },
         {
+          "name": "topic",
+          "aliases": [
+            "settopic"
+          ],
+          "category": "moderation",
+          "description": "Change the channel topic",
+          "usage": "topic <text>",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "ManageChannels"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
           "name": "unban",
           "aliases": [
             "ub"
@@ -492,6 +873,26 @@
           "type": "hybrid",
           "prefix": true,
           "slash": true,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "unbanall",
+          "aliases": [
+            "massunban"
+          ],
+          "category": "moderation",
+          "description": "Unban every banned user (type confirm)",
+          "usage": "unbanall confirm",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "Administrator"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
           "subcommands": [],
           "disabled": false
         },
@@ -760,19 +1161,15 @@
             },
             {
               "name": "config customize avatar",
-              "description": "Set a server-specific avatar for the bot"
+              "description": "Customize or reset the bot's server avatar"
             },
             {
               "name": "config customize banner",
-              "description": "Set a server-specific banner for the bot"
+              "description": "Customize or reset the bot's server banner"
             },
             {
               "name": "config customize bio",
-              "description": "Set a server-specific bio for the bot"
-            },
-            {
-              "name": "config customize reset",
-              "description": "Reset avatar, banner and bio of this server"
+              "description": "Customize or reset the bot's server bio"
             }
           ],
           "disabled": false
@@ -926,9 +1323,9 @@
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [],
           "disabled": false
         },
@@ -1106,43 +1503,6 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "ticket",
-          "aliases": [],
-          "category": "utility",
-          "description": "Manage the ticket system",
-          "usage": "ticket",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "slash",
-          "prefix": false,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "ticket panel",
-              "description": "Send the ticket panel"
-            },
-            {
-              "name": "ticket category-add",
-              "description": "Add a ticket category"
-            },
-            {
-              "name": "ticket category-remove",
-              "description": "Remove a ticket category"
-            },
-            {
-              "name": "ticket setup",
-              "description": "Configure general settings"
-            },
-            {
-              "name": "ticket close",
-              "description": "Close a ticket (force)"
-            }
-          ],
           "disabled": false
         },
         {
@@ -1399,28 +1759,40 @@
         },
         {
           "name": "boost",
-          "aliases": [],
+          "aliases": [
+            "boostmessage"
+          ],
           "category": "config",
-          "description": "Dispatched whenever a user boosts the server.",
-          "usage": "boost add/remove/view",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
+          "description": "Message sent when someone boosts",
+          "usage": "boost <add|view|test|remove> [#channel] [script]",
+          "example": "boost add #general {embed}$v{description: Hi {user.mention}}",
+          "parameters": [
+            "subcommand",
+            "channel",
+            "script"
+          ],
+          "permissions": [
+            "ManageGuild"
+          ],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [
             {
               "name": "boost add",
               "description": ""
             },
             {
-              "name": "boost remove",
+              "name": "boost view",
               "description": ""
             },
             {
-              "name": "boost view",
+              "name": "boost test",
+              "description": ""
+            },
+            {
+              "name": "boost remove",
               "description": ""
             }
           ],
@@ -1505,28 +1877,40 @@
         },
         {
           "name": "goodbye",
-          "aliases": [],
+          "aliases": [
+            "goodbyemessage"
+          ],
           "category": "config",
-          "description": "Dispatched whenever a user leaves the server.",
-          "usage": "goodbye add/remove/view",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
+          "description": "Message sent when someone leaves",
+          "usage": "goodbye <add|view|test|remove> [#channel] [script]",
+          "example": "goodbye add #general {embed}$v{description: Hi {user.mention}}",
+          "parameters": [
+            "subcommand",
+            "channel",
+            "script"
+          ],
+          "permissions": [
+            "ManageGuild"
+          ],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [
             {
               "name": "goodbye add",
               "description": ""
             },
             {
-              "name": "goodbye remove",
+              "name": "goodbye view",
               "description": ""
             },
             {
-              "name": "goodbye view",
+              "name": "goodbye test",
+              "description": ""
+            },
+            {
+              "name": "goodbye remove",
               "description": ""
             }
           ],
@@ -1600,29 +1984,155 @@
           "disabled": false
         },
         {
-          "name": "welcome",
-          "aliases": [],
+          "name": "tickets",
+          "aliases": [
+            "ticket",
+            "t"
+          ],
           "category": "config",
-          "description": "Dispatched whenever a user joins the server.",
-          "usage": "welcome add/remove/view",
-          "example": null,
-          "parameters": [],
+          "description": "Support tickets with panels, forms, claims and transcripts",
+          "usage": "tickets <subcommand> [...]",
+          "example": "tickets setup #support @Staff",
+          "parameters": [
+            "subcommand"
+          ],
           "permissions": [],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "tickets setup",
+              "description": ""
+            },
+            {
+              "name": "tickets menu",
+              "description": ""
+            },
+            {
+              "name": "tickets panel-create",
+              "description": ""
+            },
+            {
+              "name": "tickets panel-delete",
+              "description": ""
+            },
+            {
+              "name": "tickets panel-config",
+              "description": ""
+            },
+            {
+              "name": "tickets option-add",
+              "description": ""
+            },
+            {
+              "name": "tickets option-remove",
+              "description": ""
+            },
+            {
+              "name": "tickets option-role",
+              "description": ""
+            },
+            {
+              "name": "tickets resend",
+              "description": ""
+            },
+            {
+              "name": "tickets staff",
+              "description": ""
+            },
+            {
+              "name": "tickets blacklist",
+              "description": ""
+            },
+            {
+              "name": "tickets claim",
+              "description": ""
+            },
+            {
+              "name": "tickets unclaim",
+              "description": ""
+            },
+            {
+              "name": "tickets close",
+              "description": ""
+            },
+            {
+              "name": "tickets closerequest",
+              "description": ""
+            },
+            {
+              "name": "tickets reopen",
+              "description": ""
+            },
+            {
+              "name": "tickets delete",
+              "description": ""
+            },
+            {
+              "name": "tickets add",
+              "description": ""
+            },
+            {
+              "name": "tickets remove",
+              "description": ""
+            },
+            {
+              "name": "tickets rename",
+              "description": ""
+            },
+            {
+              "name": "tickets transcript",
+              "description": ""
+            },
+            {
+              "name": "tickets list",
+              "description": ""
+            },
+            {
+              "name": "tickets stats",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "welcome",
+          "aliases": [
+            "welcomemessage"
+          ],
+          "category": "config",
+          "description": "Message sent when someone joins",
+          "usage": "welcome <add|view|test|remove> [#channel] [script]",
+          "example": "welcome add #general {embed}$v{description: Hi {user.mention}}",
+          "parameters": [
+            "subcommand",
+            "channel",
+            "script"
+          ],
+          "permissions": [
+            "ManageGuild"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
           "subcommands": [
             {
               "name": "welcome add",
               "description": ""
             },
             {
-              "name": "welcome remove",
+              "name": "welcome view",
               "description": ""
             },
             {
-              "name": "welcome view",
+              "name": "welcome test",
+              "description": ""
+            },
+            {
+              "name": "welcome remove",
               "description": ""
             }
           ],
@@ -2508,6 +3018,63 @@
           "slash": true,
           "subcommands": [],
           "disabled": false
+        },
+        {
+          "name": "roleplay",
+          "aliases": [
+            "hug",
+            "kiss",
+            "airkiss",
+            "pat",
+            "cuddle",
+            "slap",
+            "smack",
+            "punch",
+            "bite",
+            "poke",
+            "tickle",
+            "handhold",
+            "nom",
+            "wave",
+            "wink",
+            "stare",
+            "cry",
+            "dance",
+            "facepalm",
+            "happy",
+            "laugh",
+            "pout",
+            "shrug",
+            "sleep",
+            "smile",
+            "smug",
+            "thumbsup",
+            "yawn",
+            "mad",
+            "peek",
+            "shy",
+            "yes",
+            "highfive",
+            "feed",
+            "yeet",
+            "think",
+            "bored"
+          ],
+          "category": "fun",
+          "description": "Hug, kiss, pat and more with an anime GIF",
+          "usage": "roleplay <action> [member]",
+          "example": "hug @ilicitar",
+          "parameters": [
+            "action",
+            "member"
+          ],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
         }
       ]
     },
@@ -2558,9 +3125,9 @@
             "ManageGuild"
           ],
           "cooldown": 3000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
+          "slash": true,
           "subcommands": [
             {
               "name": "giveaway start",
@@ -2772,6 +3339,26 @@
             }
           ],
           "disabled": false
+        },
+        {
+          "name": "suggestions",
+          "aliases": [
+            "suggestpanel"
+          ],
+          "category": "community",
+          "description": "Post a suggestion box in this channel",
+          "usage": "suggestions",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "ManageGuild"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [],
+          "disabled": false
         }
       ]
     },
@@ -2877,10 +3464,200 @@
           "slash": true,
           "subcommands": [],
           "disabled": false
+        },
+        {
+          "name": "removexp",
+          "aliases": [],
+          "category": "levels",
+          "description": "Take XP from a member",
+          "usage": "removexp <member> <xp>",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "ManageGuild"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "setlevel",
+          "aliases": [],
+          "category": "levels",
+          "description": "Set the level of a member",
+          "usage": "setlevel <member> <level>",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "ManageGuild"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "setxp",
+          "aliases": [],
+          "category": "levels",
+          "description": "Set the XP of a member",
+          "usage": "setxp <member> <xp>",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "ManageGuild"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "id": "misc",
+      "label": "Misc",
+      "commands": [
+        {
+          "name": "charinfo",
+          "aliases": [
+            "unicode"
+          ],
+          "category": "misc",
+          "description": "Unicode info about characters",
+          "usage": "charinfo <text>",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "choose",
+          "aliases": [
+            "pick"
+          ],
+          "category": "misc",
+          "description": "Pick one option for you",
+          "usage": "choose <a>, <b>, …",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "poll",
+          "aliases": [
+            "vote"
+          ],
+          "category": "misc",
+          "description": "Create a Discord poll: question | option | option",
+          "usage": "poll <question> | <option> | <option> …",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "quickpoll",
+          "aliases": [
+            "qp"
+          ],
+          "category": "misc",
+          "description": "Quick yes/no poll with reactions",
+          "usage": "quickpoll <question>",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "randomhex",
+          "aliases": [
+            "randomcolor"
+          ],
+          "category": "misc",
+          "description": "A random color",
+          "usage": "randomhex",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "rps",
+          "aliases": [
+            "rockpaperscissors"
+          ],
+          "category": "misc",
+          "description": "Play rock, paper, scissors",
+          "usage": "rps <rock|paper|scissors>",
+          "example": null,
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "steal",
+          "aliases": [
+            "addemote",
+            "addemoji",
+            "stealemoji"
+          ],
+          "category": "misc",
+          "description": "Add an emoji to this server from another one or a link",
+          "usage": "steal <emoji|url> [name]",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "ManageGuildExpressions"
+          ],
+          "cooldown": 3000,
+          "type": "prefix",
+          "prefix": true,
+          "slash": false,
+          "subcommands": [],
+          "disabled": false
         }
       ]
     }
   ],
-  "total": 113,
-  "updatedAt": "2026-12-15T15:57:39.371Z"
+  "total": 146,
+  "updatedAt": "2026-12-18T20:44:22.702Z"
 }

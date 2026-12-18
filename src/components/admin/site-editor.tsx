@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { site as staticSite } from "@/lib/site"
 import { DEFAULT_SETTINGS, SiteSettings } from "@/lib/site-settings"
 import { Fancy, Logo } from "@/components/site/settings"
+import { getSiteSettings, saveSiteSettings } from "@/app/admin/actions"
 
 const field = "w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-400/50"
 
@@ -29,7 +30,7 @@ function Section({ icon: Icon, title, hint, children }: { icon: typeof Type; tit
 const Label = ({ children }: { children: React.ReactNode }) => <span className="mb-1.5 block text-xs text-white/45">{children}</span>
 
 /** Ajustes de la web: logo, nombre, textos de la portada, enlaces y footer. */
-export function SiteEditor({ apiKey }: { apiKey: string }) {
+export function SiteEditor() {
   const [saved, setSaved] = useState<SiteSettings | null>(null)
   const [form, setForm] = useState<SiteSettings>(DEFAULT_SETTINGS)
   const [busy, setBusy] = useState(false)
@@ -37,14 +38,13 @@ export function SiteEditor({ apiKey }: { apiKey: string }) {
   const [stamp, setStamp] = useState(0)
 
   useEffect(() => {
-    fetch(`${staticSite.api}/site`, { cache: "no-store" })
-      .then(r => r.json())
-      .then((d: SiteSettings) => {
+    getSiteSettings()
+      .then(d => {
         const s = { ...DEFAULT_SETTINGS, ...d, logo: { ...DEFAULT_SETTINGS.logo, ...d.logo }, hero: { ...DEFAULT_SETTINGS.hero, ...d.hero }, cta: { ...DEFAULT_SETTINGS.cta, ...d.cta }, links: { ...DEFAULT_SETTINGS.links, ...d.links }, footer: { ...DEFAULT_SETTINGS.footer, ...d.footer } }
         setSaved(s)
         setForm(s)
       })
-      .catch(() => setMsg({ ok: false, text: "Couldn't load the settings from the bot" }))
+      .catch(e => setMsg({ ok: false, text: e?.message || "Couldn't load the settings from the bot" }))
   }, [])
 
   const set = <K extends keyof SiteSettings>(k: K, v: Partial<SiteSettings[K]> | SiteSettings[K]) =>
@@ -62,19 +62,22 @@ export function SiteEditor({ apiKey }: { apiKey: string }) {
     setBusy(true)
     setMsg(null)
     try {
-      const res = await fetch(`${staticSite.api}/site`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify({ name: form.name, description: form.description, logo: form.logo, hero: form.hero, cta: form.cta, links: form.links, footer: form.footer }),
+      const next = await saveSiteSettings({
+        ...form,
+        name: form.name,
+        description: form.description,
+        logo: form.logo,
+        hero: form.hero,
+        cta: form.cta,
+        links: form.links,
+        footer: form.footer,
       })
-      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || `Error ${res.status}`)
-      const next = await res.json()
       setSaved({ ...form, ...next })
       setForm(f => ({ ...f, ...next }))
       setStamp(Date.now())
       setMsg({ ok: true, text: "Saved. The site updates within a minute." })
-    } catch (e: any) {
-      setMsg({ ok: false, text: e.message })
+    } catch {
+      setMsg({ ok: false, text: "Could not save site settings." })
     } finally {
       setBusy(false)
     }

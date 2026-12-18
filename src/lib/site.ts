@@ -8,6 +8,7 @@ export const site = {
 }
 
 export const nav = [
+  { href: "/dashboard", label: "Dashboard" },
   { href: "/commands", label: "Commands" },
   { href: "/status", label: "Status" },
   { href: "/builder", label: "Builder" },

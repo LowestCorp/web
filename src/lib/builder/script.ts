@@ -393,7 +393,7 @@ export function problems(msg: Message): Problem[] {
 
 /* Enlace para compartir: script comprimido en el hash (#s=...). */
 async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionStream) {
-  const res = new Response(new Blob([data]).stream().pipeThrough(stream))
+  const res = new Response(new Blob([new Uint8Array(data)]).stream().pipeThrough(stream))
   return new Uint8Array(await res.arrayBuffer())
 }
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")

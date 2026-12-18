@@ -93,7 +93,7 @@ export default function InvitePage() {
                     Customizable
                   </h3>
                   <p className="text-xs md:text-sm text-white/70">
-                    Configure lowest to fit your server's needs
+                    Configure lowest to fit your server&apos;s needs
                   </p>
                 </div>
               </motion.div>

@@ -34,7 +34,7 @@ function shardFor(guildId: string, total: number) {
   }
 }
 
-function Stat({ icon: Icon, label, value, sub, delay }: { icon: any; label: string; value: React.ReactNode; sub: string; delay: number }) {
+function Stat({ icon: Icon, label, value, sub, delay }: { icon: typeof Activity; label: string; value: React.ReactNode; sub: string; delay: number }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
