@@ -3,16 +3,12 @@
 import { Button } from "@/components/ui/button"
 import { Check } from "lucide-react"
 import Link from "next/link"
-import { site } from "@/lib/site"
+import { useSite } from "@/components/site/settings"
 import { PageTransition } from "@/components/page-transition"
 import { motion } from "framer-motion"
-import { usePathname } from "next/navigation"
-
-const INVITE_URL =
-  "https://discord.com/oauth2/authorize?client_id=1449779503546241197"
 
 export default function InvitePage() {
-  const pathname = usePathname()
+  const site = useSite()
 
   const container = {
     hidden: { opacity: 0 },
@@ -30,13 +26,6 @@ export default function InvitePage() {
     show: { opacity: 1, x: 0 },
   }
 
-  const navItems = [
-    { href: "/", label: "Home" },
-    { href: "/commands", label: "Commands" },
-    { href: site.docs, label: "Documentation" },
-    { href: "/status", label: "Status" },
-  ]
-
   return (
     <PageTransition>
       <div className="min-h-[70vh] flex flex-col">
@@ -49,7 +38,7 @@ export default function InvitePage() {
               transition={{ duration: 0.5 }}
               className="text-xl md:text-2xl font-bold mb-4 md:mb-6"
             >
-              Add lowest to your server
+              Add {site.name} to your server
             </motion.h1>
 
             <motion.div
@@ -120,7 +109,7 @@ export default function InvitePage() {
                 className="w-full bg-[#5865F2] hover:bg-[#4752c4] text-white"
               >
                 <a
-                  href={INVITE_URL}
+                  href={site.links.invite}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -129,7 +118,7 @@ export default function InvitePage() {
               </Button>
 
               <p className="mt-4 text-xs md:text-sm text-white/60">
-                By adding lowest, you agree to our{" "}
+                By adding {site.name}, you agree to our{" "}
                 <Link
                   href="/terms"
                   className="text-primary hover:underline"
