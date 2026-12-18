@@ -24,6 +24,10 @@ Variables de entorno (copia `.env.example` a `.env.local`):
 - `NEXT_PUBLIC_INVITE_URL`, `NEXT_PUBLIC_SUPPORT_URL`, `NEXT_PUBLIC_DOCS_URL`: enlaces de la web.
 - `NEXT_PUBLIC_API_URL`: base pública para imágenes de estado.
 
+### HTTPS privado en LynxNodes
+
+Usa `LOWEST_API_URL=http://nc.lynxnodes.es:25578` para datos públicos y `LOWEST_PRIVATE_API_URL=https://nc.lynxnodes.es:25578` para llamadas privadas. Configura `LOWEST_TLS_CERT` con el certificado PEM del bot en base64. El cliente privado valida `lowest.internal` y confía solamente en ese certificado. La clave privada se instala exclusivamente en el bot. Si usas un proxy con certificado público, deja `LOWEST_TLS_CERT` vacío.
+
 ### Seguridad del panel
 
 Configura tres secretos independientes: `ADMIN_PASSWORD` (16–512 caracteres, para entrar), `ADMIN_API_KEY` (compartida con el bot) y `ADMIN_SESSION_SECRET` (aleatorio, mínimo 32 caracteres). Cada acción comprueba la sesión firmada HttpOnly de ocho horas. Rota la clave anterior si se guardó en localStorage. Aplica límites de acceso también en el proxy, porque los del proceso no se comparten entre instancias.

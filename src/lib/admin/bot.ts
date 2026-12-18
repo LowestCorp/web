@@ -1,5 +1,36 @@
 import "server-only"
 import { createHash, timingSafeEqual } from "node:crypto"
+import { request } from "node:https"
+
+export class BotResponseError extends Error {
+  constructor(public status: number, message: string) { super(message) }
+}
+
+// Trust this installation's certificate only. Keep Next's public fetch and global TLS settings unchanged.
+function privateRequest(url: URL, init: RequestInit, cert: string): Promise<Response> {
+  return new Promise((resolve, reject) => {
+    const req = request(url, {
+      method: init.method, headers: Object.fromEntries(new Headers(init.headers)),
+      signal: init.signal ?? undefined, agent: false, minVersion: "TLSv1.2",
+      ca: Buffer.from(cert, "base64"), servername: "lowest.internal", rejectUnauthorized: true,
+    }, res => {
+      const chunks: Buffer[] = []
+      let size = 0
+      res.on("error", reject)
+      res.on("data", (chunk: Buffer) => {
+        size += chunk.length
+        if (size > 12 * 1024 * 1024) res.destroy(new Error("Response too large"))
+        else chunks.push(chunk)
+      })
+      res.on("end", () => {
+        const status = res.statusCode ?? 502
+        resolve(new Response(status === 204 || status === 205 || status === 304 ? null : Buffer.concat(chunks).toString("utf8"), { status }))
+      })
+    })
+    req.on("error", reject)
+    req.end(init.body ?? undefined)
+  })
+}
 
 /**
  * Llamadas servidor→bot. Añade la API key del bot solo aquí; el cliente
@@ -15,7 +46,8 @@ export async function botFetch<T = unknown>(
   if (!key) throw new Error("ADMIN_API_KEY no configurada en la web")
 
   const suffix = path.startsWith("/") ? path : `/${path}`
-  const res = await fetch(`${API}/lowest${suffix}`, {
+  const url = new URL(`/lowest${suffix}`, API)
+  const options: RequestInit = {
     ...init,
     redirect: "error",
     cache: "no-store",
@@ -25,11 +57,13 @@ export async function botFetch<T = unknown>(
       Authorization: `Bearer ${key}`,
       ...(init.headers || {}),
     },
-  })
+  }
+  const cert = process.env.LOWEST_TLS_CERT?.trim()
+  const res = cert && url.protocol === "https:" ? await privateRequest(url, options, cert) : await fetch(url, options)
 
   if (!res.ok) {
     const body = await res.json().catch(() => null)
-    throw new Error(body?.error || `Error ${res.status}`)
+    throw new BotResponseError(res.status, body?.error || `Error ${res.status}`)
   }
   return (await res.json()) as T
 }
