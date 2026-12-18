@@ -11,11 +11,12 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
   async headers() {
-    return [{ source: "/admin/:path*", headers: [
+    return ["/admin/:path*", "/dashboard/:path*", "/servers", "/auth/:path*"].map(source => ({ source, headers: [
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'" },
       { key: "X-Robots-Tag", value: "noindex, nofollow" },
       { key: "Referrer-Policy", value: "no-referrer" },
-    ] }]
+      { key: "Cache-Control", value: "private, no-store" },
+    ] }))
   },
   images: {
     unoptimized: true,

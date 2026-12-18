@@ -5,7 +5,8 @@ Web de lowest (Next.js 15 + Tailwind). Paleta morada a juego con el avatar del b
 ## Páginas
 
 - `/` página principal
-- `/dashboard` métricas públicas en beta
+- `/servers` acceso por Discord y selección de servidores. `/dashboard` redirige aquí.
+- `/dashboard/[guildId]` ajustes del servidor con permisos comprobados en Discord y en el bot.
 - `/changelog` últimas 100 publicaciones de tipo Changelog creadas en `/admin/outages`
 - `/commands` todos los comandos: buscador (Ctrl K), módulos, filtro prefijo/slash, enlace directo `#comando`
 - `/status` estado de shards, bases de datos y anuncios
@@ -27,7 +28,9 @@ Variables de entorno (copia `.env.example` a `.env.local`):
 
 Configura tres secretos independientes: `ADMIN_PASSWORD` (16–512 caracteres, para entrar), `ADMIN_API_KEY` (compartida con el bot) y `ADMIN_SESSION_SECRET` (aleatorio, mínimo 32 caracteres). Cada acción comprueba la sesión firmada HttpOnly de ocho horas. Rota la clave anterior si se guardó en localStorage. Aplica límites de acceso también en el proxy, porque los del proceso no se comparten entre instancias.
 
-`LOWEST_API_URL` debe apuntar al servidor donde corre `api.js`, no a `https://api.lowest.pro`, porque el middleware de ese dominio ya reescribe hacia el bot. Usa HTTPS en producción.
+En Vercel → Settings → Environment Variables, configura `LOWEST_PRIVATE_API_URL` con el origen HTTPS directo de `api.js` (por ejemplo, un dominio propio con proxy TLS al puerto del bot). No uses `api.lowest.pro`: ese dominio reescribe las peticiones públicas y bloquea la administración. Si omites esta variable se usa `LOWEST_API_URL`, que también debe ser seguro para acceder al panel.
+
+En Discord Developer Portal → OAuth2 añade `https://lowest.pro/auth/discord/callback`. Configura `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` y `DASHBOARD_SESSION_SECRET` (secreto aleatorio independiente de 32 bytes como mínimo) en Vercel. Vuelve a desplegar tras guardar las variables. El acceso al dashboard no otorga permisos en `/admin/outages`.
 
 Los endpoints admin del bot aceptan la key solo por cabecera (`Authorization: Bearer` o `X-API-Key`), comparan en tiempo constante y tienen rate limit. `/badges` se sirve desde `https://api.lowest.pro/badges`.
 

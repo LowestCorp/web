@@ -1,0 +1,37 @@
+import type { NextRequest } from "next/server"
+import { z } from "zod"
+import { clearCookie, readCookie, SESSION, STATE, writeCookie } from "@/lib/dashboard/cookies"
+import { callbackUrl, servers, tokenRequest } from "@/lib/dashboard/oauth"
+
+const tokenSchema = z.object({
+  access_token: z.string().min(1),
+  expires_in: z.number().int().positive(),
+})
+
+export async function GET(request: NextRequest) {
+  const params = request.nextUrl.searchParams
+  const state = readCookie(STATE, request.cookies.get(STATE)?.value)
+  const code = params.get("code")
+  const finish = (error?: "state" | "denied" | "discord") => {
+    const response = servers(request, error)
+    clearCookie(response, STATE)
+    return response
+  }
+
+  if (!state || params.get("state") !== state) return finish("state")
+  if (params.has("error") || !code) return finish("denied")
+
+  try {
+    const result = await tokenRequest("exchange", {
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: callbackUrl(request),
+    })
+    const { access_token, expires_in } = tokenSchema.parse(await result.json())
+    const response = finish()
+    writeCookie(response, SESSION, access_token, Math.min(expires_in, 8 * 3600))
+    return response
+  } catch {
+    return finish("discord")
+  }
+}

@@ -3,36 +3,21 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
-import { Menu, X } from "lucide-react"
+import { LayoutDashboard, Menu, X } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
 import { cn } from "@/lib/utils"
-import { nav } from "@/lib/site"
+import { nav as headerNav } from "@/lib/site"
 import { Logo, useSite } from "@/components/site/settings"
-import { DiscordIcon } from "@/components/site/discord-icon"
-
 
 export function SiteHeader() {
   const pathname = usePathname()
   const site = useSite()
   const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    onScroll()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
 
   useEffect(() => setOpen(false), [pathname])
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-300",
-        scrolled ? "bg-[#07060b]/70 backdrop-blur-xl" : "bg-transparent",
-      )}
-    >
+    <header className="relative z-50 w-full">
       <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 md:grid md:grid-cols-[1fr_auto_1fr]">
         <Link href="/" className="group flex items-center gap-2.5 justify-self-start">
           <Logo size={36} className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
@@ -40,7 +25,7 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden items-center gap-0.5 rounded-full border border-white/[0.07] bg-white/[0.03] p-1 backdrop-blur md:flex">
-          {nav.map(item => {
+          {headerNav.map(item => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`)
             // Docs vive en Mintlify (docs.lowest.pro): enlace normal.
             const Item = item.href.startsWith("http") ? "a" : Link
@@ -67,14 +52,12 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2 justify-self-end">
-          <a
-            href={site.links.invite}
-            target="_blank"
-            rel="noreferrer"
+          <Link
+            href="/servers"
             className="hidden items-center gap-2 rounded-full bg-brand-500 px-4 py-2 text-[13.5px] font-medium text-white shadow-[0_0_0_1px_rgba(196,181,253,0.25),0_8px_24px_-8px_rgba(124,92,191,0.9)] transition hover:bg-brand-400 md:inline-flex"
           >
-            <DiscordIcon className="h-4 w-4" /> Invite
-          </a>
+            <LayoutDashboard className="h-4 w-4" /> Dashboard
+          </Link>
           <button
             onClick={() => setOpen(v => !v)}
             className="rounded-lg p-2 text-white/70 hover:bg-white/5 md:hidden"
@@ -94,7 +77,7 @@ export function SiteHeader() {
             className="overflow-hidden border-t border-white/[0.06] bg-[#07060b]/95 backdrop-blur-xl md:hidden"
           >
             <div className="flex flex-col px-5 py-3">
-              {nav.map(item =>
+              {headerNav.map(item =>
                 item.href.startsWith("http") ? (
                   <a key={item.href} href={item.href} className="py-2.5 text-white/75 hover:text-white">
                     {item.label}
@@ -105,9 +88,9 @@ export function SiteHeader() {
                   </Link>
                 ),
               )}
-              <a href={site.links.invite} className="mt-2 rounded-full bg-brand-500 px-4 py-2.5 text-center font-medium">
-                Invite {site.name}
-              </a>
+              <Link href="/servers" onClick={() => setOpen(false)} className="mt-2 flex items-center justify-center gap-2 rounded-full bg-brand-500 px-4 py-2.5 font-medium text-white">
+                <LayoutDashboard className="h-4 w-4" /> Dashboard
+              </Link>
             </div>
           </motion.nav>
         )}

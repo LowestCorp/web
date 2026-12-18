@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers"
 import { assertAdmin, clearAdminSession, createAdminSession } from "@/lib/admin/auth"
-import { botFetch, validateAdminKey } from "@/lib/admin/bot"
+import { adminSetupIssue, botFetch, validateAdminKey } from "@/lib/admin/bot"
 import type { Announcement } from "@/lib/api/live"
 import type { SiteSettings } from "@/lib/site-settings"
 
@@ -27,6 +27,8 @@ function rateLimited(ip: string): boolean {
 }
 
 export async function loginAdmin(candidate: string): Promise<{ ok: boolean; error?: string }> {
+  const issue = adminSetupIssue()
+  if (issue) return { ok: false, error: issue }
   const value = typeof candidate === "string" ? candidate : ""
   if (!value || value.length > 512) return { ok: false, error: "Invalid password." }
 
@@ -40,7 +42,7 @@ export async function loginAdmin(candidate: string): Promise<{ ok: boolean; erro
     attempts.delete(ip)
     return { ok: true }
   } catch {
-    return { ok: false, error: "Admin service unavailable." }
+    return { ok: false, error: "Could not verify the bot connection. Check the HTTPS origin and shared API key." }
   }
 }
 

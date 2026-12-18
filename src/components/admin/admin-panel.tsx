@@ -104,7 +104,7 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
           <KeyRound className="h-5 w-5" />
         </span>
         <h1 className="mt-5 font-display text-3xl font-semibold">Admin</h1>
-        <p className="mt-2 text-sm text-white/50">Sign in with your website administrator password.</p>
+        <p className="mt-2 text-sm text-white/60">Enter the website administrator password. Keep your bot API key private.</p>
         <form
           onSubmit={e => {
             e.preventDefault()
@@ -117,7 +117,7 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
             value={candidate}
             onChange={e => setCandidate(e.target.value)}
             placeholder="Password"
-            autoComplete="off"
+            autoComplete="current-password"
             className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-sm outline-none focus:border-brand-400/50"
           />
           <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-500 py-2.5 text-sm font-medium hover:bg-brand-400 disabled:opacity-60">

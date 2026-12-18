@@ -1,0 +1,31 @@
+import Link from "next/link"
+import { notFound, redirect } from "next/navigation"
+import { ArrowLeft } from "lucide-react"
+import { getSession } from "@/lib/dashboard/session"
+import { botFetch } from "@/lib/admin/bot"
+import { AccountBar } from "@/components/dashboard/account"
+import { SettingsPanel, type Settings } from "@/components/dashboard/settings-panel"
+
+export const metadata = { title: "Server dashboard · lowest" }
+
+export default async function ServerDashboard({ params }: { params: Promise<{ guildId: string }> }) {
+  const { guildId } = await params
+  if (!/^\d{17,20}$/.test(guildId)) notFound()
+  const session = await getSession()
+  if (!session) redirect("/servers")
+  const guild = session.guilds.find(g => g.id === guildId)
+  if (!guild) notFound()
+  const settings = await botFetch<Settings>(`/dashboard/${guildId}`, {
+    headers: { "X-Discord-User-Id": session.user.id },
+  }).catch(() => null)
+  return <div className="mx-auto max-w-6xl px-5 pb-20">
+    <AccountBar user={session.user} />
+    <Link href="/servers" prefetch={false} className="my-7 inline-flex items-center gap-2 text-sm text-white/60 hover:text-white"><ArrowLeft size={16} />All servers</Link>
+    {settings?.id === guildId ? <SettingsPanel guild={guild} settings={settings} /> :
+      <section className="rounded-2xl border border-white/10 bg-white/[.025] p-8">
+        <h1 className="break-words font-display text-2xl font-semibold">{guild.name}</h1>
+        <p className="my-4 text-white/60">Couldn’t load settings. Check that lowest is in this server and you still have Manage Server access.</p>
+        <a className="text-brand-200 underline" href={`/dashboard/${guildId}`}>Try again</a>
+      </section>}
+  </div>
+}

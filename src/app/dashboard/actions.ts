@@ -1,0 +1,30 @@
+"use server"
+
+import { z } from "zod"
+import { revalidatePath } from "next/cache"
+import { botFetch } from "@/lib/admin/bot"
+import { getSession } from "@/lib/dashboard/session"
+
+const id = z.string().regex(/^\d{17,20}$/)
+const patch = z.union([
+  z.object({ prefix: z.string().min(1).max(3).regex(/^[^\s\p{C}]+$/u) }).strict(),
+  z.object({ welcome: z.object({
+    enabled: z.boolean(), channelId: id.nullable(), message: z.string().max(6000),
+  }).strict() }).strict(),
+])
+
+export async function saveSettings(guildId: string, changes: unknown) {
+  const parsed = patch.safeParse(changes)
+  if (!id.safeParse(guildId).success || !parsed.success) return "Check your settings and try again."
+  const session = await getSession()
+  if (!session?.guilds.some(g => g.id === guildId)) return "Access expired. Sign in again to continue."
+  try {
+    await botFetch(`/dashboard/${guildId}`, {
+      method: "PATCH", headers: { "X-Discord-User-Id": session.user.id }, body: JSON.stringify(parsed.data),
+    })
+    revalidatePath(`/dashboard/${guildId}`)
+    return null
+  } catch {
+    return "Couldn’t save changes. Check your permissions and the bot connection."
+  }
+}
