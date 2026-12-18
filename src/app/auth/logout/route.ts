@@ -3,7 +3,12 @@ import { clearCookie, readCookie, SESSION, STATE } from "@/lib/dashboard/cookies
 import { servers, tokenRequest } from "@/lib/dashboard/oauth"
 
 export async function POST(request: NextRequest) {
-  if (request.headers.get("origin") !== request.nextUrl.origin) return servers(request, "origin")
+  const origin = request.headers.get("origin")
+  const site = request.headers.get("sec-fetch-site")
+  // Forms on pages with no-referrer may submit Origin: null.
+  const sameOriginForm = (!origin || origin === "null") && site === "same-origin"
+  if (site === "cross-site" || (origin !== request.nextUrl.origin && !sameOriginForm))
+    return servers(request, "origin")
 
   const response = servers(request)
   clearCookie(response, SESSION)
