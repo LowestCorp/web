@@ -1,0 +1,184 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import Link from "next/link"
+import Image from "next/image"
+import { AnimatePresence, motion } from "framer-motion"
+import { ChevronsUpDown, LayoutGrid, LogOut, Menu, Server, X } from "lucide-react"
+import { Logo } from "@/components/site/settings"
+import { cn } from "@/lib/utils"
+import { GuildIcon, type Guild, type Identity } from "./account"
+import { Overview } from "./overview"
+import { SettingsPanel, isOn, tabs, type Key, type Modules, type Settings, type Tab } from "./settings-panel"
+
+function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false)
+    window.addEventListener("mousedown", close)
+    return () => window.removeEventListener("mousedown", close)
+  }, [open])
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen(o => !o)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-3 rounded-xl border border-white/[.07] bg-white/[.03] p-2.5 text-left transition hover:bg-white/[.06]"
+      >
+        <span className="[&>*]:!h-10 [&>*]:!w-10 [&>*]:!rounded-lg"><GuildIcon guild={guild} /></span>
+        <span className="min-w-0 flex-1 leading-tight">
+          <span className="block text-[11px] text-white/45">Server</span>
+          <span className="block truncate text-sm font-semibold">{guild.name}</span>
+        </span>
+        <ChevronsUpDown size={15} className="text-white/40" />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -4, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            transition={{ duration: 0.14 }}
+            className="absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-xl border border-white/10 bg-[#141317] p-1.5 shadow-2xl"
+          >
+            {guilds.map(g => (
+              <Link
+                key={g.id}
+                href={`/dashboard/${g.id}`}
+                prefetch={false}
+                className={cn("flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm transition hover:bg-white/[.06]", g.id === guild.id && "bg-white/[.06]")}
+              >
+                <span className="[&>*]:!h-7 [&>*]:!w-7 [&>*]:!rounded-md [&>*]:!text-xs"><GuildIcon guild={g} /></span>
+                <span className="truncate">{g.name}</span>
+              </Link>
+            ))}
+            <Link href="/dashboard" prefetch={false} className="mt-1 flex items-center gap-2.5 border-t border-white/[.06] px-2 pb-1 pt-2.5 text-sm text-white/60 hover:text-white">
+              <LayoutGrid size={15} /> All servers
+            </Link>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
+  guild: Guild; guilds: Guild[]; user: Identity; tab: Tab; onTab: (t: Tab) => void; modules: Modules | null
+}) {
+  const visible = tabs.filter(t => modules || ["overview", "general", "welcome"].includes(t.id))
+  const groups = [...new Set(visible.map(t => t.group))]
+  return (
+    <div className="flex h-full flex-col">
+      <Link href="/" className="flex items-center gap-2.5 px-2 pb-5 pt-1 text-lg font-semibold">
+        <Logo size={28} /> Dashboard
+      </Link>
+      <ServerSwitcher guild={guild} guilds={guilds} />
+      <nav aria-label="Dashboard" className="-mx-1 mt-4 flex-1 overflow-y-auto px-1 pb-4">
+        {groups.map(group => (
+          <div key={group} className="mt-4 first:mt-2">
+            <p className="px-3 pb-1.5 text-xs font-medium text-white/40">{group}</p>
+            {visible.filter(t => t.group === group).map(({ id, label, icon: Icon }) => {
+              const active = tab === id
+              const on = modules && id !== "overview" && id !== "general" ? isOn(id as Key, modules) : null
+              return (
+                <button
+                  key={id}
+                  onClick={() => onTab(id)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn("relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[14px] transition-colors", active ? "text-white" : "text-white/55 hover:text-white")}
+                >
+                  {active && <motion.span layoutId="dash-nav" className="absolute inset-0 rounded-lg bg-white/[.07]" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+                  <Icon size={16} className="relative" />
+                  <span className="relative">{label}</span>
+                  {on !== null && <span className={cn("relative ml-auto h-1.5 w-1.5 rounded-full", on ? "bg-emerald-400" : "bg-white/15")} />}
+                </button>
+              )
+            })}
+          </div>
+        ))}
+      </nav>
+      <div className="flex items-center gap-3 border-t border-white/[.06] px-1 pt-4">
+        {user.avatar
+          ? <Image alt="" width={32} height={32} className="rounded-full" src={`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`} />
+          : <span className="h-8 w-8 rounded-full bg-white/10" />}
+        <span className="min-w-0 flex-1 truncate text-sm font-medium">{user.username}</span>
+        <form action="/auth/logout" method="post">
+          <button className="rounded-lg p-2 text-white/50 transition hover:bg-white/5 hover:text-white" aria-label="Sign out"><LogOut size={16} /></button>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+/** Dashboard de un servidor, con el estilo del nuevo panel de bleed. */
+export function DashboardShell({ guild, guilds, user, settings, error }: {
+  guild: Guild; guilds: Guild[]; user: Identity; settings: Settings | null; error?: string
+}) {
+  const [tab, setTab] = useState<Tab>("overview")
+  const [mobile, setMobile] = useState(false)
+  // Ajustes vivos: lo guardado sigue ahí aunque el panel se vuelva a montar al cambiar de sección.
+  const [live, setLive] = useState(settings)
+  const modules = live?.modules ?? null
+  const saved = (next: Modules & { prefix: string }) => {
+    const { prefix, ...rest } = next
+    setLive(s => s && { ...s, prefix, modules: s.modules ? { ...s.modules, ...rest } : s.modules, welcome: rest.welcome ?? s.welcome })
+  }
+  const select = (t: Tab) => { setTab(t); setMobile(false) }
+  const label = tabs.find(t => t.id === tab)?.label
+
+  useEffect(() => {
+    document.body.style.overflow = mobile ? "hidden" : ""
+    return () => { document.body.style.overflow = "" }
+  }, [mobile])
+
+  const sidebar = <Sidebar guild={guild} guilds={guilds} user={user} tab={tab} onTab={select} modules={modules} />
+
+  return (
+    <div className="flex min-h-[100svh] bg-[#0a090c] text-white">
+      <aside className="sticky top-0 hidden h-[100svh] w-[250px] shrink-0 border-r border-white/[.05] p-4 lg:block">{sidebar}</aside>
+
+      <AnimatePresence>
+        {mobile && (
+          <>
+            <motion.div className="fixed inset-0 z-40 bg-black/60 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMobile(false)} />
+            <motion.aside
+              className="fixed inset-y-0 left-0 z-50 w-[270px] border-r border-white/[.06] bg-[#0d0c10] p-4 lg:hidden"
+              initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }} transition={{ type: "spring", stiffness: 380, damping: 38 }}
+            >
+              <button onClick={() => setMobile(false)} className="absolute right-3 top-3 rounded-lg p-2 text-white/50 hover:text-white" aria-label="Close menu"><X size={18} /></button>
+              {sidebar}
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/[.05] bg-[#0a090c]/85 px-4 backdrop-blur sm:px-6">
+          <button onClick={() => setMobile(true)} className="rounded-lg p-1.5 text-white/60 hover:text-white lg:hidden" aria-label="Open menu"><Menu size={18} /></button>
+          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
+            <span className="flex items-center gap-1.5 text-white/45"><Server size={14} /> Server</span>
+            <span className="text-white/20">/</span>
+            <span className="truncate font-medium">{label}</span>
+          </nav>
+        </header>
+
+        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 sm:px-8 lg:px-12">
+          {!live ? (
+            <section className="rounded-2xl border border-white/[.06] bg-[#111014] p-8">
+              <h1 className="text-2xl font-semibold">{guild.name}</h1>
+              <p className="my-4 text-white/60">{error}</p>
+              <a className="text-brand-200 underline" href={`/dashboard/${guild.id}`}>Try again</a>
+            </section>
+          ) : tab === "overview" ? (
+            <Overview guild={guild} user={user} />
+          ) : (
+            <SettingsPanel guild={guild} settings={live} tab={tab} onSaved={saved} />
+          )}
+        </main>
+      </div>
+    </div>
+  )
+}

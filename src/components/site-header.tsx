@@ -4,7 +4,16 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { createPortal } from "react-dom"
-import { LayoutDashboard, Menu, X } from "lucide-react"
+import { Menu, X } from "lucide-react"
+
+/** Logo de Discord (el botón del dashboard inicia sesión con Discord). */
+function DiscordIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.29 1.23-1.99a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.78 1.36 1.23 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z" />
+    </svg>
+  )
+}
 import { AnimatePresence, motion } from "framer-motion"
 import { cn } from "@/lib/utils"
 import { nav as headerNav } from "@/lib/site"
@@ -69,9 +78,9 @@ export function SiteHeader() {
         <div className="flex items-center gap-2 justify-self-end">
           <Link
             href="/dashboard"
-            className="hidden items-center gap-2 rounded-full bg-brand-500 px-4 py-2 text-[13.5px] font-medium text-white shadow-[0_0_0_1px_rgba(196,181,253,0.25),0_8px_24px_-8px_rgba(124,92,191,0.9)] transition hover:bg-brand-400 md:inline-flex"
+            className="hidden items-center gap-2 rounded-full bg-[#3b3a87] px-5 py-2.5 text-[14px] font-medium text-white/90 transition hover:bg-[#4644a3] hover:text-white md:inline-flex"
           >
-            <LayoutDashboard className="h-4 w-4" /> Dashboard
+            <DiscordIcon className="h-[18px] w-[18px]" /> Dashboard
           </Link>
           <button
             onClick={() => setOpen(v => !v)}
@@ -147,8 +156,8 @@ export function SiteHeader() {
               <a href={site.links.support} target="_blank" rel="noreferrer" className="rounded-full bg-white/[0.08] py-3 text-center text-sm font-medium text-white">
                 Support
               </a>
-              <Link href="/dashboard" onClick={() => setOpen(false)} className="col-span-2 flex items-center justify-center gap-2 rounded-full bg-brand-500 py-3 text-sm font-medium text-white">
-                <LayoutDashboard className="h-4 w-4" /> Dashboard
+              <Link href="/dashboard" onClick={() => setOpen(false)} className="col-span-2 flex items-center justify-center gap-2 rounded-full bg-[#3b3a87] py-3 text-sm font-medium text-white">
+                <DiscordIcon className="h-[18px] w-[18px]" /> Dashboard
               </Link>
             </motion.div>
           </motion.div>

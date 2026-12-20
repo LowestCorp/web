@@ -1,20 +1,9 @@
 import { getSession } from "@/lib/dashboard/session"
-import { botFetch } from "@/lib/admin/bot"
+import { installedServers } from "@/lib/dashboard/installed"
 import { AccountBar, SignIn } from "@/components/dashboard/account"
 import { ServerGrid } from "@/components/dashboard/server-grid"
 
 export const metadata = { title: "Your servers · lowest" }
-
-async function installedServers(ids: string[]) {
-  const installed: string[] = []
-  for (let i = 0; i < ids.length; i += 200) {
-    const result = await botFetch<{ ids: string[] }>("/dashboard/servers", {
-      method: "POST", body: JSON.stringify({ ids: ids.slice(i, i + 200) }),
-    })
-    installed.push(...result.ids)
-  }
-  return installed
-}
 
 export default async function Servers({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const session = await getSession()

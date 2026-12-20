@@ -1,14 +1,13 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
-  ArrowUpRight, Check, ChevronRight, DoorOpen, Gem, Hash, LayoutDashboard, Loader2, MessagesSquare,
-  ScrollText, Settings2, ShieldAlert, Star, TrendingUp, UserPlus, Users,
+  Check, DoorOpen, Gem, LayoutDashboard, Loader2, MessagesSquare,
+  ScrollText, Settings2, ShieldAlert, Star, TrendingUp, UserPlus,
 } from "lucide-react"
 import { saveSettings } from "@/app/dashboard/actions"
-import { GuildIcon, type Guild } from "./account"
-import { site } from "@/lib/site"
+import type { Guild } from "./account"
 import { cn } from "@/lib/utils"
 
 type Message = { enabled: boolean; channelId: string | null; message: string }
@@ -42,9 +41,9 @@ export type Settings = {
   modules?: Modules
 }
 
-const tabs = [
+export const tabs = [
   { id: "overview", label: "Overview", icon: LayoutDashboard, group: "Server" },
-  { id: "general", label: "General", icon: Settings2, group: "Server" },
+  { id: "general", label: "Settings", icon: Settings2, group: "Server" },
   { id: "welcome", label: "Welcome", icon: MessagesSquare, group: "Messages" },
   { id: "goodbye", label: "Goodbye", icon: DoorOpen, group: "Messages" },
   { id: "boost", label: "Boosts", icon: Gem, group: "Messages" },
@@ -54,7 +53,8 @@ const tabs = [
   { id: "antiraid", label: "Antiraid", icon: ShieldAlert, group: "Security" },
   { id: "logs", label: "Logging", icon: ScrollText, group: "Security" },
 ] as const
-type Tab = typeof tabs[number]["id"]
+export type Tab = typeof tabs[number]["id"]
+export type { Key, Modules }
 
 const info: Record<Key, string> = {
   welcome: "Greet new members in a channel of your choice.",
@@ -72,9 +72,9 @@ const LOGS: { id: LogKind; label: string }[] = [
 ]
 
 const input = "w-full rounded-xl border border-white/10 bg-[#0b0911] p-3 text-sm outline-none transition focus:border-brand-400 disabled:opacity-50"
-const card = "rounded-2xl border border-white/[.08] bg-[#110e19]/90 p-5 sm:p-7"
+const card = "rounded-2xl border border-white/[.06] bg-[#111014] p-5 sm:p-7"
 
-function isOn(key: Key, m: Modules) {
+export function isOn(key: Key, m: Modules) {
   const v = m[key]
   if (key === "autorole") return m.autorole.humans.length + m.autorole.bots.length > 0
   if (key === "logs") return Object.values(m.logs).some(Boolean)
@@ -101,34 +101,43 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="block text-sm"><span className="text-white/70">{label}</span><div className="mt-2">{children}</div></label>
 }
 
-export function SettingsPanel({ guild, settings }: { guild: Guild; settings: Settings }) {
-  const legacy = !settings.modules
+/** Editores de cada sistema. La pestaña la controla el marco del dashboard (DashboardShell). */
+export function SettingsPanel({ guild, settings, tab, onSaved }: {
+  guild: Guild
+  settings: Settings
+  tab: Exclude<Tab, "overview">
+  onSaved?: (modules: Modules & { prefix: string }) => void
+}) {
   const initial = settings.modules ?? ({ welcome: settings.welcome } as Modules)
   const [saved, setSaved] = useState({ prefix: settings.prefix, ...initial })
   const [draft, setDraft] = useState(saved)
-  const [tab, setTab] = useState<Tab>("overview")
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<string | null>()
 
-  const visible = tabs.filter(t => !legacy || ["overview", "general"].includes(t.id) || (t.id === "welcome" && settings.welcome))
-  const key = tab === "general" ? "prefix" : tab === "overview" ? null : (tab as Key)
-  const dirty = key !== null && JSON.stringify(draft[key]) !== JSON.stringify(saved[key])
+  const key = tab === "general" ? "prefix" : (tab as Key)
+  const dirty = JSON.stringify(draft[key]) !== JSON.stringify(saved[key])
   const channels = settings.channels
   const roles = settings.roles ?? []
 
-  const select = (next: Tab) => { if (!busy) { setTab(next); setResult(undefined); setDraft(saved) } }
+  // Al cambiar de sección se descartan los cambios sin guardar.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { setDraft(saved); setResult(undefined) }, [tab])
+
   function set<K extends Key>(k: K, value: Partial<Modules[K]>) {
     setDraft(d => ({ ...d, [k]: { ...(d[k] as object), ...value } }))
     setResult(undefined)
   }
 
   async function save() {
-    if (!key) return
     setBusy(true)
     setResult(undefined)
     try {
       const issue = await saveSettings(guild.id, { [key]: draft[key] })
-      if (!issue) setSaved(s => ({ ...s, [key]: draft[key] }))
+      if (!issue) {
+        const next = { ...saved, [key]: draft[key] }
+        setSaved(next)
+        onSaved?.(next)
+      }
       setResult(issue)
     } catch {
       setResult("Connection interrupted. Please try again.")
@@ -255,81 +264,27 @@ export function SettingsPanel({ guild, settings }: { guild: Guild; settings: Set
     }
   }
 
-  const groups = [...new Set(visible.map(t => t.group))]
-  return <div className="grid items-start gap-6 md:grid-cols-[240px_minmax(0,1fr)]">
-    <aside className="min-w-0 rounded-2xl border border-white/[.08] bg-[#100d18] p-3 md:sticky md:top-24">
-      <div className="mb-3 flex items-center gap-3 border-b border-white/10 px-2 pb-5 pt-2">
-        <GuildIcon guild={guild} />
-        <div className="min-w-0"><h1 className="truncate font-display font-semibold">{guild.name}</h1><span className="text-xs text-white/50">Server settings</span></div>
+  const current = tabs.find(t => t.id === tab)
+  return <AnimatePresence mode="wait">
+    <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
+      <div className="mb-6">
+        <h1 className="text-2xl font-semibold tracking-tight">{current?.label}</h1>
+        <p className="mt-1 text-sm text-white/45">{tab === "general" ? "Command prefix and basic settings for this server." : info[tab as Key]}</p>
       </div>
-      <nav aria-label="Server settings" className="flex gap-1 overflow-x-auto md:flex-col">
-        {groups.map(group => <div key={group} className="contents md:block">
-          <p className="hidden px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-white/35 md:block">{group}</p>
-          {visible.filter(t => t.group === group).map(({ id, label, icon: Icon }) =>
-            <button key={id} disabled={busy} aria-pressed={tab === id} onClick={() => select(id)}
-              className="relative flex shrink-0 md:w-full items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm text-white/60 transition-colors hover:text-white aria-pressed:text-brand-100">
-              {tab === id && <motion.span layoutId="dash-tab" className="absolute inset-0 rounded-xl bg-brand-500/20" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
-              <Icon size={17} className="relative" /><span className="relative">{label}</span>
-              {id !== "overview" && id !== "general" && !legacy &&
-                <span className={cn("relative ml-auto hidden h-1.5 w-1.5 rounded-full md:block", isOn(id as Key, saved) ? "bg-emerald-400" : "bg-white/15")} />}
-            </button>)}
-        </div>)}
-      </nav>
-    </aside>
-
-    <section className="min-w-0">
-      <AnimatePresence mode="wait">
-        <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
-          <h2 className="mb-6 font-display text-3xl font-bold tracking-tight">{tabs.find(t => t.id === tab)?.label}</h2>
-          {tab === "overview" ? <>
-            <div className="mb-5 grid gap-3 sm:grid-cols-3">
-              {[
-                { name: "Members", value: settings.memberCount?.toLocaleString("en-US") ?? "—", icon: Users },
-                { name: "Text channels", value: channels.length, icon: Hash },
-                { name: "Prefix", value: saved.prefix, icon: Settings2 },
-              ].map(({ name, value, icon: Icon }) => <div key={name} className={card}>
-                <div className="flex items-center gap-2 text-sm text-white/60"><Icon className="text-brand-300" size={16} />{name}</div>
-                <p className="mt-3 font-display text-3xl font-semibold">{value}</p>
-              </div>)}
-            </div>
-            {!legacy && <div className="mb-5 grid gap-3 sm:grid-cols-2">
-              {visible.filter(t => t.group !== "Server").map(({ id, label, icon: Icon }, i) => {
-                const on = isOn(id as Key, saved)
-                return <motion.button key={id} onClick={() => select(id)} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
-                  className="group flex items-start gap-4 rounded-2xl border border-white/[.08] bg-[#110e19]/90 p-5 text-left transition hover:-translate-y-0.5 hover:border-brand-400/40">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-500/15 text-brand-200"><Icon size={18} /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2 font-medium">{label}
-                      <span className={cn("rounded-full px-2 py-0.5 text-[11px]", on ? "bg-emerald-400/15 text-emerald-300" : "bg-white/[.06] text-white/45")}>{on ? "Enabled" : "Off"}</span>
-                    </span>
-                    <span className="mt-1 block text-xs leading-5 text-white/50">{info[id as Key]}</span>
-                  </span>
-                  <ChevronRight size={16} className="mt-1 text-white/30 transition group-hover:translate-x-0.5 group-hover:text-white" />
-                </motion.button>
-              })}
-            </div>}
-            <div className={card}>
-              <h3 className="mb-3 font-display text-lg font-semibold">Quick actions</h3>
-              <button className="flex w-full items-center justify-between border-b border-white/10 py-4 text-sm hover:text-brand-200" onClick={() => select("general")}>Edit command prefix <Settings2 size={16} /></button>
-              <a href={`https://discord.com/channels/${guild.id}`} className="flex items-center justify-between border-b border-white/10 py-4 text-sm hover:text-brand-200">Open in Discord <ArrowUpRight size={16} /></a>
-              <a href={site.docs} className="flex items-center justify-between pt-4 text-sm hover:text-brand-200">Documentation <ArrowUpRight size={16} /></a>
-            </div>
-          </> : <form className={card} onSubmit={e => { e.preventDefault(); void save() }}>
-            <fieldset disabled={busy} className="space-y-5">{editor()}</fieldset>
-            <div className="mt-6 flex flex-wrap items-center justify-end gap-4 border-t border-white/10 pt-5 text-sm">
-              <AnimatePresence>
-                {result !== undefined && <motion.span initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} role="status"
-                  className={result ? "text-rose-300" : "text-emerald-300"}>{result || "Changes saved."}</motion.span>}
-              </AnimatePresence>
-              <button type="button" disabled={busy || !dirty} className="text-white/60 hover:text-white disabled:opacity-40"
-                onClick={() => { setDraft(saved); setResult(undefined) }}>Reset</button>
-              <button disabled={busy || !dirty} className="flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 font-medium transition hover:bg-brand-600 active:scale-[.98] disabled:opacity-50">
-                {busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}Save changes
-              </button>
-            </div>
-          </form>}
-        </motion.div>
-      </AnimatePresence>
-    </section>
-  </div>
+      <form className={card} onSubmit={e => { e.preventDefault(); void save() }}>
+        <fieldset disabled={busy} className="space-y-5">{editor()}</fieldset>
+        <div className="mt-6 flex flex-wrap items-center justify-end gap-4 border-t border-white/[.06] pt-5 text-sm">
+          <AnimatePresence>
+            {result !== undefined && <motion.span initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} role="status"
+              className={result ? "text-rose-300" : "text-emerald-300"}>{result || "Changes saved."}</motion.span>}
+          </AnimatePresence>
+          <button type="button" disabled={busy || !dirty} className="text-white/60 hover:text-white disabled:opacity-40"
+            onClick={() => { setDraft(saved); setResult(undefined) }}>Reset</button>
+          <button disabled={busy || !dirty} className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 font-medium text-black transition hover:bg-white/85 active:scale-[.98] disabled:opacity-40">
+            {busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}Save changes
+          </button>
+        </div>
+      </form>
+    </motion.div>
+  </AnimatePresence>
 }
