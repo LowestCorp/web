@@ -37,7 +37,7 @@ export function ServerGrid({ guilds, installed }: { guilds: Guild[]; installed: 
       <div className="flex items-center gap-1 text-sm">
         {installed && ["All", "Manage", "Add bot"].map(label =>
           <button key={label} aria-pressed={filter === label} className="rounded-lg px-3 py-2 text-white/60 hover:text-white aria-pressed:bg-brand-400/15 aria-pressed:text-brand-200" onClick={() => setFilter(label)}>{label}</button>)}
-        <a href="/servers" aria-label="Refresh servers" className="ml-1 rounded-lg p-2 text-white/60 hover:bg-white/5"><RefreshCw size={16} /></a>
+        <a href="/dashboard" aria-label="Refresh servers" className="ml-1 rounded-lg p-2 text-white/60 hover:bg-white/5"><RefreshCw size={16} /></a>
       </div>
     </div>
     {!installed && <p role="status" className="mb-5 text-sm text-amber-200">Couldn’t check bot membership. Open a server to retry.</p>}

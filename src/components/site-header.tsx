@@ -68,7 +68,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2 justify-self-end">
           <Link
-            href="/servers"
+            href="/dashboard"
             className="hidden items-center gap-2 rounded-full bg-brand-500 px-4 py-2 text-[13.5px] font-medium text-white shadow-[0_0_0_1px_rgba(196,181,253,0.25),0_8px_24px_-8px_rgba(124,92,191,0.9)] transition hover:bg-brand-400 md:inline-flex"
           >
             <LayoutDashboard className="h-4 w-4" /> Dashboard
@@ -147,7 +147,7 @@ export function SiteHeader() {
               <a href={site.links.support} target="_blank" rel="noreferrer" className="rounded-full bg-white/[0.08] py-3 text-center text-sm font-medium text-white">
                 Support
               </a>
-              <Link href="/servers" onClick={() => setOpen(false)} className="col-span-2 flex items-center justify-center gap-2 rounded-full bg-brand-500 py-3 text-sm font-medium text-white">
+              <Link href="/dashboard" onClick={() => setOpen(false)} className="col-span-2 flex items-center justify-center gap-2 rounded-full bg-brand-500 py-3 text-sm font-medium text-white">
                 <LayoutDashboard className="h-4 w-4" /> Dashboard
               </Link>
             </motion.div>

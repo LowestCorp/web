@@ -12,7 +12,7 @@ export default async function ServerDashboard({ params }: { params: Promise<{ gu
   const { guildId } = await params
   if (!/^\d{17,20}$/.test(guildId)) notFound()
   const session = await getSession()
-  if (!session) redirect("/servers")
+  if (!session) redirect("/dashboard")
   const guild = session.guilds.find(g => g.id === guildId)
   if (!guild) notFound()
   let message = "The dashboard couldn’t reach the bot securely. Please contact lowest support."
@@ -29,7 +29,7 @@ export default async function ServerDashboard({ params }: { params: Promise<{ gu
   })
   return <div className="mx-auto max-w-6xl px-5 pb-20">
     <AccountBar user={session.user} />
-    <Link href="/servers" prefetch={false} className="my-7 inline-flex items-center gap-2 text-sm text-white/60 hover:text-white"><ArrowLeft size={16} />All servers</Link>
+    <Link href="/dashboard" prefetch={false} className="my-7 inline-flex items-center gap-2 text-sm text-white/60 hover:text-white"><ArrowLeft size={16} />All servers</Link>
     {settings?.id === guildId ? <SettingsPanel guild={guild} settings={settings} /> :
       <section className="rounded-2xl border border-white/10 bg-white/[.025] p-8">
         <h1 className="break-words font-display text-2xl font-semibold">{guild.name}</h1>

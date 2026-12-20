@@ -267,7 +267,7 @@ export function SettingsPanel({ guild, settings }: { guild: Guild; settings: Set
           <p className="hidden px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-white/35 md:block">{group}</p>
           {visible.filter(t => t.group === group).map(({ id, label, icon: Icon }) =>
             <button key={id} disabled={busy} aria-pressed={tab === id} onClick={() => select(id)}
-              className="relative flex w-full shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm text-white/60 transition-colors hover:text-white aria-pressed:text-brand-100">
+              className="relative flex shrink-0 md:w-full items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm text-white/60 transition-colors hover:text-white aria-pressed:text-brand-100">
               {tab === id && <motion.span layoutId="dash-tab" className="absolute inset-0 rounded-xl bg-brand-500/20" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
               <Icon size={17} className="relative" /><span className="relative">{label}</span>
               {id !== "overview" && id !== "general" && !legacy &&

@@ -20,7 +20,7 @@ export function redirect(url: URL) {
 }
 
 export function servers(request: NextRequest, error?: "config" | "state" | "denied" | "discord" | "origin") {
-  const url = new URL("/servers", request.nextUrl.origin)
+  const url = new URL("/dashboard", request.nextUrl.origin)
   if (error) url.searchParams.set("error", error)
   return redirect(url)
 }
