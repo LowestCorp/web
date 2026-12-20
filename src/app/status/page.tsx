@@ -152,6 +152,7 @@ function Announcements() {
 export default function StatusPage() {
   const { data, error, updated } = useStatus()
   const [guildId, setGuildId] = useState("")
+  const [hover, setHover] = useState<number | null>(null)
   useNow(1000)
 
   const found = useMemo(() => {
@@ -224,20 +225,46 @@ export default function StatusPage() {
           </p>
           <p className="shrink-0 text-xs text-white/35">{updated ? `Updated ${ago(updated)}` : ""}</p>
         </div>
-        <div className="mt-4 flex gap-[3px]">
+        <div className="mt-4 flex gap-[3px]" onMouseLeave={() => setHover(null)}>
           {(shards.length ? shards : Array.from({ length: 16 }, (_, id) => ({ id, online: true }) as ShardInfo)).map((s, i) => (
-            <motion.div
+            <div
               key={s.id}
-              initial={{ scaleY: 0 }}
-              animate={{ scaleY: 1 }}
-              transition={{ delay: i * 0.02 }}
-              title={`Shard ${s.id}`}
-              className={cn(
-                "h-2 flex-1 rounded-full",
-                !data ? "animate-pulse bg-white/10" : s.online ? "bg-emerald-400/85" : "bg-rose-500",
-                found === s.id && "ring-2 ring-brand-200",
-              )}
-            />
+              className="relative flex-1 py-1.5"
+              onMouseEnter={() => data && setHover(s.id)}
+              onClick={() => data && setHover(v => (v === s.id ? null : s.id))}
+            >
+              <motion.div
+                initial={{ scaleY: 0 }}
+                animate={{ scaleY: hover === s.id ? 1.6 : 1 }}
+                transition={{ delay: hover === null ? i * 0.02 : 0, type: "spring", stiffness: 500, damping: 30 }}
+                className={cn(
+                  "h-2 rounded-full transition-colors",
+                  !data ? "animate-pulse bg-white/10" : s.online ? "bg-emerald-400/85 hover:bg-emerald-300" : "bg-rose-500",
+                  found === s.id && "ring-2 ring-brand-200",
+                )}
+              />
+              <AnimatePresence>
+                {hover === s.id && data && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.97 }}
+                    transition={{ duration: 0.16 }}
+                    className={cn(
+                      "pointer-events-none absolute bottom-full z-20 mb-2 whitespace-nowrap rounded-xl border border-white/10 bg-[#141119]/95 px-3 py-2 text-xs shadow-xl backdrop-blur",
+                      i < 3 ? "left-0" : i > shards.length - 4 ? "right-0" : "left-1/2 -translate-x-1/2",
+                    )}
+                  >
+                    <p className="font-semibold text-white">Shard {s.id}</p>
+                    <p className="mt-0.5 flex items-center gap-1.5 text-white/55">
+                      <span className={cn("h-1.5 w-1.5 rounded-full", s.online ? "bg-emerald-400" : "bg-rose-500")} />
+                      {s.online ? `${s.latency ?? "-"}ms` : "offline"}
+                      {typeof s.servers === "number" && <span>· {s.servers} servers</span>}
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           ))}
         </div>
         {shards.length > 0 && (

@@ -49,10 +49,11 @@ export function StatusDot({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/status" className="group inline-flex items-center gap-2 text-[13px] text-white/60 transition hover:text-white">
       <span className="relative flex h-2.5 w-2.5">
-        {state === "ok" && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/60" />}
+        {state === "ok" && <span className="status-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400" />}
         <span
           className={cn(
             "relative inline-flex h-2.5 w-2.5 rounded-full",
+            state === "ok" && "status-lub",
             state === "ok" && "bg-emerald-400",
             state === "partial" && "bg-amber-400",
             state === "down" && "bg-rose-400",
