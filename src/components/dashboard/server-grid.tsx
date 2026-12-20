@@ -1,8 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowUpRight, Plus, RefreshCw, Search, Settings2 } from "lucide-react"
+import { ArrowUpRight, Loader2, Plus, RefreshCw, Search, Settings2 } from "lucide-react"
 import { useState } from "react"
+import { AnimatePresence, motion } from "framer-motion"
 import { useSite } from "@/components/site/settings"
 import { GuildIcon, type Guild } from "./account"
 
@@ -16,6 +17,45 @@ function inviteFor(id: string, invite: string) {
   } catch {
     return "/invite"
   }
+}
+
+function ServerAction({ guildId, invite, href, label }: { guildId: string; invite: boolean; href: string; label: string }) {
+  const [loading, setLoading] = useState(false)
+  const Icon = invite ? Plus : label === "Manage server" ? Settings2 : ArrowUpRight
+  return (
+    <div className="mt-6 flex justify-center">
+      <motion.div
+        layout
+        initial={false}
+        animate={{ width: loading ? 44 : "100%" }}
+        transition={{ type: "spring", stiffness: 380, damping: 34 }}
+      >
+        <Link
+          prefetch={false}
+          href={href}
+          aria-label={loading ? `Loading ${label.toLowerCase()} for ${guildId}` : undefined}
+          aria-disabled={loading}
+          onClick={e => {
+            if (loading) { e.preventDefault(); return }
+            if (!invite) setLoading(true)
+          }}
+          className={`flex h-10 w-full items-center justify-center overflow-hidden rounded-xl text-sm font-medium transition-colors ${invite ? "bg-white/5 hover:bg-white/10" : "bg-brand-500 hover:bg-brand-600"}`}
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            {loading ? (
+              <motion.span key="loading" initial={{ opacity: 0, scale: .7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .7 }} className="flex items-center">
+                <Loader2 size={18} className="animate-spin" />
+              </motion.span>
+            ) : (
+              <motion.span key="label" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2 whitespace-nowrap">
+                <Icon size={16} />{label}
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </Link>
+      </motion.div>
+    </div>
+  )
 }
 
 export function ServerGrid({ guilds, installed }: { guilds: Guild[]; installed: string[] | null }) {
@@ -37,14 +77,13 @@ export function ServerGrid({ guilds, installed }: { guilds: Guild[]; installed: 
       <div className="flex items-center gap-1 text-sm">
         {installed && ["All", "Manage", "Add bot"].map(label =>
           <button key={label} aria-pressed={filter === label} className="rounded-lg px-3 py-2 text-white/60 hover:text-white aria-pressed:bg-brand-400/15 aria-pressed:text-brand-200" onClick={() => setFilter(label)}>{label}</button>)}
-        <a href="/dashboard" aria-label="Refresh servers" className="ml-1 rounded-lg p-2 text-white/60 hover:bg-white/5"><RefreshCw size={16} /></a>
+        <Link href="/dashboard" aria-label="Refresh servers" className="ml-1 rounded-lg p-2 text-white/60 hover:bg-white/5"><RefreshCw size={16} /></Link>
       </div>
     </div>
     {!installed && <p role="status" className="mb-5 text-sm text-amber-200">Couldn’t check bot membership. Open a server to retry.</p>}
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {visible.map(g => {
         const invite = installed && !active.has(g.id)
-        const Icon = invite ? Plus : installed ? Settings2 : ArrowUpRight
         return <article key={g.id} className="rounded-2xl border border-white/[.08] bg-gradient-to-br from-brand-800/40 to-[#100e17] p-5 transition hover:border-brand-400/50">
           <div className="flex items-center gap-3">
             <GuildIcon guild={g} />
@@ -53,10 +92,7 @@ export function ServerGrid({ guilds, installed }: { guilds: Guild[]; installed: 
               <p className="truncate font-mono text-xs text-white/45">{g.id}</p>
             </div>
           </div>
-          <Link prefetch={false} href={invite ? inviteFor(g.id, site.links.invite) : `/dashboard/${g.id}`}
-            className={`mt-6 flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium transition ${invite ? "bg-white/5 hover:bg-white/10" : "bg-brand-500 hover:bg-brand-600"}`}>
-            <Icon size={16} />{invite ? "Add lowest" : installed ? "Manage server" : "Open server"}
-          </Link>
+          <ServerAction guildId={g.id} invite={!!invite} href={invite ? inviteFor(g.id, site.links.invite) : `/dashboard/${g.id}`} label={invite ? "Add lowest" : installed ? "Manage server" : "Open server"} />
         </article>
       })}
     </div>
