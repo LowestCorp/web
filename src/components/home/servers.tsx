@@ -8,7 +8,7 @@ interface Guild {
   id: string
   name: string
   members: number
-  icon: string
+  icon: string | null
   badge?: "verified" | "partnered" | "discoverable" | null
 }
 
@@ -29,6 +29,21 @@ export function Badge({ type }: { type: keyof typeof BADGE }) {
       />
       <path d={b.glyph} fill={type === "discoverable" ? "#fff" : "none"} stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  )
+}
+
+/** Icono del servidor o, si no tiene, su inicial (como Discord). */
+export function GuildAvatar({ name, icon, size = 64 }: { name: string; icon: string | null; size?: number }) {
+  const style = { width: size, height: size }
+  if (icon) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={icon} alt="" style={style} className="shrink-0 rounded-full object-cover ring-1 ring-white/10" loading="lazy" />
+  }
+  const initials = name.split(/\s+/).map(w => w[0]).join("").slice(0, 3) || "?"
+  return (
+    <span style={{ ...style, fontSize: size * 0.32 }} className="grid shrink-0 place-items-center rounded-full bg-[#1e1b26] font-semibold text-white/80 ring-1 ring-white/10">
+      {initials}
+    </span>
   )
 }
 
@@ -66,8 +81,7 @@ export function ServerMarquee() {
       <Marquee speed={Math.max(40, list.length * 3.2)} className="[mask-image:linear-gradient(90deg,transparent,black_6%,black_94%,transparent)]">
         {list.map((g, i) => (
           <div key={`${g.id}-${i}`} className="flex shrink-0 items-center gap-5 pr-10">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={g.icon} alt="" className="h-16 w-16 rounded-full object-cover" loading="lazy" />
+            <GuildAvatar name={g.name} icon={g.icon} size={64} />
             <div className="leading-tight">
               <p className="flex items-center gap-2 text-[17px] font-semibold text-white">
                 <span className="max-w-[220px] truncate">{g.name}</span>
