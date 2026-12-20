@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import { LayoutDashboard, Menu, X } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
 import { cn } from "@/lib/utils"
@@ -13,6 +14,8 @@ export function SiteHeader() {
   const pathname = usePathname()
   const site = useSite()
   const [open, setOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
 
   useEffect(() => setOpen(false), [pathname])
 
@@ -82,14 +85,14 @@ export function SiteHeader() {
       </div>
 
       {/* Menú móvil a pantalla completa, como el de bleed. */}
-      <AnimatePresence>
+      {mounted && createPortal(<AnimatePresence>
         {open && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[100] flex flex-col bg-[#07060b]/97 px-6 pb-6 pt-5 backdrop-blur-xl md:hidden"
+            className="fixed inset-0 z-[200] flex flex-col bg-[#07060b]/97 px-6 pb-6 pt-5 backdrop-blur-xl md:hidden"
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
@@ -150,7 +153,7 @@ export function SiteHeader() {
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </header>
   )
 }
