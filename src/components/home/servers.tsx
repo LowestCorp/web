@@ -19,7 +19,7 @@ const BADGE = {
 } as const
 
 /** Insignia en forma de roseta, como las de Discord. */
-function Badge({ type }: { type: keyof typeof BADGE }) {
+export function Badge({ type }: { type: keyof typeof BADGE }) {
   const b = BADGE[type]
   return (
     <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] shrink-0" aria-label={type}>
@@ -32,16 +32,29 @@ function Badge({ type }: { type: keyof typeof BADGE }) {
   )
 }
 
-/** Cinta con los servidores que usan el bot (de /guilds/top), como la de bleed. */
-export function ServerMarquee() {
+let request: Promise<Guild[]> | null = null
+
+/** Servidores que usan el bot (de /guilds/top); una sola petición para toda la página. */
+export function useTopGuilds() {
   const [guilds, setGuilds] = useState<Guild[]>([])
 
   useEffect(() => {
-    fetch(`${site.api}/guilds/top`)
+    request ??= fetch(`${site.api}/guilds/top`)
       .then(r => (r.ok ? r.json() : []))
-      .then(d => Array.isArray(d) && setGuilds(d))
-      .catch(() => {})
+      .then(d => (Array.isArray(d) ? d : []))
+      .catch(() => [])
+    request.then(d => {
+      if (!d.length) request = null
+      setGuilds(d)
+    })
   }, [])
+
+  return guilds
+}
+
+/** Cinta con los servidores que usan el bot, como la de bleed. */
+export function ServerMarquee() {
+  const guilds = useTopGuilds()
 
   if (!guilds.length) return <div className="h-[104px]" />
 

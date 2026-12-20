@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { Hero } from "@/components/home/hero"
 import { ServerMarquee } from "@/components/home/servers"
+import { TrustedSection } from "@/components/home/trusted"
 import { SecuritySection } from "@/components/home/security"
 import { VoicemasterSection } from "@/components/home/voicemaster"
 import { MusicSection } from "@/components/home/music"
@@ -36,6 +37,7 @@ export default function Home() {
       <DotWave flip />
       <FeaturesSection />
       <CommandsDivider total={plus(catalog.total)} />
+      <TrustedSection />
 
       <section className="px-5 pb-6">
         <Reveal className="relative mx-auto max-w-[860px] overflow-hidden rounded-[36px] border border-white/[0.08] bg-[#0f0d14] px-8 py-20 text-center">
