@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { AnimatePresence, motion } from "framer-motion"
-import { ChevronsUpDown, LayoutGrid, Loader2, LogOut, Menu, Server, X } from "lucide-react"
+import { ChevronsUpDown, LayoutGrid, Loader2, LogOut, Menu, Search, Server, X } from "lucide-react"
 import { Logo } from "@/components/site/settings"
 import { cn } from "@/lib/utils"
 import { GuildIcon, type Guild, type Identity } from "./account"
@@ -12,6 +12,13 @@ import { Assistant } from "./assistant"
 import { Developer } from "./developer"
 import { Overview } from "./overview"
 import { SettingsPanel, isOn, tabs, type Key, type Modules, type Settings, type Tab } from "./settings-panel"
+import { ExtPanel, extTabs, isExtTab, type ExtTab } from "./ext"
+
+type AnyTab = Tab | ExtTab
+type NavItem = { id: AnyTab; label: string; icon: typeof Server; group: string; keywords?: string }
+const allTabs: NavItem[] = [...tabs, ...extTabs]
+// Orden de los grupos de la barra lateral.
+const GROUP_ORDER = ["Server", "Messages", "Community", "Levels & Roles", "Music", "Moderation", "Setup", "Economy", "Security", "Connections", "Tools"]
 
 function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
   const [open, setOpen] = useState(false)
@@ -79,23 +86,36 @@ function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
 }
 
 function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
-  guild: Guild; guilds: Guild[]; user: Identity; tab: Tab; onTab: (t: Tab) => void; modules: Modules | null
+  guild: Guild; guilds: Guild[]; user: Identity; tab: AnyTab; onTab: (t: AnyTab) => void; modules: Modules | null
 }) {
-  const visible = tabs.filter(t => modules || ["overview", "general", "welcome", "developer"].includes(t.id))
-  const groups = [...new Set(visible.map(t => t.group))]
+  const [query, setQuery] = useState("")
+  const q = query.trim().toLowerCase()
+  const visible = allTabs
+    .filter(t => modules || ["overview", "general", "welcome", "developer"].includes(t.id))
+    .filter(t => !q || `${t.label} ${t.group} ${t.keywords ?? ""}`.toLowerCase().includes(q))
+  const groups = [...new Set(visible.map(t => t.group))].sort((a, b) => GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b))
   return (
     <div className="flex h-full flex-col">
       <Link href="/" className="flex items-center gap-2.5 px-2 pb-5 pt-1 text-lg font-semibold">
         <Logo size={28} /> Dashboard
       </Link>
       <ServerSwitcher guild={guild} guilds={guilds} />
-      <nav aria-label="Dashboard" className="-mx-1 mt-4 flex-1 overflow-y-auto px-1 pb-4">
+      <label className="relative mt-4 block">
+        <span className="sr-only">Search sections</span>
+        <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
+        <input
+          type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search…" maxLength={40}
+          className="w-full rounded-lg border border-white/[.07] bg-white/[.03] py-2 pl-8 pr-3 text-sm outline-none placeholder:text-white/35 focus:border-white/20"
+        />
+      </label>
+      <nav aria-label="Dashboard" className="-mx-1 mt-2 flex-1 overflow-y-auto px-1 pb-4">
+        {groups.length === 0 && <p className="px-3 py-4 text-sm text-white/40">No sections match.</p>}
         {groups.map(group => (
           <div key={group} className="mt-4 first:mt-2">
             <p className="px-3 pb-1.5 text-xs font-medium text-white/40">{group}</p>
             {visible.filter(t => t.group === group).map(({ id, label, icon: Icon }) => {
               const active = tab === id
-              const on = modules && id !== "overview" && id !== "general" && id !== "assistant" && id !== "developer" ? isOn(id as Key, modules) : null
+              const on = modules && Object.hasOwn(modules, id) ? isOn(id as Key, modules) : null
               return (
                 <button
                   key={id}
@@ -130,7 +150,7 @@ function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
 export function DashboardShell({ guild, guilds, user, settings, error }: {
   guild: Guild; guilds: Guild[]; user: Identity; settings: Settings | null; error?: string
 }) {
-  const [tab, setTab] = useState<Tab>("overview")
+  const [tab, setTab] = useState<AnyTab>("overview")
   const [mobile, setMobile] = useState(false)
   // Ajustes vivos: lo guardado sigue ahí aunque el panel se vuelva a montar al cambiar de sección.
   const [live, setLive] = useState(settings)
@@ -139,8 +159,8 @@ export function DashboardShell({ guild, guilds, user, settings, error }: {
     const { prefix, ...rest } = next
     setLive(s => s && { ...s, prefix, modules: s.modules ? { ...s.modules, ...rest } : s.modules, welcome: rest.welcome ?? s.welcome })
   }
-  const select = (t: Tab) => { setTab(t); setMobile(false) }
-  const label = tabs.find(t => t.id === tab)?.label
+  const select = (t: AnyTab) => { setTab(t); setMobile(false) }
+  const label = allTabs.find(t => t.id === tab)?.label
 
   useEffect(() => {
     document.body.style.overflow = mobile ? "hidden" : ""
@@ -187,6 +207,8 @@ export function DashboardShell({ guild, guilds, user, settings, error }: {
             </section>
           ) : tab === "overview" ? (
             <Overview guild={guild} user={user} />
+          ) : isExtTab(tab) ? (
+            <ExtPanel key={`${guild.id}:${tab}`} tab={tab} guildId={guild.id} />
           ) : tab === "assistant" && live.modules ? (
             <Assistant guild={guild} settings={live} onSaved={saved} />
           ) : tab === "developer" ? (
