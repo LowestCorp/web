@@ -86,7 +86,7 @@ export function useActivity(): ActivityApi {
       modeRef.current = "discord"
       setMode("discord")
       try {
-        const clientId = process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID
+        const clientId = process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID || '1449779503546241197'
         if (!clientId) throw new Error("Missing NEXT_PUBLIC_DISCORD_CLIENT_ID")
         const { DiscordSDK } = await import("@discord/embedded-app-sdk")
         const sdk = new DiscordSDK(clientId)
