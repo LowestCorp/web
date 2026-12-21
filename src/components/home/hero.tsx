@@ -48,7 +48,7 @@ function ChipColumn() {
               filter: visible ? "blur(0px)" : "blur(6px)",
             }}
             transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute left-1/2 top-0 -ml-16 flex items-center gap-2.5 rounded-2xl border border-white/[0.07] px-3 py-2 font-mono text-[12.5px] text-white/85 shadow-lg backdrop-blur"
+            className="absolute left-1/2 top-0 -ml-16 flex items-center gap-2.5 rounded-2xl border border-white/[0.07] px-3 py-2 font-mono text-[12.5px] text-white/85 shadow-lg"
             style={{ background: "linear-gradient(180deg, rgba(43,34,64,0.55) 0%, rgba(20,18,28,0.2) 50%, rgba(43,34,64,0.55) 100%)" }}
           >
             <span className="grid h-6 w-6 place-items-center rounded-md bg-brand-500/20 text-brand-200 ring-1 ring-inset ring-brand-300/20">

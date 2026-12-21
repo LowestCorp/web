@@ -52,11 +52,13 @@ export function SiteHeader() {
           {headerNav.map(item => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`)
             // Docs vive en Mintlify (docs.lowest.pro): enlace normal.
-            const Item = item.href.startsWith("http") ? "a" : Link
+            const external = item.href.startsWith("http")
+            const Item = external ? "a" : Link
             return (
               <Item
                 key={item.href}
                 href={item.href}
+                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 className={cn(
                   "relative rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors",
                   active ? "text-white" : "text-white/55 hover:text-white",
@@ -123,7 +125,8 @@ export function SiteHeader() {
 
             <nav className="mt-6 flex flex-col">
               {headerNav.map((item, i) => {
-                const Item = item.href.startsWith("http") ? "a" : Link
+                const external = item.href.startsWith("http")
+                const Item = external ? "a" : Link
                 const active = pathname === item.href || pathname.startsWith(`${item.href}/`)
                 return (
                   <motion.div
@@ -134,6 +137,7 @@ export function SiteHeader() {
                   >
                     <Item
                       href={item.href}
+                      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                       onClick={() => setOpen(false)}
                       className={cn("block py-1.5 font-display text-[26px] font-semibold tracking-tight transition-colors", active ? "text-white" : "text-white/55 active:text-white")}
                     >

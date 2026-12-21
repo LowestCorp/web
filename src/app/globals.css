@@ -225,3 +225,11 @@ body[data-not-found] .site-footer {
 .status-lub { animation: status-lub 2.4s ease-in-out infinite; }
 .status-ring { opacity: 0; animation: status-ring 2.4s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .status-lub, .status-ring { animation: none; } }
+
+/* Burbujas y partículas de Features: flotación suave. */
+@keyframes feat-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes feat-twinkle { 0%,100% { opacity: .2; transform: translateY(0); } 50% { opacity: .9; transform: translateY(-6px); } }
+.feat-bubble { animation: feat-float 6s ease-in-out infinite; }
+.feat-dot { animation: feat-twinkle 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .feat-bubble, .feat-dot { animation: none; } }
+

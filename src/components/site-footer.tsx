@@ -98,7 +98,7 @@ export function SiteFooter() {
               {col.links.map(l => (
                 <li key={l.label}>
                   {"external" in l && l.external ? (
-                    <a href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="text-sm text-white/50 transition-colors hover:text-white">
+                    <a href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="text-sm text-white/50 transition-colors hover:text-white">
                       {l.label}
                     </a>
                   ) : (

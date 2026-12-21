@@ -16,6 +16,8 @@ export function Starfield({ density = 0.00012 }: { density?: number }) {
     let stars: { x: number; y: number; r: number; a: number; s: number; v: number }[] = []
 
     const resize = () => {
+      // En móvil la barra del navegador dispara "resize" al hacer scroll: solo rehacer si cambia el ancho.
+      if (w && Math.abs(canvas.clientWidth - w) < 2 && Math.abs(canvas.clientHeight - h) < 160) return
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       w = canvas.clientWidth
       h = canvas.clientHeight
