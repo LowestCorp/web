@@ -8,6 +8,7 @@ import { TrustedSection } from "@/components/home/trusted"
 import { SecuritySection } from "@/components/home/security"
 import { VoicemasterSection } from "@/components/home/voicemaster"
 import { MusicSection } from "@/components/home/music"
+import { MusicBotsSection } from "@/components/home/music-bots"
 import { IntegrationsSection } from "@/components/home/integrations"
 import { CommandsDivider, FeaturesSection } from "@/components/home/features"
 import { DotWave } from "@/components/home/bits"
@@ -34,6 +35,7 @@ export default function Home() {
       <VoicemasterSection />
       <DotWave />
       <MusicSection />
+      <MusicBotsSection />
       <DotWave flip />
       <FeaturesSection />
       <CommandsDivider total={plus(catalog.total)} />

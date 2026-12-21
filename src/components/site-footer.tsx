@@ -14,6 +14,7 @@ const columnsFor = (site: { links: { invite: string; support: string } }) => [
     links: [
       { href: site.links.invite, label: "Invite", external: true },
       { href: "/commands", label: "Commands" },
+      { href: "/music-bots", label: "Music bots" },
       { href: "/status", label: "Status" },
       { href: "/builder", label: "Builder" },
     ],
