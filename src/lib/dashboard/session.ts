@@ -13,7 +13,7 @@ const pageSchema = guildSchema.extend({
 
 type Session = {
   user: z.infer<typeof userSchema>
-  guilds: z.infer<typeof guildSchema>[]
+  guilds: (z.infer<typeof guildSchema> & { role: "Owner" | "Manager" })[]
 }
 
 async function discord(token: string, path: string): Promise<unknown> {
@@ -39,7 +39,7 @@ export async function getSession(): Promise<Session | null> {
     while (true) {
       const page = pageSchema.parse(await discord(token, `/guilds?limit=200&after=${after}`))
       for (const { owner, permissions, ...guild } of page) {
-        if (owner || (BigInt(permissions) & manage) !== BigInt(0)) guilds.push(guild)
+        if (owner || (BigInt(permissions) & manage) !== BigInt(0)) guilds.push({ ...guild, role: owner ? "Owner" : "Manager" })
       }
       if (page.length < 200) break
       const next = page[page.length - 1].id

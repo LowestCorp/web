@@ -4,7 +4,7 @@ import { ArrowLeft, LogOut } from "lucide-react"
 import { Logo } from "@/components/site/settings"
 
 export type Identity = { id: string; username: string; avatar: string | null }
-export type Guild = { id: string; name: string; icon: string | null }
+export type Guild = { id: string; name: string; icon: string | null; role?: "Owner" | "Manager" }
 
 export function GuildIcon({ guild }: { guild: Guild }) {
   return guild.icon
