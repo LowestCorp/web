@@ -56,7 +56,7 @@ function Shop({ data, act }: { data: Data; act: (a: string, b?: unknown) => Prom
     </div>)}
     <div className="space-y-4 border-t border-white/[.06] pt-5">
       <p className="text-sm font-medium">{item.itemId ? `Editing ${item.itemId}` : "New item"}</p>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid min-w-0 gap-4">
         <Field label="Name"><Text value={item.name} max={50} onChange={name => set({ name })} /></Field>
         <Field label="Price"><Num wide value={item.price} min={1} max={1_000_000_000} onChange={price => set({ price })} /></Field>
         <Field label="Stock" hint="-1 = unlimited"><Num wide value={item.stock} min={-1} max={1_000_000} onChange={stock => set({ stock })} /></Field>

@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
+import { UserMenu } from "./user-menu"
 import { AnimatePresence, motion } from "framer-motion"
-import { ChevronsUpDown, LayoutGrid, Loader2, LogOut, Menu, Search, Server, X } from "lucide-react"
+import { ChevronsUpDown, LayoutGrid, Loader2, Menu, Search, Server, X } from "lucide-react"
 import { Logo } from "@/components/site/settings"
 import { cn } from "@/lib/utils"
 import { GuildIcon, type Guild, type Identity } from "./account"
@@ -18,7 +18,7 @@ type AnyTab = Tab | ExtTab
 type NavItem = { id: AnyTab; label: string; icon: typeof Server; group: string; keywords?: string }
 const allTabs: NavItem[] = [...tabs, ...extTabs]
 // Orden de los grupos de la barra lateral.
-const GROUP_ORDER = ["Server", "Messages", "Community", "Levels & Roles", "Music", "Moderation", "Setup", "Economy", "Security", "Connections", "Tools"]
+const GROUP_ORDER = ["Server", "Security", "Configuration", "Integrations", "Tools"]
 
 function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
   const [open, setOpen] = useState(false)
@@ -91,13 +91,14 @@ function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
   const [query, setQuery] = useState("")
   const q = query.trim().toLowerCase()
   const visible = allTabs
+    .filter(t => !["goodbye", "boost"].includes(t.id) || q)
     .filter(t => modules || ["overview", "general", "welcome", "developer"].includes(t.id))
-    .filter(t => !q || `${t.label} ${t.group} ${t.keywords ?? ""}`.toLowerCase().includes(q))
+    .filter(t => !q || `${t.label} ${t.group} ${t.id} ${t.keywords ?? ""}`.toLowerCase().includes(q))
   const groups = [...new Set(visible.map(t => t.group))].sort((a, b) => GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b))
   return (
     <div className="flex h-full flex-col">
       <Link href="/" className="flex items-center gap-2.5 px-2 pb-5 pt-1 text-lg font-semibold">
-        <Logo size={28} /> Dashboard
+        <Logo size={28} /> lowest
       </Link>
       <ServerSwitcher guild={guild} guilds={guilds} />
       <label className="relative mt-4 block">
@@ -114,7 +115,7 @@ function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
           <div key={group} className="mt-4 first:mt-2">
             <p className="px-3 pb-1.5 text-xs font-medium text-white/40">{group}</p>
             {visible.filter(t => t.group === group).map(({ id, label, icon: Icon }) => {
-              const active = tab === id
+              const active = tab === id || (!q && id === "welcome" && (tab === "goodbye" || tab === "boost"))
               const on = modules && Object.hasOwn(modules, id) ? isOn(id as Key, modules) : null
               return (
                 <button
@@ -123,7 +124,7 @@ function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
                   aria-current={active ? "page" : undefined}
                   className={cn("relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[14px] transition-colors", active ? "text-white" : "text-white/55 hover:text-white")}
                 >
-                  {active && <motion.span layoutId="dash-nav" className="absolute inset-0 rounded-lg bg-white/[.07]" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+                  {active && <motion.span layoutId="dash-nav" className="absolute inset-0 rounded-lg bg-brand-500/20" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
                   <Icon size={16} className="relative" />
                   <span className="relative">{label}</span>
                   {on !== null && <span className={cn("relative ml-auto h-1.5 w-1.5 rounded-full", on ? "bg-emerald-400" : "bg-white/15")} />}
@@ -133,22 +134,13 @@ function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
           </div>
         ))}
       </nav>
-      <div className="flex items-center gap-3 border-t border-white/[.06] px-1 pt-4">
-        {user.avatar
-          ? <Image alt="" width={32} height={32} className="rounded-full" src={`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`} />
-          : <span className="h-8 w-8 rounded-full bg-white/10" />}
-        <span className="min-w-0 flex-1 truncate text-sm font-medium">{user.username}</span>
-        <form action="/auth/logout" method="post">
-          <button className="rounded-lg p-2 text-white/50 transition hover:bg-white/5 hover:text-white" aria-label="Sign out"><LogOut size={16} /></button>
-        </form>
-      </div>
+      <UserMenu user={user} />
     </div>
   )
 }
 
-/** Dashboard de un servidor, con el estilo del nuevo panel de bleed. */
-export function DashboardShell({ guild, guilds, user, settings, error }: {
-  guild: Guild; guilds: Guild[]; user: Identity; settings: Settings | null; error?: string
+export function DashboardShell({ initialRange, guild, guilds, user, settings, error }: {
+  initialRange?: string; guild: Guild; guilds: Guild[]; user: Identity; settings: Settings | null; error?: string
 }) {
   const [tab, setTab] = useState<AnyTab>("overview")
   const [mobile, setMobile] = useState(false)
@@ -160,7 +152,15 @@ export function DashboardShell({ guild, guilds, user, settings, error }: {
     setLive(s => s && { ...s, prefix, modules: s.modules ? { ...s.modules, ...rest } : s.modules, welcome: rest.welcome ?? s.welcome })
   }
   const select = (t: AnyTab) => { setTab(t); setMobile(false) }
-  const label = allTabs.find(t => t.id === tab)?.label
+  const current = allTabs.find(t => t.id === tab)
+  const label = current?.label
+  const related: [AnyTab, string][][] = [
+    [["setup-access", "Staff & access"], ["aliases", "Aliases"], ["setup-channels", "Channels"], ["autoresponder", "Autoresponder"]],
+    [["welcome", "Welcome"], ["goodbye", "Goodbye"], ["boost", "Boosts"]],
+    [["levels", "General"], ["levels-xp", "Level Rewards"], ["levels-roles", "Role restore"], ["reactions", "Reaction Roles"]],
+    [["security", "Antinuke"], ["antiraid", "Join Gate"], ["permissions", "Fake Permissions"]],
+  ]
+  const pills = modules && related.find(group => group.some(([id]) => tab === id))
 
   useEffect(() => {
     document.body.style.overflow = mobile ? "hidden" : ""
@@ -192,13 +192,17 @@ export function DashboardShell({ guild, guilds, user, settings, error }: {
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/[.05] bg-[#0a090c]/85 px-4 backdrop-blur sm:px-6">
           <button onClick={() => setMobile(true)} className="rounded-lg p-1.5 text-white/60 hover:text-white lg:hidden" aria-label="Open menu"><Menu size={18} /></button>
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
-            <span className="flex items-center gap-1.5 text-white/45"><Server size={14} /> Server</span>
+            <span className="flex items-center gap-1.5 text-white/45"><Server size={14} /> {current?.group}</span>
             <span className="text-white/20">/</span>
             <span className="truncate font-medium">{label}</span>
           </nav>
         </header>
 
         <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 sm:px-8 lg:px-12">
+          {pills && <div className="mb-6 flex flex-wrap gap-1.5">
+            {pills.map(([id, text]) => <button key={id} aria-pressed={tab === id} onClick={() => select(id)}
+              className={cn("rounded-full px-4 py-2 text-sm transition", tab === id ? "bg-brand-500/25 text-brand-100" : "bg-white/[.04] text-white/60 hover:bg-white/10")}>{text}</button>)}
+          </div>}
           {!live ? (
             <section className="rounded-2xl border border-white/[.06] bg-[#111014] p-8">
               <h1 className="text-2xl font-semibold">{guild.name}</h1>
@@ -206,7 +210,7 @@ export function DashboardShell({ guild, guilds, user, settings, error }: {
               <a className="text-brand-200 underline" href={`/dashboard/${guild.id}`}>Try again</a>
             </section>
           ) : tab === "overview" ? (
-            <Overview guild={guild} user={user} />
+            <Overview initialRange={initialRange} guild={guild} user={user} />
           ) : isExtTab(tab) ? (
             <ExtPanel key={`${guild.id}:${tab}`} tab={tab} guildId={guild.id} />
           ) : tab === "assistant" && live.modules ? (

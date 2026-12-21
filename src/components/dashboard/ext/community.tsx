@@ -16,12 +16,14 @@ type Data = Base & {
 }
 type SaveFn = (c: unknown) => Promise<string | null>
 
-export function Community({ guildId }: { guildId: string }) {
+export function Community({ guildId, suggestions }: { guildId: string; suggestions?: boolean }) {
   const { data, error, reload, save } = useSection<Data>(guildId, "community")
   if (!data) return <Loading error={error} retry={reload} />
-  return <Page title="Confessions, suggestions, birthdays" hint="Community features members use with commands.">
-    <Confess data={data} save={save} />
+  if (suggestions) return <Page title="Suggestions" hint="Manage suggestions for this server.">
     <Suggest data={data} save={save} />
+  </Page>
+  return <Page title="Confessions and birthdays" hint="Community features members use with commands.">
+    <Confess data={data} save={save} />
     <Birthday data={data} save={save} />
   </Page>
 }
@@ -31,7 +33,7 @@ function Confess({ data, save }: { data: Data; save: SaveFn }) {
   const set = (p: Partial<Settings["confess"]>) => s.set(x => ({ ...x, ...p }))
   return <Form title="Confessions" hint="Anonymous messages. The author is never stored in plain text." state={s}>
     <Row title="Enabled"><Switch label="Confessions" checked={s.draft.enabled} onChange={enabled => set({ enabled })} /></Row>
-    <div className="grid gap-5 sm:grid-cols-2">
+    <div className="grid min-w-0 gap-5">
       <Field label="Confessions channel"><ChannelSelect channels={data.meta.channels} value={s.draft.channelId} onChange={channelId => set({ channelId })} /></Field>
       <Field label="Moderator log channel"><ChannelSelect channels={data.meta.channels} optional="None" value={s.draft.logChannelId} onChange={logChannelId => set({ logChannelId })} /></Field>
     </div>
@@ -53,7 +55,7 @@ function Birthday({ data, save }: { data: Data; save: SaveFn }) {
   const set = (p: Partial<Settings["birthday"]>) => s.set(x => ({ ...x, ...p }))
   return <Form title="Birthdays" hint="Announce birthdays and give a role for the day." state={s}>
     <Row title="Enabled"><Switch label="Birthdays" checked={s.draft.enabled} onChange={enabled => set({ enabled })} /></Row>
-    <div className="grid gap-5 sm:grid-cols-2">
+    <div className="grid min-w-0 gap-5">
       <Field label="Announcement channel"><ChannelSelect channels={data.meta.channels} value={s.draft.channelId} onChange={channelId => set({ channelId })} /></Field>
       <Field label="Birthday role"><RoleSelect assignable optional="None" roles={data.meta.roles} value={s.draft.roleId} onChange={roleId => set({ roleId })} /></Field>
     </div>

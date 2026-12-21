@@ -43,7 +43,7 @@ function Roles({ data, save }: { data: Data; save: SaveFn }) {
   const set = (p: Partial<typeof base>) => s.set(x => ({ ...x, ...p }))
   const { roles, channels } = data.meta
   return <Form title="Jail and mute" hint="Roles and channel used by the jail, imute and rmute commands. Only roles lowest can assign are available." state={s}>
-    <div className="grid gap-5 sm:grid-cols-2">
+    <div className="grid min-w-0 gap-5">
       <Field label="Jail role"><RoleSelect assignable optional="Not set" roles={roles} value={s.draft.jailRoleId} onChange={jailRoleId => set({ jailRoleId })} /></Field>
       <Field label="Jail channel"><ChannelSelect optional="Not set" channels={channels} value={s.draft.jailChannelId} onChange={jailChannelId => set({ jailChannelId })} /></Field>
       <Field label="Image mute role"><RoleSelect assignable optional="Not set" roles={roles} value={s.draft.imuteRoleId} onChange={imuteRoleId => set({ imuteRoleId })} /></Field>

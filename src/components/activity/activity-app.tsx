@@ -75,7 +75,7 @@ export function ActivityApp() {
         </div>
       </header>
 
-      {!api.online && api.mode === "discord" && (
+      {api.error && api.mode === "discord" ? <p role="alert" className="mx-4 mb-1 rounded-lg bg-red-500/20 px-3 py-1.5 text-xs">{api.error} <button className="underline" onClick={api.dismissError}>Dismiss</button></p> : !api.online && api.mode === "discord" && (
         <p className="mx-4 mb-1 rounded-lg bg-red-500/20 px-3 py-1.5 text-xs">The bot is not responding. Retrying…</p>
       )}
 

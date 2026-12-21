@@ -170,7 +170,9 @@ function Detail({ cmd, usage, sign, description }: { cmd: BotCommand; usage: str
 
 function CommandRow({ cmd, sign, q, open, onToggle }: { cmd: BotCommand; sign: string; q: string; open: boolean; onToggle: () => void }) {
   const [sub, setSub] = useState<string | null>(null)
-  const subs = cmd.subcommands
+  const path = (sign === "/" ? cmd.slashPath : cmd.prefixPath)?.replace(/^\//, "") || cmd.name
+  const usage = path === cmd.name ? cmd.usage : path + (cmd.usage.match(/\s+[<[].*$/)?.[0] ?? "")
+  const subs = cmd.subcommands.map(s => ({ ...s, name: path === cmd.name ? s.name : `${path} ${s.name.split(" ").slice(1).join(" ")}` }))
   const shownSubs = q ? subs.filter(s => s.name.includes(q) || s.description.toLowerCase().includes(q)) : subs
   const expanded = open || (!!q && shownSubs.length > 0 && !cmd.name.includes(q))
 
@@ -185,7 +187,7 @@ function CommandRow({ cmd, sign, q, open, onToggle }: { cmd: BotCommand; sign: s
       <button onClick={onToggle} className="flex w-full items-center gap-4 px-5 py-3.5 text-left">
         <span className="w-[38%] shrink-0 truncate font-mono text-[14px] font-semibold text-white md:w-[30%]">
           {sign}
-          <Highlight text={cmd.name} q={q} />
+          <Highlight text={path} q={q} />
         </span>
         <span className="hidden min-w-0 flex-1 truncate text-[13.5px] text-white/65 sm:block">
           <Highlight text={cmd.description} q={q} />
@@ -203,7 +205,7 @@ function CommandRow({ cmd, sign, q, open, onToggle }: { cmd: BotCommand; sign: s
       <AnimatePresence initial={false}>
         {expanded &&
           (subs.length === 0 ? (
-            <Detail key="d" cmd={cmd} usage={cmd.usage} sign={sign} description={cmd.description} />
+            <Detail key="d" cmd={cmd} usage={usage} sign={sign} description={cmd.description} />
           ) : (
             <motion.div
               key="s"
@@ -377,6 +379,7 @@ export default function CommandsPage() {
       if (!q) return true
       return (
         cmd.name.includes(q) ||
+        (mode === "slash" && !!cmd.slashPath?.includes(q)) ||
         cmd.aliases.some(a => a.includes(q)) ||
         cmd.description.toLowerCase().includes(q) ||
         cmd.subcommands.some(s => s.name.includes(q) || s.description.toLowerCase().includes(q))

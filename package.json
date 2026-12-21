@@ -2,6 +2,9 @@
   "name": "greed",
   "version": "0.1.0",
   "private": true,
+  "overrides": {
+    "next": { "postcss": "8.5.35" }
+  },
   "pnpm": {
     "overrides": {
       "cross-spawn@7": "7.1.2",

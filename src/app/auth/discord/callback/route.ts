@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   }
 
   if (!state || params.get("state") !== state) return finish("state")
-  if (params.has("error") || !code) return finish("denied")
+  if (params.has("error") || !code || code.length > 512) return finish("denied")
 
   try {
     const result = await tokenRequest("exchange", {

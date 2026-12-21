@@ -4,7 +4,7 @@ import { botFetch, BotResponseError } from "@/lib/admin/bot"
 import { DashboardShell } from "@/components/dashboard/shell"
 import type { Settings } from "@/components/dashboard/settings-panel"
 
-export const metadata = { title: "Server dashboard · lowest" }
+import { cookies } from "next/headers"
 
 export default async function ServerDashboard({ params }: { params: Promise<{ guildId: string }> }) {
   const { guildId } = await params
@@ -31,6 +31,8 @@ export default async function ServerDashboard({ params }: { params: Promise<{ gu
 
   return (
     <DashboardShell
+      key={guildId}
+      initialRange={(await cookies()).get("lowest-range")?.value}
       guild={guild}
       guilds={session.guilds}
       user={session.user}

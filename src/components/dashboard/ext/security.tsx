@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import {
-  ActionButton, Card, ChannelSelect, Field, Form, IdList, Loading, MultiPick, Notice, Num, Page, RoleSelect, Select, Text, ago, btnPrimary, input,
+  ActionButton, Card, ChannelSelect, Field, Form, IdList, Loading, MultiPick, Notice, Num, Page, RoleSelect, Select, Text, ago, btnPrimary,
   nameOf, rolePick, useDraft, useSection, type Base,
 } from "./ui"
 
@@ -26,7 +26,7 @@ type ActFn = (a: string, b?: unknown) => Promise<string | null>
 export function Security({ guildId }: { guildId: string }) {
   const { data, error, reload, save, act } = useSection<Data>(guildId, "security")
   if (!data) return <Loading error={error} retry={reload} />
-  return <Page title="Security" hint="Quarantine, trusted users and the security log.">
+  return <Page title="Antinuke" hint="Quarantine, trusted users and the security log. Use /antinuke config in Discord to manage protection modules.">
     <Settings data={data} save={save} />
     <Trusted data={data} act={act} />
     <Card title={`Quarantine (${data.quarantine.length})`} hint="Quarantined members lose their roles until released.">
@@ -52,7 +52,7 @@ function Settings({ data, save }: { data: Data; save: SaveFn }) {
   const s = useDraft(data.settings.security, v => save({ security: v }))
   const set = (p: Partial<Data["settings"]["security"]>) => s.set(x => ({ ...x, ...p }))
   return <Form title="Settings" state={s}>
-    <div className="grid gap-5 sm:grid-cols-2">
+    <div className="grid min-w-0 gap-5">
       <Field label="Quarantine role" hint="Created automatically if empty"><RoleSelect assignable optional="Create automatically" roles={data.meta.roles} value={s.draft.quarantineRoleId} onChange={quarantineRoleId => set({ quarantineRoleId })} /></Field>
       <Field label="Security log channel"><ChannelSelect channels={data.meta.channels} optional="None" value={s.draft.logChannelId} onChange={logChannelId => set({ logChannelId })} /></Field>
     </div>
@@ -70,7 +70,7 @@ function Trusted({ data, act }: { data: Data; act: ActFn }) {
       {data.canManageTrust && <ActionButton danger icon="delete" run={() => act("trustRemove", { userId: u })}>Remove</ActionButton>}
     </div>)}
     {data.canManageTrust && <div className="flex flex-wrap items-center gap-3">
-      <input className={`${input} w-64 font-mono`} value={id} placeholder="User ID" inputMode="numeric" maxLength={20} onChange={e => setId(e.target.value.replace(/\D/g, ""))} />
+      <div className="w-64"><IdList max={1} value={id ? [id] : []} onChange={ids => setId(ids[0] ?? "")} /></div>
       <button type="button" className={btnPrimary} disabled={id.length < 17} onClick={async () => { const err = await act("trustAdd", { userId: id }); setMsg(err); if (!err) setId("") }}>Trust</button>
     </div>}
     {msg && <p className="text-sm text-rose-300">{msg}</p>}
@@ -102,7 +102,7 @@ function Staff({ data, save }: { data: Data; save: SaveFn }) {
   return <Form title="Staff and blacklist" state={s}>
     <Field label={`Staff roles (${s.draft.staffRoles.length}/10)`}><MultiPick options={rolePick(data.meta)} value={s.draft.staffRoles} max={10} empty="No roles." onChange={staffRoles => s.set(x => ({ ...x, staffRoles }))} /></Field>
     <Field label="Blocked roles"><MultiPick options={rolePick(data.meta)} value={s.draft.blacklistRoles} max={30} empty="No roles." onChange={blacklistRoles => s.set(x => ({ ...x, blacklistRoles }))} /></Field>
-    <Field label="Blocked users" hint="IDs, up to 100"><IdList value={s.draft.blacklistUsers} max={100} onChange={blacklistUsers => s.set(x => ({ ...x, blacklistUsers }))} /></Field>
+    <Field label="Blocked users" hint="Up to 100 members"><IdList value={s.draft.blacklistUsers} max={100} onChange={blacklistUsers => s.set(x => ({ ...x, blacklistUsers }))} /></Field>
   </Form>
 }
 

@@ -8,9 +8,9 @@ import {
 } from "./ui"
 
 type Settings = { djRoleId: string | null; volume: number; autoplay: boolean; autodj: boolean; maxBitrate: boolean; voiceStatus: boolean; panelStyle: "classic" | "card" }
-type Bot = { slot: string; name: string; alive: boolean; inGuild: boolean; guilds: number; invite: string | null; version: string | null; heartbeat: string | null; channelId: string | null; textChannelId: string | null }
+type Bot = { slot: string; name: string; alive: boolean; inGuild: boolean | null; guilds: number; invite: string | null; version: string | null; heartbeat: string | null; channelId: string | null; textChannelId: string | null; status: "connected" | "requested" | "disabled" | "error" }
 type Track = { title: string; artist: string; length: number; url: string | null; requestedBy: string | null }
-type Playing = { slot: string; paused: boolean; position: number; volume: number; current: Track | null; queue: Track[]; loop: string }
+type Playing = { slot: string; channelId: string; paused: boolean; position: number; volume: number; current: Track | null; queue: Track[]; loop: string }
 type Data = Base & { settings: Settings; bots: Bot[]; nowPlaying: Playing | null }
 
 const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`
@@ -41,10 +41,10 @@ function NowPlaying({ data, act }: { data: Data; act: (a: string, b?: unknown) =
           <p className="truncate text-sm text-white/55">{np.current.artist} · {clock(np.position)} / {clock(np.current.length)} · {bot?.name ?? "lowest"} · volume {np.volume}%{np.loop !== "off" ? ` · loop ${np.loop}` : ""}</p>
         </div>
         <div className="flex gap-2">
-          <ActionButton run={() => act("control", { action: np.paused ? "resume" : "pause" })}>
+          <ActionButton run={() => act("control", { slot: np.slot, channelId: np.channelId, action: np.paused ? "resume" : "pause" })}>
             {np.paused ? <Play size={14} /> : <Pause size={14} />}{np.paused ? "Resume" : "Pause"}
           </ActionButton>
-          <ActionButton run={() => act("control", { action: "skip" })}><SkipForward size={14} />Skip</ActionButton>
+          <ActionButton run={() => act("control", { slot: np.slot, channelId: np.channelId, action: "skip" })}><SkipForward size={14} />Skip</ActionButton>
         </div>
       </div>
       {np.queue.length > 0 && <ol className="space-y-1 text-sm text-white/60">
@@ -73,7 +73,13 @@ function PlayerSettings({ data, save }: { data: Data; save: (c: unknown) => Prom
 
 function Slots({ data, save }: { data: Data; save: (c: unknown) => Promise<string | null> }) {
   const initial = Object.fromEntries(data.bots.map(b => [b.slot, { channelId: b.channelId, textChannelId: b.textChannelId }]))
-  const s = useDraft(initial, v => save({ slots: v }))
+  const s = useDraft(initial, v => {
+    const slots = Object.fromEntries(Object.entries(v).map(([slot, value]) => [slot, {
+      ...(value.channelId !== initial[slot].channelId && { channelId: value.channelId }),
+      ...(value.textChannelId !== initial[slot].textChannelId && { textChannelId: value.textChannelId }),
+    }] as const).filter(([, changes]) => Object.keys(changes).length))
+    return save({ slots })
+  })
   const set = (slot: string, p: Partial<{ channelId: string | null; textChannelId: string | null }>) => s.set(x => ({ ...x, [slot]: { ...x[slot], ...p } }))
   return <Form title="24/7 channels and bots" hint="Each bot stays in its voice channel 24/7. Leave it empty to turn it off." state={s}>
     {data.bots.map(b => <div key={b.slot} className="space-y-3 rounded-xl border border-white/[.06] p-4">
@@ -81,14 +87,15 @@ function Slots({ data, save }: { data: Data; save: (c: unknown) => Promise<strin
         <p className="text-sm font-medium">{b.name}</p>
         <div className="flex flex-wrap items-center gap-2">
           <Pill on={b.alive}>{b.alive ? "Online" : "Offline"}</Pill>
-          <Pill on={b.inGuild}>{b.inGuild ? "In this server" : "Not in this server"}</Pill>
+          <Pill on={!!b.inGuild}>{b.inGuild == null ? "Membership unknown" : b.inGuild ? "In this server" : "Not in this server"}</Pill>
+          <Pill on={b.status === "connected"}>24/7: {b.status ?? "unknown"}</Pill>
           {b.slot !== "main" && <span className="text-xs text-white/40">{b.guilds} servers{b.heartbeat ? ` · seen ${ago(b.heartbeat)}` : ""}</span>}
           {b.invite && <a href={b.invite} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-brand-200 underline">Invite <ExternalLink size={12} /></a>}
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid min-w-0 gap-4">
         <Field label="24/7 voice channel"><ChannelSelect prefix="🔊 " value={s.draft[b.slot]?.channelId ?? null} channels={data.meta.voice} optional="Off" onChange={channelId => set(b.slot, { channelId })} /></Field>
-        <Field label="Player messages in"><ChannelSelect value={s.draft[b.slot]?.textChannelId ?? null} channels={data.meta.channels} optional="Where the song starts" onChange={textChannelId => set(b.slot, { textChannelId })} /></Field>
+        {b.slot === "main" && <Field label="Player messages in"><ChannelSelect value={s.draft[b.slot]?.textChannelId ?? null} channels={data.meta.channels} optional="Where the song starts" onChange={textChannelId => set(b.slot, { textChannelId })} /></Field>}
       </div>
     </div>)}
   </Form>

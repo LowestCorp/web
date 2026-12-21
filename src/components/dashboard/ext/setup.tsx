@@ -37,16 +37,23 @@ const remove = <T,>(list: T[], i: number) => list.filter((_, j) => j !== i)
 const patchAt = <T,>(list: T[], i: number, p: Partial<T>) => list.map((x, j) => (j === i ? { ...x, ...p } : x))
 
 /* ---------------- Access ---------------- */
-export function SetupAccess({ guildId }: { guildId: string }) {
+export function SetupAccess({ guildId, aliases }: { guildId: string; aliases?: boolean }) {
   const { data, error, reload, save } = useSetup(guildId)
   if (!data) return <Loading error={error} retry={reload} />
-  return <Page title="Access" hint="Who can use which commands, staff roles, aliases and ignored members.">
+  if (aliases) return <Page title="Command Aliases" hint="Manage command aliases for this server.">
+    <Aliases data={data} save={save} />
+  </Page>
+  return <Page title="Access" hint="Who can use which commands, staff roles and ignored members.">
     <General data={data} save={save} />
     <AccessRules data={data} save={save} />
-    <Aliases data={data} save={save} />
     <Ignore data={data} save={save} />
     <Disabled data={data} save={save} />
   </Page>
+}
+
+export function StaffRoles({ guildId }: { guildId: string }) {
+  const { data, error, reload, save } = useSetup(guildId)
+  return data ? <General data={data} save={save} /> : <Loading error={error} retry={reload} />
 }
 
 function General({ data, save }: { data: Data; save: SaveFn }) {
@@ -69,16 +76,16 @@ function AccessRules({ data, save }: { data: Data; save: SaveFn }) {
     {s.draft.map((r, i) => <details key={i} className="rounded-xl border border-white/[.06] p-4">
       <summary className="cursor-pointer text-sm font-medium">{r.kind} · {r.target || "new rule"}{r.disabled ? " · disabled" : ""}</summary>
       <div className="mt-4 space-y-4">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid min-w-0 gap-4">
           <Field label="Type"><Select value={r.kind} onChange={kind => s.set(x => patchAt(x, i, { kind }))} options={[{ id: "command", label: "Command" }, { id: "module", label: "Module" }]} /></Field>
           <Field label="Name"><input list="cmd-list" className={`${input} font-mono`} value={r.target} maxLength={40} onChange={e => s.set(x => patchAt(x, i, { target: e.target.value.toLowerCase() }))} /></Field>
           <Field label="Disabled everywhere"><Switch label="Disabled" checked={r.disabled} onChange={disabled => s.set(x => patchAt(x, i, { disabled }))} /></Field>
         </div>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid min-w-0 gap-4">
           <Field label="Only these roles"><MultiPick options={rolePick(meta)} value={r.allowRoles} max={20} empty="No roles." onChange={allowRoles => s.set(x => patchAt(x, i, { allowRoles }))} /></Field>
           <Field label="Never these roles"><MultiPick options={rolePick(meta)} value={r.denyRoles} max={20} empty="No roles." onChange={denyRoles => s.set(x => patchAt(x, i, { denyRoles }))} /></Field>
-          <Field label="Only in these channels"><MultiPick options={chanPick(meta.all)} value={r.allowChannels} max={30} empty="No channels." onChange={allowChannels => s.set(x => patchAt(x, i, { allowChannels }))} /></Field>
-          <Field label="Never in these channels"><MultiPick options={chanPick(meta.all)} value={r.denyChannels} max={30} empty="No channels." onChange={denyChannels => s.set(x => patchAt(x, i, { denyChannels }))} /></Field>
+          <Field label="Only in these channels"><MultiPick channels options={chanPick(meta.all)} value={r.allowChannels} max={30} empty="No channels." onChange={allowChannels => s.set(x => patchAt(x, i, { allowChannels }))} /></Field>
+          <Field label="Never in these channels"><MultiPick channels options={chanPick(meta.all)} value={r.denyChannels} max={30} empty="No channels." onChange={denyChannels => s.set(x => patchAt(x, i, { denyChannels }))} /></Field>
         </div>
         <button type="button" className={btn} onClick={() => s.set(x => remove(x, i))}><Trash2 size={14} />Remove rule</button>
       </div>
@@ -103,9 +110,9 @@ function Aliases({ data, save }: { data: Data; save: SaveFn }) {
 function Ignore({ data, save }: { data: Data; save: SaveFn }) {
   const s = useDraft(data.settings.ignore, v => save({ ignore: v }))
   return <Form title="Ignored" hint="lowest doesn't respond to commands from these channels, roles or users." state={s}>
-    <Field label="Channels"><MultiPick options={chanPick(data.meta.all)} value={s.draft.channels} max={100} empty="No channels." onChange={channels => s.set(x => ({ ...x, channels }))} /></Field>
+    <Field label="Channels"><MultiPick channels options={chanPick(data.meta.all)} value={s.draft.channels} max={100} empty="No channels." onChange={channels => s.set(x => ({ ...x, channels }))} /></Field>
     <Field label="Roles"><MultiPick options={rolePick(data.meta)} value={s.draft.roles} max={50} empty="No roles." onChange={roles => s.set(x => ({ ...x, roles }))} /></Field>
-    <Field label="Users" hint="IDs, up to 100"><IdList value={s.draft.users} max={100} onChange={users => s.set(x => ({ ...x, users }))} /></Field>
+    <Field label="Users" hint="Up to 100 members"><IdList value={s.draft.users} max={100} onChange={users => s.set(x => ({ ...x, users }))} /></Field>
   </Form>
 }
 
@@ -162,9 +169,9 @@ function FiltersForm({ data, save }: { data: Data; save: SaveFn }) {
   const setF = (id: string, p: Filter) => s.set(x => ({ ...x, filters: { ...x.filters, [id]: { ...x.filters[id], ...p } } }))
   return <Page title="Chat filters" hint="Delete or punish messages that break the rules. Staff roles skip every filter.">
     <Form title="Exempt from all filters" state={s}>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-4">
         <Field label="Roles"><MultiPick options={rolePick(data.meta)} value={s.draft.exempt.roles} max={30} empty="No roles." onChange={roles => s.set(x => ({ ...x, exempt: { ...x.exempt, roles } }))} /></Field>
-        <Field label="Channels"><MultiPick options={chanPick(data.meta.all)} value={s.draft.exempt.channels} max={50} empty="No channels." onChange={channels => s.set(x => ({ ...x, exempt: { ...x.exempt, channels } }))} /></Field>
+        <Field label="Channels"><MultiPick channels options={chanPick(data.meta.all)} value={s.draft.exempt.channels} max={50} empty="No channels." onChange={channels => s.set(x => ({ ...x, exempt: { ...x.exempt, channels } }))} /></Field>
       </div>
       {data.filterIds.map(id => {
         const f = s.draft.filters[id]
@@ -177,9 +184,9 @@ function FiltersForm({ data, save }: { data: Data; save: SaveFn }) {
             {ui.fields.map(k => k === "list" || k === "whitelist"
               ? <Field key={k} label={ui.names[k] ?? k}><LineList value={f[k] ?? []} max={200} itemMax={100} onChange={v => setF(id, { [k]: v })} /></Field>
               : <Field key={k} label={ui.names[k] ?? k}><Num wide value={f[k] ?? 1} min={1} max={k === "percent" ? 100 : k === "seconds" ? 3600 : 1000} onChange={v => setF(id, { [k]: v })} /></Field>)}
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid min-w-0 gap-4">
               <Field label="Exempt roles"><MultiPick options={rolePick(data.meta)} value={f.exemptRoles ?? []} max={20} empty="No roles." onChange={exemptRoles => setF(id, { exemptRoles })} /></Field>
-              <Field label="Exempt channels"><MultiPick options={chanPick(data.meta.all)} value={f.exemptChannels ?? []} max={20} empty="No channels." onChange={exemptChannels => setF(id, { exemptChannels })} /></Field>
+              <Field label="Exempt channels"><MultiPick channels options={chanPick(data.meta.all)} value={f.exemptChannels ?? []} max={20} empty="No channels." onChange={exemptChannels => setF(id, { exemptChannels })} /></Field>
             </div>
           </div>
         </details>
@@ -252,7 +259,7 @@ function PinsBadge({ data, save }: { data: Data; save: SaveFn }) {
   return <Form title="Pins and badge" state={s}>
     <Row title="Auto-archive pins" hint="Copy pinned messages to the archive channel."><Switch label="Auto-archive pins" checked={s.draft.pins.auto} onChange={auto => s.set(x => ({ ...x, pins: { ...x.pins, auto } }))} /></Row>
     <Field label="Pin archive channel"><ChannelSelect channels={data.meta.channels} optional="Off" value={s.draft.pins.archiveChannel} onChange={archiveChannel => s.set(x => ({ ...x, pins: { ...x.pins, archiveChannel } }))} /></Field>
-    <div className="grid gap-5 sm:grid-cols-2">
+    <div className="grid min-w-0 gap-5">
       <Field label="Badge role"><RoleSelect assignable optional="Off" roles={data.meta.roles} value={s.draft.badge.roleId} onChange={roleId => s.set(x => ({ ...x, badge: { ...x.badge, roleId } }))} /></Field>
       <Field label="Badge channel"><ChannelSelect channels={data.meta.channels} optional="Off" value={s.draft.badge.channelId} onChange={channelId => s.set(x => ({ ...x, badge: { ...x.badge, channelId } }))} /></Field>
     </div>
@@ -284,6 +291,11 @@ function Paginations({ data, act }: { data: Data; act: ActFn }) {
   </Card>
 }
 
+export function ResponseExtras({ guildId }: { guildId: string }) {
+  const { data, error, reload, act } = useSetup(guildId)
+  return data ? <Extras data={data} act={act} /> : <Loading error={error} retry={reload} />
+}
+
 function Extras({ data, act }: { data: Data; act: ActFn }) {
   const [trigger, setTrigger] = useState("")
   const [add, setAdd] = useState<string[]>([])
@@ -299,7 +311,7 @@ function Extras({ data, act }: { data: Data; act: ActFn }) {
       </div>
     </div>)}
     <Text value={trigger} max={100} onChange={setTrigger} placeholder="trigger" />
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid min-w-0 gap-4">
       <Field label="Give roles"><MultiPick options={roles(data.meta)} value={add} max={10} empty="No roles." onChange={setAdd} /></Field>
       <Field label="Remove roles"><MultiPick options={roles(data.meta)} value={rem} max={10} empty="No roles." onChange={setRem} /></Field>
     </div>

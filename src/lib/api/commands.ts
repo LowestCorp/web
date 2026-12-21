@@ -2,6 +2,8 @@ import staticCatalog from "@/data/commands.json"
 import { site } from "@/lib/site"
 
 export interface BotCommand {
+  slashPath?: string | null
+  prefixPath?: string | null
   name: string
   aliases: string[]
   category: string
@@ -30,7 +32,8 @@ export interface Catalog {
   updatedAt?: string
 }
 
-const CACHE_KEY = "lowest_catalog_v2"
+const CACHE_KEY = "lowest_catalog_v3"
+const paths = new Map((staticCatalog as Catalog).categories.flatMap(c => c.commands.map(cmd => [`${cmd.category}:${cmd.name}`, cmd.slashPath] as const)))
 const CACHE_MS = 60 * 1000
 
 /** Catálogo en vivo desde la API del bot; si falla, el JSON exportado. */
@@ -48,6 +51,9 @@ export async function fetchCatalog(): Promise<{ catalog: Catalog; live: boolean 
     if (!res.ok) throw new Error(String(res.status))
     const data: Catalog = await res.json()
     if (!data?.categories?.length) throw new Error("empty")
+    for (const category of data.categories) for (const cmd of category.commands) {
+      if (cmd.slash && !cmd.slashPath) cmd.slashPath = paths.get(`${cmd.category}:${cmd.name}`)
+    }
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }))
     } catch {}

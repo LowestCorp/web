@@ -98,7 +98,7 @@ function ChannelTable({ title, subtitle, unit, rows }: { title: string; subtitle
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={4} className="px-3 py-8 text-center text-xs text-white/40">No activity in this period yet.</td></tr>
+              <tr><td colSpan={4} className="px-3 py-8 text-center text-xs text-white/40">No data yet</td></tr>
             )}
             {rows.map((row, i) => {
               const diff = row.count - row.previous
@@ -137,8 +137,8 @@ function Skeleton({ className }: { className?: string }) {
   return <div className={cn("animate-pulse rounded-2xl bg-white/[.04]", className)} />
 }
 
-export function Overview({ guild, user }: { guild: Guild; user: Identity }) {
-  const [range, setRange] = useState<Range>("week")
+export function Overview({ guild, user, initialRange }: { initialRange?: string; guild: Guild; user: Identity }) {
+  const [range, setRange] = useState<Range>(() => RANGES.find(r => r.id === initialRange)?.id ?? "week")
   const [data, setData] = useState<Report | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -170,29 +170,29 @@ export function Overview({ guild, user }: { guild: Guild; user: Identity }) {
         <div>
           <p className="flex items-center gap-2 text-lg font-semibold">
             {user.avatar && <Image alt="" width={22} height={22} className="rounded-full" src={`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`} />}
-            Hello {user.username},
+            Hello {user.global_name || user.username},
           </p>
           <p className="mt-1 text-sm text-white/50">Here&apos;s a quick overview of the engagement in <b className="font-medium text-white">{guild.name}</b></p>
         </div>
         <div className="flex rounded-lg border border-white/[.06] bg-[#111014] p-1 text-xs">
           {RANGES.map(r => (
-            <button key={r.id} onClick={() => setRange(r.id)} className={cn("relative rounded-md px-3 py-1.5 transition-colors", range === r.id ? "text-white" : "text-white/50 hover:text-white")}>
-              {range === r.id && <motion.span layoutId="range-pill" className="absolute inset-0 rounded-md bg-white/[.08]" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+            <button key={r.id} aria-pressed={range === r.id} onClick={() => setRange(r.id)} className={cn("relative rounded-md px-3 py-1.5 transition-colors", range === r.id ? "text-white" : "text-white/50 hover:text-white")}>
+              {range === r.id && <motion.span layoutId="range-pill" className="absolute inset-0 rounded-md bg-brand-500/35" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
               <span className="relative">{r.label}</span>
             </button>
           ))}
         </div>
       </div>
 
-      {failed && !data && <p className="mt-8 rounded-xl bg-rose-400/10 p-4 text-sm text-rose-200">Couldn&apos;t load statistics. Check that lowest is online and try again.</p>}
+      {failed && !ready && <p className="mt-8 rounded-xl bg-rose-400/10 p-4 text-sm text-rose-200">Couldn&apos;t load statistics. Check that lowest is online and try again.</p>}
 
-      {!data && !failed ? (
+      {!ready && !failed ? (
         <div className="mt-8 grid gap-4">
           <Skeleton className="h-[330px]" />
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-[150px]" />)}</div>
         </div>
-      ) : data && (
-        <motion.div className={cn("mt-8 grid gap-4 transition-opacity", !ready && "opacity-50")} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+      ) : ready && data && (
+        <motion.div className="mt-8 grid gap-4" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <Card className="p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -241,6 +241,7 @@ export function Overview({ guild, user }: { guild: Guild; user: Identity }) {
                   <Delta now={data.totals[key]} before={data.previous[key]} period={period} />
                 </div>
                 <div className="mt-2 h-[60px]">
+                  {range === "day" && (key === "communicators" || key === "voiceHours") ? <p className="px-5 pt-4 text-xs text-white/40">Hourly breakdown unavailable</p> : (
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={series} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
                       <defs>
@@ -249,9 +250,9 @@ export function Overview({ guild, user }: { guild: Guild; user: Identity }) {
                           <stop offset="100%" stopColor="#fff" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <Area type="linear" dataKey={key} stroke="rgba(255,255,255,.45)" strokeWidth={1.2} fill={`url(#spark-${key})`} isAnimationActive={false} />
+                      <Area type="monotone" dataKey={key} stroke={ACCENT} strokeWidth={1.2} fill={`url(#spark-${key})`} isAnimationActive={false} />
                     </AreaChart>
-                  </ResponsiveContainer>
+                  </ResponsiveContainer>)}
                 </div>
               </Card>
             ))}

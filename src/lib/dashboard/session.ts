@@ -4,7 +4,7 @@ import { z } from "zod"
 import { readCookie, SESSION } from "./cookies"
 
 const id = z.string().regex(/^\d+$/)
-const userSchema = z.object({ id, username: z.string(), avatar: z.string().nullable() })
+const userSchema = z.object({ id, username: z.string(), global_name: z.string().nullish(), avatar: z.string().nullable() })
 const guildSchema = z.object({ id, name: z.string(), icon: z.string().nullable() })
 const pageSchema = guildSchema.extend({
   owner: z.boolean(),

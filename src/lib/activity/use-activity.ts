@@ -2,9 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { ActivityState, ActivityUser, ControlAction, Track } from "./types"
-import { DEMO_STATE, OPTIMISTIC, applyControl, normalizeState } from "./state"
+import { DEMO_STATE, applyControl, normalizeState } from "./state"
+
+class BotHttpError extends Error {}
+function failure(e: unknown) {
+  return e instanceof BotHttpError ? e.message : "Could not reach the bot. Please retry."
+}
 
 export interface ActivityApi {
+  dismissError: () => void
   phase: "loading" | "ready" | "error"
   error: string | null
   mode: "discord" | "demo"
@@ -51,9 +57,12 @@ export function useActivity(): ActivityApi {
       method: body === undefined ? "GET" : "POST",
       headers: { Authorization: `Bearer ${token.current}`, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
       body: body === undefined ? undefined : JSON.stringify(body),
-      cache: "no-store",
+      cache: "no-store", signal: AbortSignal.timeout(15000),
     })
-    if (!res.ok) throw new Error(`bot ${res.status}`)
+    if (!res.ok) {
+      const detail = await res.json().catch(() => null)
+      throw new BotHttpError(`HTTP ${res.status}: ${typeof detail?.error === "string" ? detail.error.slice(0, 200) : "Request failed"}`)
+    }
     return res.json().catch(() => null)
   }, [])
 
@@ -63,8 +72,9 @@ export function useActivity(): ActivityApi {
       const raw = await bot(`/api/activity/state?guildId=${encodeURIComponent(guildId.current ?? "")}`)
       commit(normalizeState(raw ?? {}))
       setOnline(true)
-    } catch {
-      setOnline(false)
+    } catch (e) {
+      setOnline(e instanceof BotHttpError)
+      setError(failure(e))
     }
   }, [bot, commit])
 
@@ -100,6 +110,7 @@ export function useActivity(): ActivityApi {
         })
         const tr = await fetch("/api/activity/token", {
           method: "POST",
+          signal: AbortSignal.timeout(15000),
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ code }),
         })
@@ -152,9 +163,9 @@ export function useActivity(): ActivityApi {
       commit(applyControl(stateRef.current, action, value, pos))
       return
     }
-    if (OPTIMISTIC.includes(action)) commit(applyControl(stateRef.current, action, value, pos))
+    setError(null)
     bot("/api/activity/control", { guildId: guildId.current, action, ...(value === undefined ? {} : { value }) })
-      .catch(() => setOnline(false))
+      .catch(e => { setOnline(e instanceof BotHttpError); setError(failure(e)) })
       .finally(() => setTimeout(refresh, 300))
   }, [bot, commit, nowPos, refresh])
 
@@ -167,10 +178,11 @@ export function useActivity(): ActivityApi {
       return
     }
     const payload = typeof t === "string" ? { query: t } : { trackUrl: t.url, query: `${t.title} ${t.artist}`.trim() }
+    setError(null)
     bot("/api/activity/queue", { guildId: guildId.current, ...payload, position })
-      .catch(() => setOnline(false))
+      .catch(e => { setOnline(e instanceof BotHttpError); setError(failure(e)) })
       .finally(() => setTimeout(refresh, 400))
   }, [bot, commit, nowPos, refresh])
 
-  return { phase, error, mode, online, user, channelName, state, position, control, enqueue }
+  return { phase, error, mode, online, user, channelName, state, position, control, enqueue, dismissError: () => setError(null) }
 }

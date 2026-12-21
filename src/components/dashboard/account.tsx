@@ -1,9 +1,10 @@
+import { UserMenu } from "./user-menu"
 import Link from "next/link"
 import Image from "next/image"
-import { ArrowLeft, LogOut } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { Logo } from "@/components/site/settings"
 
-export type Identity = { id: string; username: string; avatar: string | null }
+export type Identity = { id: string; username: string; global_name?: string | null; avatar: string | null }
 export type Guild = { id: string; name: string; icon: string | null; role?: "Owner" | "Manager" }
 
 export function GuildIcon({ guild }: { guild: Guild }) {
@@ -16,14 +17,8 @@ export function GuildIcon({ guild }: { guild: Guild }) {
 
 export function AccountBar({ user }: { user: Identity }) {
   return <header className="flex items-center justify-between gap-4 py-6">
-    <Link href="/" className="flex items-center gap-2 font-display text-xl font-semibold"><Logo size={32} />lowest</Link>
-    <div className="flex min-w-0 items-center gap-3 text-sm">
-      {user.avatar && <Image alt="" width={30} height={30} className="rounded-full" src={`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`} />}
-      <span className="truncate">{user.username}</span>
-      <form action="/auth/logout" method="post">
-        <button className="flex items-center gap-2 rounded-xl p-2 text-white/60 hover:bg-white/5 hover:text-white" aria-label="Sign out"><LogOut size={16} /><span className="hidden sm:inline">Sign out</span></button>
-      </form>
-    </div>
+    <Link href="/" className="flex items-center gap-2 font-display text-xl font-semibold"><span aria-hidden="true"><Logo size={32} /></span>lowest</Link>
+    <UserMenu user={user} header />
   </header>
 }
 

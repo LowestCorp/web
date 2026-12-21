@@ -5,10 +5,10 @@ import { botFetch, BotResponseError } from "@/lib/admin/bot"
 import { getSession } from "@/lib/dashboard/session"
 
 const id = z.string().regex(/^\d{17,20}$/)
-const SECTIONS = ["music", "moderation", "setup", "community", "levels", "economy", "security", "network"] as const
+const SECTIONS = ["music", "moderation", "setup", "community", "levels", "economy", "security", "network", "profile", "giveaways", "voice", "autoresponder"] as const
 const section = z.enum(SECTIONS)
 const action = z.string().regex(/^[a-zA-Z]{2,32}$/)
-const payload = z.record(z.string(), z.unknown()).refine(v => JSON.stringify(v).length < 40_000)
+const payload = z.record(z.string(), z.unknown()).refine(v => Buffer.byteLength(JSON.stringify(v)) <= 48 * 1024)
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string }
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { Check, Loader2, Plus, Trash2 } from "lucide-react"
 import { loadSection, patchSection, runSectionAction } from "@/app/dashboard/ext-actions"
+import { Picker, type Option as Opt } from "../picker"
 import { cn } from "@/lib/utils"
 
 export type Meta = {
@@ -128,7 +129,7 @@ export function Row({ title, hint, children }: { title: string; hint?: string; c
 }
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
-  return <label className="block text-sm"><span className="text-white/70">{label}</span>{hint && <span className="ml-2 text-xs text-white/40">{hint}</span>}<div className="mt-2">{children}</div></label>
+  return <label className="grid min-w-0 items-center gap-3 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] sm:[&>span:last-child]:text-right"><span className="text-white/85">{label}{hint && <span className="mt-1 block text-xs text-white/50">{hint}</span>}</span><span className="min-w-0">{children}</span></label>
 }
 
 export function Pill({ on, children }: { on: boolean; children: ReactNode }) {
@@ -155,63 +156,28 @@ export function Select<T extends string>({ value, onChange, options, disabled }:
   </select>
 }
 
-export function ChannelSelect({ value, onChange, channels, optional, disabled, prefix = "# " }: {
-  value: string | null; onChange: (v: string | null) => void; channels: { id: string; name: string }[]; optional?: string; disabled?: boolean; prefix?: string
+export function ChannelSelect({ value, onChange, channels, optional, disabled, required, prefix = "# " }: {
+  value: string | null; onChange: (v: string | null) => void; channels: { id: string; name: string }[]; optional?: string; disabled?: boolean; required?: boolean; prefix?: string
 }) {
-  const known = !value || channels.some(c => c.id === value)
-  return <select className={input} value={value || ""} disabled={disabled} onChange={e => onChange(e.target.value || null)}>
-    <option value="">{optional ?? "Choose a channel"}</option>
-    {!known && <option value={value!}>Unknown channel ({value})</option>}
-    {channels.map(c => <option value={c.id} key={c.id}>{prefix}{c.name}</option>)}
-  </select>
+  return <Picker single max={1} required={required} disabled={disabled} placeholder={optional ?? "Choose a channel"}
+    options={channels.map(c => ({ id: c.id, name: (prefix || "# ") + c.name }))} value={value ? [value] : []} onChange={ids => onChange(ids[0] ?? null)} />
 }
 
 export function RoleSelect({ value, onChange, roles, optional, assignable, disabled }: {
   value: string | null; onChange: (v: string | null) => void; roles: Meta["roles"]; optional?: string; assignable?: boolean; disabled?: boolean
 }) {
-  const known = !value || roles.some(r => r.id === value)
-  return <select className={input} value={value || ""} disabled={disabled} onChange={e => onChange(e.target.value || null)}>
-    <option value="">{optional ?? "Choose a role"}</option>
-    {!known && <option value={value!}>Unknown role ({value})</option>}
-    {roles.map(r => <option key={r.id} value={r.id} disabled={assignable && !r.give && r.id !== value}>@{r.name}{assignable && !r.give ? " (above lowest)" : ""}</option>)}
-  </select>
+  return <Picker single max={1} disabled={disabled} placeholder={optional ?? "Choose a role"}
+    options={roles.map(r => ({ ...r, disabled: assignable && !r.give }))} value={value ? [value] : []} onChange={ids => onChange(ids[0] ?? null)} />
 }
 
-type Opt = { id: string; name: string; color?: string; disabled?: boolean }
-/** Lista de casillas (roles o canales) con limite. */
-export function MultiPick({ options, value, onChange, max, empty }: { options: Opt[]; value: string[]; onChange: (v: string[]) => void; max: number; empty: string }) {
-  return <div className="max-h-56 space-y-1 overflow-y-auto rounded-xl border border-white/10 bg-[#0b0911] p-2">
-    {options.length === 0 && <p className="p-2 text-sm text-white/50">{empty}</p>}
-    {options.map(o => {
-      const on = value.includes(o.id)
-      return <label key={o.id} className={cn("flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm transition hover:bg-white/5", on && "bg-brand-500/10")}>
-        <input type="checkbox" className="h-4 w-4 accent-brand-500" checked={on} disabled={(!on && value.length >= max) || (o.disabled && !on)}
-          onChange={() => onChange(on ? value.filter(x => x !== o.id) : [...value, o.id])} />
-        {o.color && <span className="h-2.5 w-2.5 rounded-full" style={{ background: o.color === "#000000" ? "#99aab5" : o.color }} />}
-        <span className="truncate">{o.name}</span>
-      </label>
-    })}
-    {value.filter(v => !options.some(o => o.id === v)).map(v => <label key={v} className="flex items-center gap-3 px-3 py-2 text-sm text-amber-200">
-      <input type="checkbox" className="h-4 w-4" checked onChange={() => onChange(value.filter(x => x !== v))} />Unavailable ({v})
-    </label>)}
-  </div>
+export function MultiPick(props: { options: Opt[]; value: string[]; onChange: (v: string[]) => void; max: number; empty: string; channels?: boolean }) {
+  return <Picker {...props} placeholder={props.channels ? "Choose channels" : "Choose roles"} />
 }
 export const rolePick = (meta: Meta, assignable = false): Opt[] => meta.roles.map(r => ({ id: r.id, name: r.name, color: r.color, disabled: assignable && !r.give }))
 export const chanPick = (list: { id: string; name: string }[]): Opt[] => list.map(c => ({ id: c.id, name: `# ${c.name}` }))
 
-/** Lista de IDs (usuarios) separados por espacios, comas o lineas. */
-export function IdList({ value, onChange, max, placeholder }: { value: string[]; onChange: (v: string[]) => void; max: number; placeholder?: string }) {
-  const [raw, setRaw] = useState(value.join("\n"))
-  const sig = value.join("\n")
-  const [prev, setPrev] = useState(sig)
-  if (prev !== sig) { setPrev(sig); setRaw(sig) }
-  return <textarea className={cn(input, "min-h-24 font-mono")} value={raw} placeholder={placeholder ?? "One user ID per line"}
-    onChange={e => {
-      setRaw(e.target.value)
-      const ids = [...new Set(e.target.value.split(/[\s,]+/).filter(Boolean))].slice(0, max)
-      setPrev(ids.join("\n"))
-      onChange(ids)
-    }} />
+export function IdList(props: { value: string[]; onChange: (v: string[]) => void; max: number; options?: Opt[] }) {
+  return <Picker {...props} users single={props.max === 1} options={props.options ?? []} placeholder={props.max === 1 ? "Choose a user" : "Choose users"} />
 }
 
 /** Una linea de texto por elemento. */
