@@ -4,61 +4,9 @@ import { useState } from "react"
 import { ResponseExtras } from "./setup"
 import { ActionButton, Card, Field, Form, LineList, Loading, Notice, Num, Page, Row, Switch, Text, btn, useDraft, useSection, type Base } from "./ui"
 
-type Bot = { slot: string; name: string; ready: boolean; nick: string; avatar: string | null; banner: string | null }
+export { Profile } from "./profile"
 type Save = (changes: unknown) => Promise<string | null>
 type Props = { guildId: string }
-
-export function Profile({ guildId }: Props) {
-  const { data, save, error, reload } = useSection<Base & { bots: Bot[]; signature: string }>(guildId, "profile")
-  const [slot, choose] = useState("main")
-  if (!data) return <Loading error={error} retry={reload} />
-  const bot = data.bots.find(b => b.slot === slot)
-  return <Page title="Profile" hint="Customize how each bot appears in this server.">
-    <div className="flex flex-wrap gap-2">{data.bots.map(b => <button key={b.slot} className={`rounded-full px-4 py-2 text-sm ${b.slot === slot ? "bg-white text-black" : "bg-white/5"}`} onClick={() => choose(b.slot)}>{b.name}</button>)}</div>
-    {bot?.ready ? <EditProfile key={slot} bot={bot} save={save} signature={data.signature} /> :
-      <Notice tone="warn">This bot is offline or unavailable in this server. Check Connections. <button className={btn} onClick={reload}>Retry</button></Notice>}
-  </Page>
-}
-
-function EditProfile({ bot, signature, save }: { bot: Bot; signature: string; save: Save }) {
-  const [values, set] = useState<Record<string, string>>({})
-  const [status, report] = useState("")
-  const apply = async (sub: string, value?: string) => {
-    report("")
-    const issue = await save({ slot: bot.slot, sub, value })
-    if (!issue) {
-      report(`${bot.name} · ${sub === "reset" ? "Profile reset" : `${sub} updated`}`)
-      if (sub === "reset") set({})
-      else if (value === "reset") set(x => ({ ...x, [sub]: "" }))
-    }
-    return issue
-  }
-  const background = (key: "avatar" | "banner") => {
-    const url = /^https:\/\/[^\s"\\]+$/i.test(values[key]) ? values[key] : bot[key]
-    return url ? `url("${url}")` : undefined
-  }
-  return <>
-    <Card title="Preview" hint="Discord does not return the existing bio. Only your draft is shown.">
-      <div className="overflow-hidden rounded-xl bg-white/5">
-        <div className="h-32 bg-brand-500/40 bg-cover bg-center" style={{ backgroundImage: background("banner") }} />
-        <div className="px-5 pb-5">
-          <div className="-mt-10 size-20 rounded-full border-4 border-[#19181c] bg-brand-500 bg-cover bg-center" style={{ backgroundImage: background("avatar") }} />
-          <p className="mt-2 break-words text-lg font-semibold">{values.name || bot.nick} <span className="rounded bg-indigo-500 px-1 text-xs">APP</span></p>
-          <p className="mt-2 whitespace-pre-wrap break-words text-sm text-white/70">{signature}{"\n"}{values.bio}</p>
-        </div>
-      </div>
-    </Card>
-    <Card title="Server profile" hint="Apply one change at a time. Images must be public HTTPS links to a PNG, JPG or GIF up to 8 MB.">
-      {Object.entries({ name: 32, avatar: 2048, banner: 2048, bio: 190 - signature.length - 2 }).map(([key, max]) =>
-        <div key={key} className="space-y-2">
-          <Field label={key[0].toUpperCase() + key.slice(1)}><Text max={max} area={key === "bio"} value={values[key] ?? ""} placeholder={key === "name" ? bot.nick : max === 2048 ? "https://" : ""} onChange={v => set(x => ({ ...x, [key]: v }))} /></Field>
-          <div className="flex gap-2"><ActionButton run={() => apply(key, values[key])}>Apply</ActionButton><ActionButton run={() => apply(key, "reset")}>Reset</ActionButton></div>
-        </div>)}
-      <ActionButton danger confirm="Reset this bot’s entire server profile?" run={() => apply("reset")}>Reset profile</ActionButton>
-      <p role="status" className="text-sm text-emerald-300">{status}</p>
-    </Card>
-  </>
-}
 
 type VoiceConfig = { defaultName: string; saveSettings: boolean; bitrate: number; blacklist: string[] }
 export function Voice({ guildId }: Props) {

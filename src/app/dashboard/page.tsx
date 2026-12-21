@@ -3,6 +3,8 @@ import { installedServers } from "@/lib/dashboard/installed"
 import { AccountBar, SignIn } from "@/components/dashboard/account"
 import { ServerGrid } from "@/components/dashboard/server-grid"
 
+export const metadata = { title: { absolute: "Dashboard | lowest" } }
+
 export default async function Servers({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const session = await getSession()
   if (!session) return <SignIn error={(await searchParams).error} />

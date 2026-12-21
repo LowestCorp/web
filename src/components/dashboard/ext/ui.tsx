@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { Check, Loader2, Plus, Trash2 } from "lucide-react"
-import { loadSection, patchSection, runSectionAction } from "@/app/dashboard/ext-actions"
+import { loadSection, patchSection, runSectionAction, type Result } from "@/app/dashboard/ext-actions"
 import { Picker, type Option as Opt } from "../picker"
 import { cn } from "@/lib/utils"
 
@@ -19,6 +19,29 @@ export const input = "w-full rounded-xl border border-white/10 bg-[#0b0911] p-3 
 export const card = "rounded-2xl border border-white/[.06] bg-[#111014] p-5 sm:p-7"
 export const btn = "inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-white/80 transition hover:bg-white/5 disabled:opacity-40"
 export const btnPrimary = "inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-white/85 active:scale-[.98] disabled:opacity-40"
+
+async function saveProfile<T>(guildId: string, changes: unknown): Promise<Result<T>> {
+  const send = async (body: unknown, chunk = false): Promise<Result<T>> => {
+    const res = await fetch(`/dashboard/profile-upload?guild=${guildId}${chunk ? "&chunk" : ""}`, {
+      method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    })
+    return res.json()
+  }
+  const patch = { ...changes as Record<string, unknown> }
+  // Stay below serverless request limits even with two full-size GIFs.
+  for (const key of ["avatar", "banner"]) {
+    const value = patch[key]
+    if (typeof value !== "string" || value.length < 1400000) continue
+    const id = crypto.randomUUID()
+    let count = 0
+    for (let i = 0; i < value.length; i += 3000000) {
+      const result = await send({ slot: patch.slot, id, key, part: count++, chunk: value.slice(i, i + 3000000) }, true)
+      if (!result.ok) return result
+    }
+    patch[key] = { upload: id, count }
+  }
+  return send(patch)
+}
 
 /** Carga una seccion del bot y expone guardar / ejecutar accion. Cada respuesta del bot trae el estado completo. */
 export function useSection<T extends Base>(guildId: string, section: string) {
@@ -39,7 +62,9 @@ export function useSection<T extends Base>(guildId: string, section: string) {
   /** Devuelve null si todo fue bien, o el mensaje de error. */
   const save = useCallback(async (changes: unknown) => {
     try {
-      const res = await patchSection<T>(guildId, section, changes)
+      const res: Result<T> = section === "profile"
+        ? await saveProfile<T>(guildId, changes)
+        : await patchSection<T>(guildId, section, changes)
       if (res.ok) { setData(res.data); return null }
       return res.error
     } catch { return "Connection interrupted. Please try again." }
