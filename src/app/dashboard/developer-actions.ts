@@ -38,7 +38,9 @@ async function call<T>(guildId: string, path: string, method: "GET" | "POST" | "
   }
 }
 
-export const loadDeveloper = (guildId: string) => call<DevState>(guildId, "", "GET")
+export async function loadDeveloper(guildId: string) {
+  return call<DevState>(guildId, "", "GET")
+}
 
 export async function createKey(guildId: string, name: string, scopes: string[]) {
   const parsed = z.object({ name: z.string().trim().min(1).max(40), scopes: z.array(slug).min(1).max(10) }).safeParse({ name, scopes })
