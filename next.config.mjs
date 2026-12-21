@@ -11,12 +11,17 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
   async headers() {
-    return ["/admin/:path*", "/dashboard/:path*", "/servers", "/auth/:path*"].map(source => ({ source, headers: [
+    const activity = { source: "/activity", headers: [
+      { key: "Content-Security-Policy", value: "frame-ancestors https://*.discordsays.com https://discord.com; base-uri 'self'" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    ] }
+    const embedded = { ...activity, source: "/activity/:path*" }
+    return [activity, embedded, ...["/admin/:path*", "/dashboard/:path*", "/servers", "/auth/:path*"].map(source => ({ source, headers: [
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'" },
       { key: "X-Robots-Tag", value: "noindex, nofollow" },
       { key: "Referrer-Policy", value: "no-referrer" },
       { key: "Cache-Control", value: "private, no-store" },
-    ] }))
+    ] }))]
   },
   images: {
     unoptimized: true,
@@ -70,3 +75,4 @@ function mergeConfig(nextConfig, userConfig) {
 }
 
 export default nextConfig
+

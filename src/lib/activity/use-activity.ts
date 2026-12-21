@@ -1,0 +1,176 @@
+"use client"
+
+import { useCallback, useEffect, useRef, useState } from "react"
+import type { ActivityState, ActivityUser, ControlAction, Track } from "./types"
+import { DEMO_STATE, OPTIMISTIC, applyControl, normalizeState } from "./state"
+
+export interface ActivityApi {
+  phase: "loading" | "ready" | "error"
+  error: string | null
+  mode: "discord" | "demo"
+  online: boolean
+  user: ActivityUser | null
+  channelName: string | null
+  state: ActivityState
+  position: number
+  control: (action: ControlAction, value?: unknown) => void
+  enqueue: (t: Track | string, position?: "end" | "next" | number) => void
+}
+
+export function useActivity(): ActivityApi {
+  const [phase, setPhase] = useState<ActivityApi["phase"]>("loading")
+  const [error, setError] = useState<string | null>(null)
+  const [mode, setMode] = useState<ActivityApi["mode"]>("demo")
+  const [online, setOnline] = useState(true)
+  const [user, setUser] = useState<ActivityUser | null>(null)
+  const [channelName, setChannelName] = useState<string | null>(null)
+  const [state, setState] = useState<ActivityState>(DEMO_STATE)
+  const [position, setPosition] = useState(0)
+
+  const token = useRef<string | null>(null)
+  const guildId = useRef<string | null>(null)
+  const stateRef = useRef<ActivityState>(DEMO_STATE)
+  const base = useRef({ pos: 0, at: 0 })
+  const modeRef = useRef<"discord" | "demo">("demo")
+
+  const commit = useCallback((s: ActivityState) => {
+    stateRef.current = s
+    base.current = { pos: s.position, at: Date.now() }
+    setState(s)
+    setPosition(s.position)
+  }, [])
+
+  const nowPos = useCallback(() => {
+    const s = stateRef.current
+    if (!s.current || s.paused) return base.current.pos
+    return Math.min(base.current.pos + (Date.now() - base.current.at), s.current.length || Infinity)
+  }, [])
+
+  const bot = useCallback(async (path: string, body?: unknown) => {
+    const res = await fetch(path, {
+      method: body === undefined ? "GET" : "POST",
+      headers: { Authorization: `Bearer ${token.current}`, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      cache: "no-store",
+    })
+    if (!res.ok) throw new Error(`bot ${res.status}`)
+    return res.json().catch(() => null)
+  }, [])
+
+  const refresh = useCallback(async () => {
+    if (modeRef.current !== "discord") return
+    try {
+      const raw = await bot(`/api/activity/state?guildId=${encodeURIComponent(guildId.current ?? "")}`)
+      commit(normalizeState(raw ?? {}))
+      setOnline(true)
+    } catch {
+      setOnline(false)
+    }
+  }, [bot, commit])
+
+  // Inicio: Discord SDK o demo.
+  useEffect(() => {
+    let dead = false
+    const q = new URLSearchParams(window.location.search)
+    const inDiscord = q.has("frame_id") && q.get("demo") !== "1"
+    ;(async () => {
+      if (!inDiscord) {
+        modeRef.current = "demo"
+        setMode("demo")
+        setUser({ id: "0", name: "friend", avatar: null })
+        setChannelName("Voice")
+        commit(DEMO_STATE)
+        setPhase("ready")
+        return
+      }
+      modeRef.current = "discord"
+      setMode("discord")
+      try {
+        const clientId = process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID
+        if (!clientId) throw new Error("Missing NEXT_PUBLIC_DISCORD_CLIENT_ID")
+        const { DiscordSDK } = await import("@discord/embedded-app-sdk")
+        const sdk = new DiscordSDK(clientId)
+        await sdk.ready()
+        const { code } = await sdk.commands.authorize({
+          client_id: clientId,
+          response_type: "code",
+          state: "",
+          prompt: "none",
+          scope: ["identify", "guilds"],
+        })
+        const tr = await fetch("/api/activity/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code }),
+        })
+        if (!tr.ok) throw new Error(tr.status === 501 ? "Server is missing the Discord client secret" : "Token exchange failed")
+        const { access_token } = await tr.json()
+        const auth = await sdk.commands.authenticate({ access_token })
+        token.current = access_token
+        guildId.current = sdk.guildId
+        const u = auth.user
+        if (dead) return
+        setUser({
+          id: u.id,
+          name: u.global_name || u.username,
+          avatar: u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=64` : null,
+        })
+        if (sdk.channelId) {
+          sdk.commands.getChannel({ channel_id: sdk.channelId }).then((c) => !dead && setChannelName(c?.name ?? null)).catch(() => {})
+        }
+        commit({ ...stateRef.current, current: null, queue: [], position: 0 })
+        setPhase("ready")
+        refresh()
+      } catch (e) {
+        if (dead) return
+        setError(e instanceof Error ? e.message : "Could not start the activity")
+        setPhase("error")
+      }
+    })()
+    return () => { dead = true }
+  }, [commit, refresh])
+
+  // Sondeo cada 2 s + interpolación local.
+  useEffect(() => {
+    if (phase !== "ready") return
+    const poll = setInterval(refresh, 2000)
+    const tick = setInterval(() => {
+      let p = nowPos()
+      const s = stateRef.current
+      if (modeRef.current === "demo" && s.current && !s.paused && p >= s.current.length) {
+        commit(applyControl(s, "skip", undefined, p))
+        p = 0
+      }
+      setPosition(p)
+    }, 250)
+    return () => { clearInterval(poll); clearInterval(tick) }
+  }, [phase, refresh, nowPos, commit])
+
+  const control = useCallback((action: ControlAction, value?: unknown) => {
+    const pos = nowPos()
+    if (modeRef.current === "demo") {
+      commit(applyControl(stateRef.current, action, value, pos))
+      return
+    }
+    if (OPTIMISTIC.includes(action)) commit(applyControl(stateRef.current, action, value, pos))
+    bot("/api/activity/control", { guildId: guildId.current, action, ...(value === undefined ? {} : { value }) })
+      .catch(() => setOnline(false))
+      .finally(() => setTimeout(refresh, 300))
+  }, [bot, commit, nowPos, refresh])
+
+  const enqueue = useCallback((t: Track | string, position: "end" | "next" | number = "end") => {
+    if (modeRef.current === "demo") {
+      if (typeof t === "string") return
+      const s = stateRef.current
+      const pos = nowPos()
+      commit(s.current ? { ...s, position: pos, queue: [...s.queue, t] } : { ...s, current: t, position: 0, paused: false })
+      return
+    }
+    const payload = typeof t === "string" ? { query: t } : { trackUrl: t.url, query: `${t.title} ${t.artist}`.trim() }
+    bot("/api/activity/queue", { guildId: guildId.current, ...payload, position })
+      .catch(() => setOnline(false))
+      .finally(() => setTimeout(refresh, 400))
+  }, [bot, commit, nowPos, refresh])
+
+  return { phase, error, mode, online, user, channelName, state, position, control, enqueue }
+}

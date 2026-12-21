@@ -10,6 +10,7 @@ import { Starfield } from "./starfield"
 /** Estructura común de todas las páginas: anuncio, header, contenido animado y footer. */
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  if (pathname === "/activity" || pathname.startsWith("/activity/")) return <>{children}</>
   const dashboard = pathname === "/servers" || pathname === "/dashboard" || pathname.startsWith("/dashboard/")
 
   return (
@@ -33,3 +34,4 @@ export function Shell({ children }: { children: React.ReactNode }) {
     </>
   )
 }
+
