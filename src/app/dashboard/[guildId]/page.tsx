@@ -1,7 +1,6 @@
 import { notFound, redirect } from "next/navigation"
 import { getSession } from "@/lib/dashboard/session"
 import { botFetch, BotResponseError } from "@/lib/admin/bot"
-import { installedServers } from "@/lib/dashboard/installed"
 import { DashboardShell } from "@/components/dashboard/shell"
 import type { Settings } from "@/components/dashboard/settings-panel"
 
@@ -16,7 +15,7 @@ export default async function ServerDashboard({ params }: { params: Promise<{ gu
   if (!guild) notFound()
 
   let message = "The dashboard couldn't reach the bot securely. Please contact lowest support."
-  const [settings, installed] = await Promise.all([
+  const settings = await (
     botFetch<Settings>(`/dashboard/${guildId}`, {
       headers: { "X-Discord-User-Id": session.user.id },
     }).catch(error => {
@@ -27,17 +26,13 @@ export default async function ServerDashboard({ params }: { params: Promise<{ gu
         if (error.status === 429) message = "Too many requests. Try again in a minute."
       }
       return null
-    }),
-    installedServers(session.guilds.map(g => g.id)).catch(() => [guildId]),
-  ])
-
-  // Selector de servidor: solo los que gestionas y donde está lowest.
-  const guilds = session.guilds.filter(g => installed.includes(g.id) || g.id === guildId)
+    })
+  )
 
   return (
     <DashboardShell
       guild={guild}
-      guilds={guilds}
+      guilds={session.guilds}
       user={session.user}
       settings={settings?.id === guildId ? settings : null}
       error={message}

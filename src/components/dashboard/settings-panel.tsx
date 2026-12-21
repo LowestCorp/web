@@ -3,8 +3,8 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
-  Check, DoorOpen, Gem, LayoutDashboard, Loader2, MessagesSquare,
-  ScrollText, Settings2, ShieldAlert, Star, TrendingUp, UserPlus,
+  Check, Code2, DoorOpen, Gem, LayoutDashboard, Loader2, MessagesSquare,
+  ScrollText, Settings2, ShieldAlert, Sparkles, Star, TrendingUp, UserPlus,
 } from "lucide-react"
 import { saveSettings } from "@/app/dashboard/actions"
 import type { Guild } from "./account"
@@ -52,6 +52,8 @@ export const tabs = [
   { id: "autorole", label: "Autoroles", icon: UserPlus, group: "Community" },
   { id: "antiraid", label: "Antiraid", icon: ShieldAlert, group: "Security" },
   { id: "logs", label: "Logging", icon: ScrollText, group: "Security" },
+  { id: "assistant", label: "Assistant", icon: Sparkles, group: "Tools" },
+  { id: "developer", label: "Developer API", icon: Code2, group: "Tools" },
 ] as const
 export type Tab = typeof tabs[number]["id"]
 export type { Key, Modules }
@@ -105,7 +107,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 export function SettingsPanel({ guild, settings, tab, onSaved }: {
   guild: Guild
   settings: Settings
-  tab: Exclude<Tab, "overview">
+  tab: Exclude<Tab, "overview" | "assistant" | "developer">
   onSaved?: (modules: Modules & { prefix: string }) => void
 }) {
   const initial = settings.modules ?? ({ welcome: settings.welcome } as Modules)

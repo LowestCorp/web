@@ -4,16 +4,28 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { AnimatePresence, motion } from "framer-motion"
-import { ChevronsUpDown, LayoutGrid, LogOut, Menu, Server, X } from "lucide-react"
+import { ChevronsUpDown, LayoutGrid, Loader2, LogOut, Menu, Server, X } from "lucide-react"
 import { Logo } from "@/components/site/settings"
 import { cn } from "@/lib/utils"
 import { GuildIcon, type Guild, type Identity } from "./account"
+import { Assistant } from "./assistant"
+import { Developer } from "./developer"
 import { Overview } from "./overview"
 import { SettingsPanel, isOn, tabs, type Key, type Modules, type Settings, type Tab } from "./settings-panel"
 
 function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
   const [open, setOpen] = useState(false)
+  const [installed, setInstalled] = useState<string[] | null>(null)
   const ref = useRef<HTMLDivElement>(null)
+  // La lista de servidores con lowest se pide al abrir el selector, no al cargar la página.
+  useEffect(() => {
+    if (!open || installed) return
+    fetch("/dashboard/installed", { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((d: { ids: string[] }) => setInstalled(d.ids))
+      .catch(() => setInstalled([]))
+  }, [open, installed])
+  const list = installed ? guilds.filter(g => installed.includes(g.id) || g.id === guild.id) : guilds.filter(g => g.id === guild.id)
   useEffect(() => {
     if (!open) return
     const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false)
@@ -44,7 +56,8 @@ function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
             transition={{ duration: 0.14 }}
             className="absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-xl border border-white/10 bg-[#141317] p-1.5 shadow-2xl"
           >
-            {guilds.map(g => (
+            {!installed && <p className="flex items-center gap-2 px-2 py-2 text-xs text-white/45"><Loader2 size={13} className="animate-spin" />Loading your servers…</p>}
+            {list.map(g => (
               <Link
                 key={g.id}
                 href={`/dashboard/${g.id}`}
@@ -68,7 +81,7 @@ function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
 function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
   guild: Guild; guilds: Guild[]; user: Identity; tab: Tab; onTab: (t: Tab) => void; modules: Modules | null
 }) {
-  const visible = tabs.filter(t => modules || ["overview", "general", "welcome"].includes(t.id))
+  const visible = tabs.filter(t => modules || ["overview", "general", "welcome", "developer"].includes(t.id))
   const groups = [...new Set(visible.map(t => t.group))]
   return (
     <div className="flex h-full flex-col">
@@ -82,7 +95,7 @@ function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
             <p className="px-3 pb-1.5 text-xs font-medium text-white/40">{group}</p>
             {visible.filter(t => t.group === group).map(({ id, label, icon: Icon }) => {
               const active = tab === id
-              const on = modules && id !== "overview" && id !== "general" ? isOn(id as Key, modules) : null
+              const on = modules && id !== "overview" && id !== "general" && id !== "assistant" && id !== "developer" ? isOn(id as Key, modules) : null
               return (
                 <button
                   key={id}
@@ -174,7 +187,11 @@ export function DashboardShell({ guild, guilds, user, settings, error }: {
             </section>
           ) : tab === "overview" ? (
             <Overview guild={guild} user={user} />
-          ) : (
+          ) : tab === "assistant" && live.modules ? (
+            <Assistant guild={guild} settings={live} onSaved={saved} />
+          ) : tab === "developer" ? (
+            <Developer guild={guild} />
+          ) : tab === "assistant" ? null : (
             <SettingsPanel guild={guild} settings={live} tab={tab} onSaved={saved} />
           )}
         </main>
