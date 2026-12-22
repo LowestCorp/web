@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils"
 import { Announcement, compact, useLive } from "@/lib/api/live"
 import { Counter } from "@/components/home/counter"
 import { SiteEditor } from "@/components/admin/site-editor"
+import { BannerView } from "@/components/site/banner"
+import { BANNER_THEMES, type BannerTheme, safeLink } from "@/lib/banner"
 import {
   createOutage,
   deleteOutage,
@@ -27,7 +29,7 @@ const KINDS: { id: Kind; label: string; icon: typeof Megaphone }[] = [
   { id: "incident", label: "Incident", icon: TriangleAlert },
 ]
 const STATUSES: Status[] = ["investigating", "identified", "monitoring", "resolved"]
-const empty = { title: "", description: "", kind: "announcement" as Kind, status: "investigating" as Status, banner: true, link: "", components: "" }
+const empty = { title: "", description: "", kind: "announcement" as Kind, status: "investigating" as Status, banner: true, link: "", components: "", theme: "default" as BannerTheme, highlight: "", deadline: "", buttonText: "" }
 
 function LiveStats() {
   const { data } = useLive()
@@ -134,6 +136,7 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
 
   const submit = async () => {
     if (!form.title.trim() || !form.description.trim()) return setMsg({ ok: false, text: "Title and description are required." })
+    if (form.link.trim() && !safeLink(form.link)) return setMsg({ ok: false, text: "The link must start with https:// or / (a page of this site)." })
     setBusy(true)
     setMsg(null)
     const body = {
@@ -143,13 +146,17 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
       status: form.kind === "incident" || form.kind === "maintenance" ? form.status : "resolved",
       banner: form.banner,
       link: form.link.trim() || null,
+      theme: form.theme,
+      highlight: form.highlight.trim() || null,
+      deadline: form.deadline || null,
+      buttonText: form.buttonText.trim() || null,
       affectedComponents: form.components.split(",").map(s => s.trim()).filter(Boolean),
     }
     if (body.status === "resolved" && body.banner && (form.kind === "announcement" || form.kind === "update")) body.status = "monitoring"
     try {
       if (editing) await updateOutage(editing, body)
       else await createOutage(body)
-      setMsg({ ok: true, text: editing ? "Updated." : "Published. It's live on the site and status page." })
+      setMsg({ ok: true, text: editing ? "Updated." : "Published. It's live on the site." })
       setForm(empty)
       setEditing(null)
       await reload()
@@ -184,7 +191,7 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
         <div>
           <h1 className="font-display text-4xl font-semibold tracking-tight">Admin</h1>
           <p className="mt-2 text-sm text-white/50">
-            {tab === "posts" ? "Publish to the site banner and the status page. Stats update in real time." : "Change the logo, texts and links of lowest.pro."}
+            {tab === "posts" ? "Publish to the site banner and changelog. Stats update in real time." : "Change the logo, texts and links of lowest.pro."}
           </p>
         </div>
         <button onClick={signOut} className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
@@ -212,6 +219,25 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
 
       {tab === "posts" && (
         <>
+          <div className="mt-6">
+            <p className="mb-2 text-xs text-white/45">Banner preview</p>
+            <div className="overflow-hidden rounded-xl border border-white/[0.07]">
+              <BannerView
+                preview
+                banner={{
+                  title: form.title || "Your title",
+                  description: form.description || "Your announcement text",
+                  kind: form.kind,
+                  link: form.link,
+                  theme: form.theme,
+                  highlight: form.highlight,
+                  deadline: form.deadline,
+                  buttonText: form.buttonText,
+                }}
+              />
+            </div>
+          </div>
+
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.1fr]">
             <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5">
               <p className="text-sm font-semibold">{editing ? "Edit" : "New"} post</p>
@@ -252,7 +278,24 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
                 {hasStatus && (
                   <input className={field} placeholder="Affected (comma separated): music, api, shard 3" value={form.components} onChange={e => setForm(f => ({ ...f, components: e.target.value }))} />
                 )}
-                <input className={field} placeholder="Link (optional) https://…" value={form.link} onChange={e => setForm(f => ({ ...f, link: e.target.value }))} />
+                <input className={field} placeholder="Highlight in the text (comma separated phrases)" maxLength={300} value={form.highlight} onChange={e => setForm(f => ({ ...f, highlight: e.target.value }))} />
+                <div role="group" aria-label="Banner theme" className="flex flex-wrap gap-1.5">
+                  {BANNER_THEMES.map(t => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      aria-pressed={form.theme === t.id}
+                      onClick={() => setForm(f => ({ ...f, theme: t.id }))}
+                      className={cn("rounded-full border px-3 py-1 text-xs", form.theme === t.id ? "border-brand-400/60 bg-brand-500/15" : "border-white/[0.08] text-white/50")}
+                    >{t.label}</button>
+                  ))}
+                </div>
+                <label className="block text-xs text-white/45">
+                  Countdown deadline (optional)
+                  <input type="date" className={cn(field, "mt-1.5 [color-scheme:dark]")} value={form.deadline} onChange={e => setForm(f => ({ ...f, deadline: e.target.value }))} />
+                </label>
+                <input className={field} placeholder="Button text (default: Learn more)" maxLength={40} value={form.buttonText} onChange={e => setForm(f => ({ ...f, buttonText: e.target.value }))} />
+                <input className={field} placeholder="Link (optional) /commands or https://…" value={form.link} onChange={e => setForm(f => ({ ...f, link: e.target.value }))} />
                 <label className="flex cursor-pointer items-center justify-between rounded-xl border border-white/[0.07] px-3.5 py-2.5 text-sm">
                   Show as site banner
                   <button type="button" onClick={() => setForm(f => ({ ...f, banner: !f.banner }))} className={cn("relative h-5 w-9 rounded-full transition", form.banner ? "bg-brand-500" : "bg-white/15")}>
@@ -299,6 +342,10 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
                           banner: Boolean(a.banner),
                           link: a.link || "",
                           components: (a.affectedComponents || []).join(", "),
+                          theme: a.theme || "default",
+                          highlight: a.highlight || "",
+                          deadline: a.deadline || "",
+                          buttonText: a.buttonText || "",
                         })
                         window.scrollTo({ top: 0, behavior: "smooth" })
                       }}

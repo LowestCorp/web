@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
-import { Activity, Database, Gauge, Hash, Megaphone, Server, ShieldAlert, SignalHigh, TriangleAlert, Users, Wrench } from "lucide-react"
+import { Activity, Gauge, Info, Server, ShieldAlert, SignalHigh, TriangleAlert, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Announcement, compact, ShardInfo, useAnnouncements, useStatus } from "@/lib/api/live"
+import { compact, ShardInfo, useStatus } from "@/lib/api/live"
 import { Counter } from "@/components/home/counter"
 
 function ago(ms: number) {
@@ -40,10 +40,10 @@ function Stat({ icon: Icon, label, value, sub, delay }: { icon: typeof Activity;
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay, duration: 0.5 }}
-      className="relative overflow-hidden rounded-2xl border border-white/[0.07] bg-gradient-to-br from-white/[0.04] to-transparent p-4"
+      className="relative overflow-hidden rounded-[20px] border border-white/[0.07] bg-[radial-gradient(90%_90%_at_95%_0%,rgba(155,127,224,0.13),transparent_70%)] bg-white/[0.02] p-5"
     >
       <div className="flex items-start gap-3">
-        <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/[0.05] text-brand-200">
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-white/[0.05] text-brand-200">
           <Icon className="h-4 w-4" />
         </span>
         <div>
@@ -62,7 +62,7 @@ function ShardCard({ shard, highlight }: { shard: ShardInfo; highlight: boolean 
       layout
       id={`shard-${shard.id}`}
       className={cn(
-        "scroll-mt-32 rounded-xl border bg-white/[0.02] px-3.5 py-3 transition-colors",
+        "scroll-mt-32 rounded-2xl border bg-white/[0.02] px-4 py-4 transition-colors",
         highlight ? "border-brand-300/70 bg-brand-500/10 shadow-[0_0_30px_-10px_rgba(155,127,224,0.9)]" : "border-white/[0.07]",
       )}
     >
@@ -88,67 +88,6 @@ function ShardCard({ shard, highlight }: { shard: ShardInfo; highlight: boolean 
   )
 }
 
-const KIND = {
-  incident: { icon: TriangleAlert, color: "text-amber-300", label: "Incident" },
-  maintenance: { icon: Wrench, color: "text-sky-300", label: "Maintenance" },
-  announcement: { icon: Megaphone, color: "text-brand-200", label: "Announcement" },
-  update: { icon: Megaphone, color: "text-emerald-300", label: "Update" },
-}
-
-const STATUS_COLOR: Record<Announcement["status"], string> = {
-  investigating: "bg-amber-400/15 text-amber-200",
-  identified: "bg-orange-400/15 text-orange-200",
-  monitoring: "bg-sky-400/15 text-sky-200",
-  resolved: "bg-emerald-400/15 text-emerald-200",
-}
-
-function Announcements() {
-  const { data } = useAnnouncements()
-  const items = data?.items ?? []
-  if (!items.length) return null
-
-  return (
-    <section className="mt-12">
-      <h2 className="text-sm font-semibold text-white/80">Announcements & incidents</h2>
-      <div className="mt-4 space-y-3">
-        {items.slice(0, 8).map(a => {
-          const k = KIND[a.kind] ?? KIND.incident
-          return (
-            <motion.article
-              key={a.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5"
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                <k.icon className={cn("h-4 w-4", k.color)} />
-                <h3 className="font-medium">{a.title}</h3>
-                <span className="text-[11px] uppercase tracking-wider text-white/35">{k.label}</span>
-                {a.kind === "incident" || a.kind === "maintenance" ? (
-                  <span className={cn("ml-auto rounded-full px-2 py-0.5 text-[11px] capitalize", STATUS_COLOR[a.status])}>{a.status}</span>
-                ) : null}
-              </div>
-              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-white/60">{a.description}</p>
-              <p className="mt-3 text-xs text-white/35">
-                {new Date(a.createdAt).toLocaleString("en-US")}
-                {a.affectedComponents?.length ? ` · ${a.affectedComponents.join(", ")}` : ""}
-                {a.link && (
-                  <>
-                    {" · "}
-                    <a href={a.link} target="_blank" rel="noreferrer" className="text-brand-300 hover:text-brand-200">
-                      details
-                    </a>
-                  </>
-                )}
-              </p>
-            </motion.article>
-          )
-        })}
-      </div>
-    </section>
-  )
-}
-
 export default function StatusPage() {
   const { data, error, updated } = useStatus()
   const [guildId, setGuildId] = useState("")
@@ -168,7 +107,7 @@ export default function StatusPage() {
   const incident = data && (!data.operational || data.incidents > 0)
 
   return (
-    <div className="mx-auto max-w-5xl px-5 pb-10 pt-12">
+    <div className="mx-auto max-w-6xl px-5 pb-16 pt-12 md:pt-20">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
           <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-brand-200">
@@ -177,22 +116,26 @@ export default function StatusPage() {
           <h1 className="mt-5 font-display text-4xl font-semibold tracking-tight">Status</h1>
           <p className="mt-2 text-sm text-white/50">Check lowest&apos;s status and find your server&apos;s shard.</p>
         </div>
-        <label className="relative block w-full md:w-80">
-          <Hash className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
+        <label className="relative block w-full md:w-[400px]">
+          <span aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-mono text-[12px] font-semibold text-white/35">ID</span>
           <input
             value={guildId}
             onChange={e => setGuildId(e.target.value.replace(/\D/g, ""))}
             placeholder="Paste your server ID"
+            aria-label="Server ID"
             inputMode="numeric"
-            className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] py-2.5 pl-9 pr-24 text-sm outline-none transition placeholder:text-white/30 focus:border-brand-400/50"
+            className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] h-[46px] pl-11 pr-28 text-sm outline-none transition placeholder:text-white/30 focus:border-brand-400/50"
           />
+          <span title="In Discord, enable Developer Mode, then right-click your server and choose Copy Server ID." className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/35 hover:text-white">
+            <Info className="h-4 w-4" />
+          </span>
           <AnimatePresence>
             {found !== null && (
               <motion.span
                 initial={{ opacity: 0, x: 6 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0 }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md bg-brand-500/20 px-2 py-0.5 text-xs text-brand-100"
+                className="absolute right-10 top-1/2 -translate-y-1/2 rounded-md bg-brand-500/20 px-2 py-0.5 text-xs text-brand-100"
               >
                 Shard {found}
               </motion.span>
@@ -201,14 +144,16 @@ export default function StatusPage() {
         </label>
       </div>
 
+      <div className="mt-8 h-px bg-white/[0.07]" />
+
       {/* Estado general */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mt-10 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5"
+        className="mt-8 rounded-[20px] border border-white/[0.07] bg-white/[0.025] p-6"
       >
         <div className="flex items-center justify-between gap-4">
-          <p className="flex items-center gap-2 font-display text-lg font-semibold">
+          <p className="flex items-center gap-2 font-display text-lg font-semibold md:text-[22px]">
             {error && !data ? (
               <>
                 <ShieldAlert className="h-5 w-5 text-rose-300" /> Status is unavailable right now
@@ -225,7 +170,7 @@ export default function StatusPage() {
           </p>
           <p className="shrink-0 text-xs text-white/35">{updated ? `Updated ${ago(updated)}` : ""}</p>
         </div>
-        <div className="mt-4 flex gap-[3px]" onMouseLeave={() => setHover(null)}>
+        <div className="mt-3 flex gap-0.5" onMouseLeave={() => setHover(null)}>
           {(shards.length ? shards : Array.from({ length: 16 }, (_, id) => ({ id, online: true }) as ShardInfo)).map((s, i) => (
             <div
               key={s.id}
@@ -238,7 +183,9 @@ export default function StatusPage() {
                 animate={{ scaleY: hover === s.id ? 1.6 : 1 }}
                 transition={{ delay: hover === null ? i * 0.02 : 0, type: "spring", stiffness: 500, damping: 30 }}
                 className={cn(
-                  "h-2 rounded-full transition-colors",
+                  "h-2.5 rounded-[2px] transition-colors",
+                  i === 0 && "rounded-l-full",
+                  i === (shards.length || 16) - 1 && "rounded-r-full",
                   !data ? "animate-pulse bg-white/10" : s.online ? "bg-emerald-400/85 hover:bg-emerald-300" : "bg-rose-500",
                   found === s.id && "ring-2 ring-brand-200",
                 )}
@@ -276,7 +223,7 @@ export default function StatusPage() {
       </motion.div>
 
       {/* Números */}
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat icon={Server} label="Servers" value={data ? <Counter value={data.servers} /> : "—"} sub={`across ${data?.totalShards ?? "—"} shards`} delay={0.05} />
         <Stat icon={Users} label="Members" value={data ? compact(data.users) : "—"} sub="across all servers" delay={0.1} />
         <Stat
@@ -297,37 +244,9 @@ export default function StatusPage() {
         <Stat icon={Gauge} label="Latency" value={data ? `${data.latency}ms` : "—"} sub={data ? `${data.fastest}ms fastest, ${data.slowest}ms slowest` : "—"} delay={0.2} />
       </div>
 
-      <Announcements />
-
-      {/* Bases de datos */}
-      {(data?.databases?.flat().length ?? 0) > 0 && (
-        <section className="mt-12">
-          <h2 className="text-sm font-semibold text-white/80">Databases</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {data!.databases!.flat().map(db => (
-              <div key={db.name} className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
-                <span className={cn("grid h-9 w-9 place-items-center rounded-lg", db.online ? "bg-brand-500/15 text-brand-200" : "bg-red-500/15 text-red-300")}>
-                  <Database className="h-4 w-4" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{db.name === "Primary" ? "Main database" : "Second database"}</p>
-                  <p className="truncate text-[11.5px] text-white/40">
-                    {db.name === "Primary" ? "Server settings" : "History, levels, tickets, warns and more"}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className={cn("text-xs font-medium", db.online ? "text-emerald-300" : "text-red-300")}>{db.online ? "Operational" : "Offline"}</p>
-                  <p className="text-[11px] text-white/35">{db.online ? `${db.latency}ms` : "—"}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
       {/* Shards */}
       <section className="mt-12">
-        <h2 className="text-sm font-semibold text-white/80">Shards</h2>
+        <h2 className="font-display text-lg font-semibold">Shards</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {shards.map(s => (
             <ShardCard key={s.id} shard={s} highlight={found === s.id} />

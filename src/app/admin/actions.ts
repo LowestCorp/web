@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers"
 import { assertAdmin, clearAdminSession, createAdminSession } from "@/lib/admin/auth"
+import { safeLink } from "@/lib/banner"
 import { adminSetupIssue, botFetch, validateAdminKey } from "@/lib/admin/bot"
 import type { Announcement } from "@/lib/api/live"
 import type { SiteSettings } from "@/lib/site-settings"
@@ -55,13 +56,20 @@ export async function listOutages(): Promise<Announcement[]> {
   return botFetch<Announcement[]>("/outages")
 }
 
+function checkLink(body: Record<string, unknown>) {
+  const link = body.link
+  if (link && (typeof link !== "string" || !safeLink(link))) throw new Error("Links must be https:// or an internal path")
+}
+
 export async function createOutage(body: Record<string, unknown>): Promise<Announcement> {
   await assertAdmin()
+  checkLink(body)
   return botFetch<Announcement>("/outages", { method: "POST", body: JSON.stringify(body) })
 }
 
 export async function updateOutage(id: string, body: Record<string, unknown>): Promise<Announcement> {
   await assertAdmin()
+  checkLink(body)
   return botFetch<Announcement>(`/outages/${encodeURIComponent(id)}`, {
     method: "PATCH",
     body: JSON.stringify(body),

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { site } from "@/lib/site"
+import type { BannerTheme } from "@/lib/banner"
 
 export interface LiveStats {
   operational: boolean
@@ -30,14 +31,6 @@ export interface StatusData extends Omit<LiveStats, "shards"> {
   slowest: number
   lastRestart: number
   shards: ShardInfo[]
-  databases?: DatabaseInfo[]
-}
-
-export interface DatabaseInfo {
-  name: string
-  online: boolean
-  latency: number
-  collections: string[] | null
 }
 
 export interface Announcement {
@@ -48,6 +41,10 @@ export interface Announcement {
   kind: "incident" | "announcement" | "maintenance" | "update"
   banner: boolean
   link: string | null
+  theme?: BannerTheme
+  highlight?: string | null
+  deadline?: string | null
+  buttonText?: string | null
   affectedComponents: string[]
   createdAt: string
   updatedAt: string
