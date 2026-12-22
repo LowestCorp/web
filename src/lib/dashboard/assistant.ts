@@ -89,6 +89,15 @@ function summary(ctx: Context) {
   ]
 }
 
+// Secciones con editor propio: el asistente no las cambia, indica dónde están y sus comandos.
+const SECTIONS: [RegExp, string, string][] = [
+  [/\b(bump\w*|disboard)\b/, "Bump Reminder", "bumpreminder channel, message, thankyou, autoclean, disable, config"],
+  [/\bclown ?board\b/, "Clownboard", "clownboard set, emoji, threshold, ignore, config, reset"],
+  [/\b(counters?|contador\w*)\b/, "Counters", "counter add, remove, list"],
+  [/\b(timers?|temporizador\w*|recurring messages?)\b/, "Timers", "timer add, activity, view, remove, list"],
+  [/\b(auto ?react\w*|reaction ?triggers?)\b/, "Reaction Triggers", "autoreact add, remove, list, clear"],
+  [/\bsticky ?roles?\b/, "Sticky Roles", "stickyrole add, remove, list, clear"],
+]
 export const SUGGESTIONS = [
   "Show my settings",
   "Turn on welcome messages",
@@ -105,6 +114,7 @@ const HELP = [
   "• Autoroles — “give @Member to new members”, “add @Bot to bots”",
   "• Antiraid — “enable antiraid”, “ban raiders”, “block accounts under 7 days”, “15 joins in 10 seconds”",
   "• Logging — “log moderation to #mod-logs”, “send all logs to #logs”",
+  "• Bump Reminder, Clownboard, Counters, Timers, Reaction Triggers, Sticky Roles — ask about one and I'll point you to its section",
   "Say “show my settings” to see what is on now.",
 ]
 
@@ -135,6 +145,11 @@ export function reply(input: string, ctx: Context, pending: Pending | null): Rep
   }
 
   const mentioned = MODULE_WORDS.filter(([, re]) => re.test(n)).map(([k]) => k)
+
+  const guides = mentioned.length ? [] : SECTIONS.filter(([re]) => re.test(n))
+  if (guides.length) {
+    return { text: guides.map(([, title, commands]) => `Open ${title} in the sidebar to set it up. Discord commands: ${commands}.`).join("\n") }
+  }
 
   // Respuesta a una pregunta pendiente ("¿en qué canal?")
   if (pending && !mentioned.length && channel) {

@@ -213,7 +213,7 @@ function Sticky({ data, act }: { data: Data; act: ActFn }) {
   const [channelId, setChannel] = useState<string | null>(null)
   const [text, setText] = useState("")
   const [error, setError] = useState<string | null>(null)
-  return <Card title="Sticky messages" hint="Re-posted at the bottom of a channel as people talk. One per channel.">
+  return <Card title={`Sticky messages (${data.sticky.length}/15)`} hint="Re-posted at the bottom of a channel as people talk. One per channel.">
     {data.sticky.map(s => <div key={s.channelId} className="flex items-start justify-between gap-3 rounded-xl border border-white/[.06] p-3">
       <div className="min-w-0"><p className="text-sm font-medium"># {nameOf(data.meta.all, s.channelId)}</p><p className="whitespace-pre-wrap break-words text-sm text-white/60">{s.text}</p></div>
       <ActionButton danger icon="delete" run={() => act("stickyRemove", { channelId: s.channelId })}>Remove</ActionButton>
@@ -271,7 +271,7 @@ function Paginations({ data, act }: { data: Data; act: ActFn }) {
   const [name, setName] = useState("")
   const [pages, setPages] = useState("")
   const [error, setError] = useState<string | null>(null)
-  return <Card title="Paginations" hint="Multi-page messages. Separate pages with a line containing only ---.">
+  return <Card title={`Paginations (${data.pagination.length}/20)`} hint="Multi-page messages, up to 15 pages. Separate pages with a line containing only ---.">
     {data.pagination.map(p => <div key={p.name} className="flex items-center justify-between gap-3 rounded-xl border border-white/[.06] p-3">
       <div className="min-w-0"><p className="font-mono text-sm">{p.name}</p><p className="text-xs text-white/45">{p.pages.length} pages</p></div>
       <div className="flex gap-2">

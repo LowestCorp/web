@@ -11,7 +11,7 @@ type Data = Base & {
 }
 type Save = (changes: unknown) => Promise<string | null>
 
-const NAMES: Record<string, string> = { youtube: "YouTube", tiktok: "TikTok", bluesky: "Bluesky", subreddit: "Subreddit", pinterest: "Pinterest", twitch: "Twitch", kick: "Kick", telegram: "Telegram", mastodon: "Mastodon" }
+const NAMES: Record<string, string> = { youtube: "YouTube", tiktok: "TikTok", bluesky: "Bluesky", subreddit: "Subreddit", pinterest: "Pinterest", twitch: "Twitch", kick: "Kick", telegram: "Telegram", mastodon: "Mastodon", soundcloud: "SoundCloud", snapchat: "Snapchat" }
 const platformName = (id: string) => NAMES[id] ?? id
 
 export function Social({ guildId }: { guildId: string }) {
