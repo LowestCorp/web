@@ -126,7 +126,7 @@ function Priorities({ data, act }: { data: Data; act: ActFn }) {
   return <Card title="Ticket priorities" hint="Set a priority from a ticket with the priority command. You can change recent ones here.">
     {data.priorities.length === 0 && <p className="text-sm text-white/50">No priorities set.</p>}
     {data.priorities.map(p => <div key={p.channelId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[.06] p-3">
-      <div><p className="text-sm"># {nameOf([], p.channelId)}</p><p className="text-xs text-white/45">{ago(p.updatedAt)}</p></div>
+      <div><p className="text-sm"># {nameOf(data.meta.all, p.channelId)}</p><p className="text-xs text-white/45">{ago(p.updatedAt)}</p></div>
       <div className="w-40"><Select value={p.priority} onChange={async priority => setMsg(await act("ticketPriority", { channelId: p.channelId, priority }))} options={data.priorityLevels.map(l => ({ id: l, label: l }))} /></div>
     </div>)}
     {msg && <p className="text-sm text-rose-300">{msg}</p>}

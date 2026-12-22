@@ -9,11 +9,11 @@ const API = process.env.LOWEST_API_URL || "http://nc.lynxnodes.es:25578"
 // Por instancia; complementar con el firewall de Vercel para límites globales.
 const buckets = new Map<string, number>()
 let minute = 0
-function limited(req: NextRequest, group: string, max: number) {
+function limited(req: NextRequest, group: string, max: number, id?: string) {
   const now = Math.floor(Date.now() / 60000)
   if (now !== minute) { buckets.clear(); minute = now }
   const ip = process.env.VERCEL ? req.headers.get("x-vercel-forwarded-for") || req.headers.get("x-forwarded-for") : "local"
-  const key = `${group}:${ip}`
+  const key = `${group}:${id || ip}`
   const count = buckets.get(key) || 0
   if (!count && buckets.size >= 10000) return true
   buckets.set(key, count + 1)
@@ -31,7 +31,15 @@ export function middleware(req: NextRequest) {
     if (origin !== req.nextUrl.origin && !((!origin || origin === "null") && req.headers.get("sec-fetch-site") === "same-origin"))
       return new NextResponse(null, { status: 403 })
   }
-  if ((token || path.startsWith("/auth/discord")) ? limited(req, "oauth", 30)
+  // Dentro de la Actividad todo llega por el proxy de Discord (IPs compartidas entre usuarios):
+  // el estado/control se limita por usuario (token) y el resto con un margen amplio.
+  const bearer = !host.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue)\/?$/.test(path)
+    ? req.headers.get("authorization") : null
+  const shared = !host.startsWith("api.") && path.startsWith("/api/activity/")
+  if (token ? limited(req, "activity-oauth", 300)
+    : path.startsWith("/auth/discord") ? limited(req, "oauth", 30)
+    : bearer ? limited(req, "activity-user", 200, bearer.slice(-64)) || limited(req, "activity-bot", 6000)
+    : shared ? limited(req, "activity", 3000)
     : action ? limited(req, "action", 120)
     : path.startsWith("/api/") && limited(req, "api", 300))
     return new NextResponse(null, { status: 429, headers: { "Retry-After": "60", "Cache-Control": "no-store" } })
@@ -42,11 +50,8 @@ export function middleware(req: NextRequest) {
     url.pathname = "/activity"
     return NextResponse.rewrite(url)
   }
-  // Proxy del bot para la Actividad: el Bearer del usuario de Discord SI se reenvia (el bot lo valida).
+  // API de la Actividad hacia el bot (route handlers con conexión privada): el Bearer del usuario SI pasa.
   if (!host.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue)\/?$/.test(path)) {
-    const target = new URL(API)
-    if (target.protocol !== "https:" && !["localhost", "127.0.0.1", "[::1]"].includes(target.hostname))
-      return new NextResponse(null, { status: 503 })
     if (!["GET", "POST", "OPTIONS"].includes(req.method)) return new NextResponse(null, { status: 405 })
     const h = new Headers(req.headers)
     for (const name of ["cookie", "x-discord-user-id", "x-api-key", "api_key", "x-admin-key"]) h.delete(name)

@@ -48,7 +48,7 @@ export default function TermsPage() {
             "Assist others in copying our services or features.",
             "Abuse or exploit our services.",
             "Operate a Discord server that has been terminated repeatedly.",
-            "Use multiple accounts for the economic system.",
+            "Use multiple accounts for the economy system.",
           ],
         },
         {

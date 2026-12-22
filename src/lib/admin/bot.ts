@@ -11,7 +11,7 @@ export class BotResponseError extends Error {
 let pinned: { cert: string; agent: Agent } | undefined
 function agentFor(cert: string) {
   if (pinned?.cert !== cert) pinned = { cert, agent: new Agent({
-    keepAlive: true, maxSockets: 16, minVersion: "TLSv1.2",
+    keepAlive: true, maxSockets: 32, minVersion: "TLSv1.2",
     ca: Buffer.from(cert, "base64"), servername: "lowest.internal", rejectUnauthorized: true,
   }) }
   return pinned.agent
@@ -58,7 +58,7 @@ export async function botFetch<T = unknown>(
   const origin = privateOrigin()
   const API = origin.origin
   const key = (process.env.ADMIN_API_KEY || "").trim()
-  if (!key) throw new Error("ADMIN_API_KEY no configurada en la web")
+  if (!key) throw new Error("ADMIN_API_KEY is not configured on the website")
 
   const suffix = path.startsWith("/") ? path : `/${path}`
   const url = new URL(`/lowest${suffix}`, API)
@@ -73,8 +73,7 @@ export async function botFetch<T = unknown>(
       ...(init.headers || {}),
     },
   }
-  const cert = process.env.LOWEST_TLS_CERT?.trim()
-  const send = () => cert && url.protocol === "https:" ? privateRequest(url, options, cert) : fetch(url, options)
+  const send = () => transport(url, options)
   // Lecturas: un único reintento si la conexión se cae (no al agotar el tiempo ni si el bot responde con error).
   const method = (init.method || "GET").toUpperCase()
   const res = await send().catch(error => {
@@ -87,6 +86,16 @@ export async function botFetch<T = unknown>(
     throw new BotResponseError(res.status, body?.error || `Error ${res.status}`)
   }
   return (await res.json()) as T
+}
+
+function transport(url: URL, init: RequestInit) {
+  const cert = process.env.LOWEST_TLS_CERT?.trim()
+  return cert && url.protocol === "https:" ? privateRequest(url, init, cert) : fetch(url, init)
+}
+
+/** Misma conexión privada que el dashboard, sin la API key: las cabeceras las pone quien llama. */
+export async function botUserRequest(path: string, init: RequestInit) {
+  return transport(new URL(`/lowest${path}`, privateOrigin().origin), { ...init, redirect: "error", cache: "no-store" })
 }
 
 function privateOrigin() {

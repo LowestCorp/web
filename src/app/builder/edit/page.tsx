@@ -533,7 +533,7 @@ function Editor() {
           {[
             ["Pick a Feature", "Choose where the message goes. It sets the command, the character limit and the variables."],
             ["Add parts", "Press + Add. Embeds and buttons make a normal message, the Components v2 parts make a modern one."],
-            ["Edit in place", "Click anything in the preview to write in it. The bar under it changes colours, pictures, links and order."],
+            ["Edit in place", "Click anything in the preview to write in it. The bar under it changes colors, pictures, links and order."],
             ["Use variables", "Click a chip in Into Text to put it where you're typing, or copy one from Variables."],
             ["Copy the script", "Press Copy Script and paste it after the command in your server."],
           ].map(([t, d], i) => (

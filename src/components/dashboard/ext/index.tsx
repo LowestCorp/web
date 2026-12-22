@@ -1,7 +1,7 @@
 "use client"
 
 import {
-  Bot, MessageCircle, Gem, Command, ListOrdered, Mic, Shield, Smile, ThumbsUp, Archive, BadgeCheck, Coins, Filter, Gavel, Gift, Hash, KeyRound, Music, Network as NetworkIcon, PartyPopper, ShieldCheck, Tags, Ticket, Trophy,
+  Bot, MessageCircle, Gem, Command, ListOrdered, Mic, Shield, Smile, ThumbsUp, Archive, BadgeCheck, Coins, Filter, Gavel, Gift, Hash, KeyRound, Music, Network as NetworkIcon, PartyPopper, Rss, ShieldCheck, Tags, Ticket, Trophy,
   type LucideIcon,
 } from "lucide-react"
 import { Card, Page } from "./ui"
@@ -21,6 +21,7 @@ const Autoresponder = dynamic(() => import("./modules").then(m => m.Autoresponde
 const Moderation = dynamic(() => import("./moderation").then(m => m.Moderation), { loading: Skeleton })
 const MusicPage = dynamic(() => import("./music").then(m => m.Music), { loading: Skeleton })
 const Network = dynamic(() => import("./network").then(m => m.Network), { loading: Skeleton })
+const Social = dynamic(() => import("./social").then(m => m.Social), { loading: Skeleton })
 const Security = dynamic(() => import("./security").then(m => m.Security), { loading: Skeleton })
 const TicketsExtra = dynamic(() => import("./security").then(m => m.TicketsExtra), { loading: Skeleton })
 const SetupAccess = dynamic(() => import("./setup").then(m => m.SetupAccess), { loading: Skeleton })
@@ -53,6 +54,7 @@ export const extTabs = [
   { id: "economy", label: "Economy", icon: Coins, group: "Configuration", keywords: "shop currency cooldowns counting games coins" },
   { id: "security", label: "Antinuke", icon: ShieldCheck, group: "Security", keywords: "quarantine trusted whitelist logs account age" },
   { id: "tickets", label: "Tickets", icon: Ticket, group: "Security", keywords: "topics priority transcripts staff blacklist" },
+  { id: "social", label: "Social feeds", icon: Rss, group: "Integrations", keywords: "feeds reposter youtube tiktok twitch kick telegram mastodon bluesky pinterest reddit alerts" },
   { id: "network", label: "Connections", icon: NetworkIcon, group: "Integrations", keywords: "bots status lowest 2 3 4 vanity network invite" },
 ] as const satisfies readonly { id: string; label: string; icon: LucideIcon; group: string; keywords: string }[]
 
@@ -84,6 +86,7 @@ export function ExtPanel({ tab, guildId }: { tab: ExtTab; guildId: string }) {
     case "economy": return <Economy guildId={guildId} />
     case "security": return <Security guildId={guildId} />
     case "tickets": return <TicketsExtra guildId={guildId} />
+    case "social": return <Social guildId={guildId} />
     case "network": return <Network guildId={guildId} />
   }
 }

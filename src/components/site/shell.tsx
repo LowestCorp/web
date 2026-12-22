@@ -1,6 +1,6 @@
 "use client"
 
-import { usePathname } from "next/navigation"
+import { usePathname, useSelectedLayoutSegment } from "next/navigation"
 import { AnimatePresence, motion } from "framer-motion"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
@@ -10,7 +10,9 @@ import { Starfield } from "./starfield"
 /** Estructura común de todas las páginas: anuncio, header, contenido animado y footer. */
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  if (pathname === "/activity" || pathname.startsWith("/activity/")) return <>{children}</>
+  // En Discord la Actividad se sirve reescrita en "/", asi que la URL no basta: manda el segmento renderizado.
+  const segment = useSelectedLayoutSegment()
+  if (segment === "activity") return <>{children}</>
   const dashboard = pathname === "/servers" || pathname === "/dashboard" || pathname.startsWith("/dashboard/")
 
   return (

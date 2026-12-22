@@ -130,7 +130,7 @@ function Announcements() {
               </div>
               <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-white/60">{a.description}</p>
               <p className="mt-3 text-xs text-white/35">
-                {new Date(a.createdAt).toLocaleString()}
+                {new Date(a.createdAt).toLocaleString("en-US")}
                 {a.affectedComponents?.length ? ` · ${a.affectedComponents.join(", ")}` : ""}
                 {a.link && (
                   <>

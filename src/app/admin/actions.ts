@@ -33,7 +33,7 @@ export async function loginAdmin(candidate: string): Promise<{ ok: boolean; erro
   if (!value || value.length > 512) return { ok: false, error: "Invalid password." }
 
   const ip = await clientIp()
-  if (rateLimited(ip)) return { ok: false, error: "Demasiados intentos. Espera unos minutos." }
+  if (rateLimited(ip)) return { ok: false, error: "Too many attempts. Wait a few minutes." }
 
   try {
     const result = await validateAdminKey(value)

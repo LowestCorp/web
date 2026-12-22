@@ -78,7 +78,7 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
     setMsg(null)
     try {
       const result = await loginAdmin(candidate)
-      if (!result.ok) throw new Error(result.error || "No se pudo iniciar sesión")
+      if (!result.ok) throw new Error(result.error || "Couldn't sign in")
       setCandidate("")
       setAuthed(true)
       await reload()
@@ -284,7 +284,7 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{a.title}</p>
                       <p className="mt-0.5 text-xs text-white/40">
-                        {a.kind} · {a.status}{a.banner ? " · banner" : ""} · {new Date(a.createdAt).toLocaleString()}
+                        {a.kind} · {a.status}{a.banner ? " · banner" : ""} · {new Date(a.createdAt).toLocaleString("en-US")}
                       </p>
                     </div>
                     <button

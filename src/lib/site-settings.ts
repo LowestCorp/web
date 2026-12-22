@@ -13,13 +13,13 @@ export interface SiteSettings {
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   name: "lowest",
-  description: "a free discord bot giving you the resources to create a powerful and versatile community at the tip of your fingers.",
+  description: "A free Discord bot giving you the resources to create a powerful and versatile community at your fingertips.",
   logo: { source: "clean", url: "", shape: "rounded" },
   logoUrl: "/api/lowest/logo.png",
   hero: {
     title: "lowest is the\n*all-in-one* bot\nyour server needs",
     subtitle:
-      "Moderation, security, voice channels, music and last.fm in one bot. Clean messages, slash and prefix commands, and a setup that takes seconds.",
+      "Moderation, security, voice channels, music and Last.fm in one bot. Clean messages, slash and prefix commands, and a setup that takes seconds.",
   },
   cta: { title: "Get *lowest* in your server today.", subtitle: "Enhance your community's experience." },
   links: {

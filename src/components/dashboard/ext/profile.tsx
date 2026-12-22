@@ -119,7 +119,7 @@ function Styles({ value, change }: { value: Style | null; change: (s: Style | nu
           <span className="mt-1 block max-w-full truncate text-xs text-[#9aa0a8]">{name}</span>
         </button>})}</div>
     </Line>
-    <Line title="Effect" hint="How the name is coloured. Hover one to see it move." stack>
+    <Line title="Effect" hint="How the name is colored. Hover one to see it move." stack>
       <div className="flex flex-wrap gap-3">{effects.map((name, i) => {
         const on = s.effect_id === i+1
         return <button key={name} type="button" aria-pressed={on} className={`${tile(on)} group h-[78px] w-[95px]`} onClick={() => update({ effect_id: i+1 })}>
@@ -127,13 +127,13 @@ function Styles({ value, change }: { value: Style | null; change: (s: Style | nu
           <span className="mt-1 block text-xs text-[#9aa0a8]">{name}</span>
         </button>})}</div>
     </Line>
-    <Line title="Colour" hint="Pick a preset or your own. Without one, the effect uses its own colour." stack>
+    <Line title="Color" hint="Pick a preset or your own. Without one, the effect uses its own color." stack>
       <div className="flex flex-wrap gap-3">
-        {s.colors.map((v, i) => <ColourInput key={i} label={i ? "Second colour" : "Effect colour"} value={coloured || i ? v : null}
+        {s.colors.map((v, i) => <ColourInput key={i} label={i ? "Second color" : "Effect color"} value={coloured || i ? v : null}
           set={color => update({ colors: s.colors.map((x,j) => i === j ? color : x) })}/>)}
       </div>
     </Line>
-    <Line title="Reset style" hint="Back to the default font with no effect or colour."><button type="button" className={ghost} onClick={() => change(null)}>Reset</button></Line>
+    <Line title="Reset style" hint="Back to the default font with no effect or color."><button type="button" className={ghost} onClick={() => change(null)}>Reset</button></Line>
   </Box>
 }
 
@@ -158,7 +158,7 @@ function Media({ avatar, value, fallback, change }: { avatar: boolean; value: st
     reader.readAsDataURL(file)
   }
   return <div className="space-y-4 py-6 first:pt-0 last:pb-0" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (!ref.current?.matches(":disabled")) void upload(e.dataTransfer.files[0]) }}>
-    <Line flush title={label} hint={`${avatar ? "Square" : "16:5"} · Centre crop · PNG, JPEG, WebP or GIF up to 8 MB`}>
+    <Line flush title={label} hint={`${avatar ? "Square" : "16:5"} · Center crop · PNG, JPEG, WebP or GIF up to 8 MB`}>
       <div className={`shrink-0 bg-brand-500/30 bg-cover bg-center ring-1 ring-white/10 ${avatar ? "size-10 rounded-full" : "h-10 w-32 rounded-lg"}`} style={picture(value || fallback)}/>
       <span className="hidden text-xs text-[#6c6c74] md:inline">{value ? "Custom image" : "Using lowest’s default"}</span>
       <input ref={ref} hidden type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={e => { void upload(e.target.files?.[0]); e.target.value = "" }}/>
@@ -261,7 +261,7 @@ export function ProfileView({ data, save, error, reload }: { data: ProfileData |
                 {(["alias","emoji","footer"] as const).map(k => <Line key={k} title={{ alias: "Message display name", emoji: "Brand emoji", footer: "Footer text" }[k]}>
                   <div className="w-full sm:w-60"><input aria-label={k} className={field} value={v.persona[k] || ""} maxLength={{ alias: 32, emoji: 16, footer: 100 }[k]} onChange={e => persona({ [k]: e.target.value })}/></div>
                 </Line>)}
-                <Line title="Accent colour"><input aria-label="Accent colour" type="color" className="h-8 w-12 cursor-pointer rounded bg-transparent" value={v.persona.accent || "#916de3"} onChange={e => persona({ accent: e.target.value })}/></Line>
+                <Line title="Accent color"><input aria-label="Accent color" type="color" className="h-8 w-12 cursor-pointer rounded bg-transparent" value={v.persona.accent || "#916de3"} onChange={e => persona({ accent: e.target.value })}/></Line>
                 <Line title="Reset persona"><button type="button" className={ghost} onClick={() => edit({ persona: {} })}>Reset</button></Line>
               </Box> : <>
               <Box title="Identity">

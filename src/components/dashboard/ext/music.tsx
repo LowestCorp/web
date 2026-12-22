@@ -7,7 +7,7 @@ import {
   type Base,
 } from "./ui"
 
-type Settings = { djRoleId: string | null; volume: number; autoplay: boolean; autodj: boolean; maxBitrate: boolean; voiceStatus: boolean; panelStyle: "classic" | "card" }
+type Settings = { djRoleId: string | null; volume: number; autoplay: boolean; autodj: boolean; maxBitrate: boolean; voiceStatus: boolean; panelStyle: "text" | "card" }
 type Bot = { slot: string; name: string; alive: boolean; inGuild: boolean | null; guilds: number; invite: string | null; version: string | null; heartbeat: string | null; channelId: string | null; textChannelId: string | null; status: "connected" | "requested" | "disabled" | "error" }
 type Track = { title: string; artist: string; length: number; url: string | null; requestedBy: string | null }
 type Playing = { slot: string; channelId: string; paused: boolean; position: number; volume: number; current: Track | null; queue: Track[]; loop: string }
@@ -67,7 +67,7 @@ function PlayerSettings({ data, save }: { data: Data; save: (c: unknown) => Prom
     <Row title="Auto-DJ" hint="Keep playing songs by the artist when nothing is queued."><Switch label="Auto-DJ" checked={d.autodj} onChange={autodj => set({ autodj })} /></Row>
     <Row title="Voice status" hint="Show the song as the voice channel status."><Switch label="Voice status" checked={d.voiceStatus} onChange={voiceStatus => set({ voiceStatus })} /></Row>
     <Row title="Max bitrate" hint="Raise the channel bitrate to the boost level maximum when joining."><Switch label="Max bitrate" checked={d.maxBitrate} onChange={maxBitrate => set({ maxBitrate })} /></Row>
-    <Field label="Player style"><Select value={d.panelStyle} onChange={panelStyle => set({ panelStyle })} options={[{ id: "classic", label: "Classic" }, { id: "card", label: "Card" }]} /></Field>
+    <Field label="Player style"><Select value={d.panelStyle} onChange={panelStyle => set({ panelStyle })} options={[{ id: "text", label: "Text only" }, { id: "card", label: "Card" }]} /></Field>
   </Form>
 }
 

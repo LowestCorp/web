@@ -236,7 +236,7 @@ export function SiteEditor() {
           </button>
         </div>
         {msg && <p className={cn("text-sm", msg.ok ? "text-emerald-300" : "text-rose-300")}>{msg.text}</p>}
-        {saved?.updatedAt && <p className="text-xs text-white/30">Last saved {new Date(saved.updatedAt).toLocaleString()}</p>}
+        {saved?.updatedAt && <p className="text-xs text-white/30">Last saved {new Date(saved.updatedAt).toLocaleString("en-US")}</p>}
       </div>
     </div>
   )

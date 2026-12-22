@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { ActivityState, ActivityUser, ControlAction, Track } from "./types"
-import { DEMO_STATE, applyControl, normalizeState } from "./state"
+import { DEMO_STATE, EMPTY_STATE, OPTIMISTIC, applyControl, normalizeState } from "./state"
 
 class BotHttpError extends Error {}
 function failure(e: unknown) {
@@ -39,6 +39,11 @@ export function useActivity(): ActivityApi {
   const base = useRef({ pos: 0, at: 0 })
   const modeRef = useRef<"discord" | "demo">("demo")
 
+  // Orden de las lecturas: una respuesta anterior a la última escritura no pisa lo que ya se ve.
+  const sync = useRef({ sent: 0, applied: 0, barrier: 0 })
+  const volumeTimer = useRef<ReturnType<typeof setTimeout>>()
+  const pollError = useRef<string | null>(null)
+
   const commit = useCallback((s: ActivityState) => {
     stateRef.current = s
     base.current = { pos: s.position, at: Date.now() }
@@ -68,13 +73,23 @@ export function useActivity(): ActivityApi {
 
   const refresh = useCallback(async () => {
     if (modeRef.current !== "discord") return
+    const id = ++sync.current.sent
+    const stale = () => id <= sync.current.barrier || id <= sync.current.applied
     try {
       const raw = await bot(`/api/activity/state?guildId=${encodeURIComponent(guildId.current ?? "")}`)
-      commit(normalizeState(raw ?? {}))
+      if (stale()) return
+      sync.current.applied = id
+      const next = normalizeState(raw ?? {})
+      commit(volumeTimer.current ? { ...next, volume: stateRef.current.volume } : next)
       setOnline(true)
+      const old = pollError.current
+      pollError.current = null
+      if (old) setError(e => (e === old ? null : e))
     } catch (e) {
+      if (stale()) return
+      pollError.current = failure(e)
       setOnline(e instanceof BotHttpError)
-      setError(failure(e))
+      setError(pollError.current)
     }
   }, [bot, commit])
 
@@ -97,10 +112,10 @@ export function useActivity(): ActivityApi {
       setMode("discord")
       try {
         const clientId = process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID || '1449779503546241197'
-        if (!clientId) throw new Error("Missing NEXT_PUBLIC_DISCORD_CLIENT_ID")
         const { DiscordSDK } = await import("@discord/embedded-app-sdk")
         const sdk = new DiscordSDK(clientId)
         await sdk.ready()
+        if (!sdk.guildId) throw new Error("Open this activity from a voice channel in a server")
         const { code } = await sdk.commands.authorize({
           client_id: clientId,
           response_type: "code",
@@ -129,7 +144,7 @@ export function useActivity(): ActivityApi {
         if (sdk.channelId) {
           sdk.commands.getChannel({ channel_id: sdk.channelId }).then((c) => !dead && setChannelName(c?.name ?? null)).catch(() => {})
         }
-        commit({ ...stateRef.current, current: null, queue: [], position: 0 })
+        commit(EMPTY_STATE)
         setPhase("ready")
         refresh()
       } catch (e) {
@@ -164,9 +179,18 @@ export function useActivity(): ActivityApi {
       return
     }
     setError(null)
-    bot("/api/activity/control", { guildId: guildId.current, action, ...(value === undefined ? {} : { value }) })
+    if (OPTIMISTIC.includes(action)) {
+      sync.current.barrier = sync.current.sent
+      const current = stateRef.current
+      commit(applyControl({ ...current, position: pos }, action, value, pos))
+    }
+    const send = () => bot("/api/activity/control", { guildId: guildId.current, action, ...(value === undefined ? {} : { value }) })
       .catch(e => { setOnline(e instanceof BotHttpError); setError(failure(e)) })
-      .finally(() => setTimeout(refresh, 300))
+      .finally(() => { sync.current.barrier = sync.current.sent; setTimeout(refresh, 300) })
+    if (action !== "volume") { send(); return }
+    // Arrastrar el volumen genera decenas de cambios: solo se envía el último.
+    clearTimeout(volumeTimer.current)
+    volumeTimer.current = setTimeout(() => { volumeTimer.current = undefined; send() }, 250)
   }, [bot, commit, nowPos, refresh])
 
   const enqueue = useCallback((t: Track | string, position: "end" | "next" | number = "end") => {
@@ -181,7 +205,7 @@ export function useActivity(): ActivityApi {
     setError(null)
     bot("/api/activity/queue", { guildId: guildId.current, ...payload, position })
       .catch(e => { setOnline(e instanceof BotHttpError); setError(failure(e)) })
-      .finally(() => setTimeout(refresh, 400))
+      .finally(() => { sync.current.barrier = sync.current.sent; setTimeout(refresh, 400) })
   }, [bot, commit, nowPos, refresh])
 
   return { phase, error, mode, online, user, channelName, state, position, control, enqueue, dismissError: () => setError(null) }

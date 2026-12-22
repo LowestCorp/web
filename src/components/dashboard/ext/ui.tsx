@@ -244,5 +244,5 @@ export function ActionButton({ run, children, danger, confirm, icon }: {
 }
 
 export const nameOf = (list: { id: string; name: string }[], id: string | null) => (id ? list.find(x => x.id === id)?.name ?? id : "—")
-export const ago = (iso: string | number | null) => (iso ? new Date(iso).toLocaleString() : "—")
+export const ago = (iso: string | number | null) => (iso ? new Date(iso).toLocaleString("en-US") : "—")
 export const ids = (x: string) => x.replace(/\D/g, "")

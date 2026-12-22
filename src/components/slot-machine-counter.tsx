@@ -66,7 +66,7 @@ export function SlotMachineCounter({ value, className = "" }: SlotMachineCounter
         transformOrigin: "center"
       }}
     >
-      {displayValue.toLocaleString()}
+      {displayValue.toLocaleString("en-US")}
     </motion.span>
   );
 } 

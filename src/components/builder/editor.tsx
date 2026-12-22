@@ -53,12 +53,12 @@ interface KindInfo {
 }
 
 export const KINDS: KindInfo[] = [
-  { type: "embed", label: "Embed", group: "Message", icon: LayoutPanelLeft, description: "A box with a coloured edge for a title, text, fields and pictures" },
+  { type: "embed", label: "Embed", group: "Message", icon: LayoutPanelLeft, description: "A box with a colored edge for a title, text, fields and pictures" },
   { type: "button", label: "Button", group: "Message", icon: MousePointerClick, description: "A button under the message that replies or opens a link" },
   { type: "text", label: "Text", group: "Components v2", sub: "Content", icon: Type, description: "A paragraph, with markdown" },
   { type: "section", label: "Section", group: "Components v2", sub: "Content", icon: Columns2, description: "Text with a picture or a button beside it" },
   { type: "gallery", label: "Gallery", group: "Components v2", sub: "Content", icon: LayoutGrid, description: "Up to 10 pictures in a grid" },
-  { type: "container", label: "Container", group: "Components v2", sub: "Layout", icon: SquareDashed, description: "A box that groups parts, with an optional accent colour" },
+  { type: "container", label: "Container", group: "Components v2", sub: "Layout", icon: SquareDashed, description: "A box that groups parts, with an optional accent color" },
   { type: "separator", label: "Separator", group: "Components v2", sub: "Layout", icon: Minus, description: "A line or some space between parts" },
   { type: "buttons", label: "Row of buttons", group: "Components v2", sub: "Buttons and menus", icon: RectangleHorizontal, description: "Up to 5 buttons side by side" },
   { type: "select", label: "Select", group: "Components v2", sub: "Buttons and menus", icon: ChevronsUpDown, description: "A dropdown where people pick an option" },
@@ -392,7 +392,7 @@ function usePatch<T extends Part | Child>(id: string) {
 
 const STYLE_DOTS: { style: Btn["style"]; label: string; color: string }[] = [
   { style: "blurple", label: "Blurple", color: "#5865f2" },
-  { style: "gray", label: "Grey", color: "#4e5058" },
+  { style: "gray", label: "Gray", color: "#4e5058" },
   { style: "green", label: "Green", color: "#248046" },
   { style: "red", label: "Red", color: "#da373c" },
 ]
@@ -768,7 +768,7 @@ function ContainerPart({ c }: { c: Container }) {
   const tools = (
     <>
       <span className="relative">
-        <Tool label="Accent colour" active={color} onClick={() => setColor(o => !o)}>
+        <Tool label="Accent color" active={color} onClick={() => setColor(o => !o)}>
           <span className="h-3.5 w-3.5 rounded-full border border-white/20" style={{ background: c.color || "transparent" }} />
         </Tool>
         <ColorPicker open={color} onClose={() => setColor(false)} value={c.color} onChange={v => patch(p => void (p.color = v))} className="left-0 top-full mt-2" />
@@ -820,7 +820,7 @@ function EmbedPart({ e }: { e: Embed }) {
   const tools = (
     <>
       <span className="relative">
-        <Tool label="Colour" active={color} onClick={() => setColor(o => !o)}>
+        <Tool label="Color" active={color} onClick={() => setColor(o => !o)}>
           <Palette className="h-3.5 w-3.5" />
         </Tool>
         <ColorPicker open={color} onClose={() => setColor(false)} value={e.color} onChange={v => patch(p => void (p.color = v))} className="left-0 top-full mt-2" />

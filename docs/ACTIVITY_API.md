@@ -1,12 +1,12 @@
 # Activity API (contrato web ↔ bot)
 
-La Actividad (`/activity`) llama a estas rutas en `lowest.pro`. El rewrite de Next quita el prefijo `/api`, así que el bot recibe `/activity/state`, `/activity/control` y `/activity/queue` (puerto 25578).
+La Actividad (`/activity`) llama a estas rutas en `lowest.pro`. Los route handlers de Next (`src/lib/activity/proxy.ts`) las reenvían por la conexión privada del dashboard (`LOWEST_PRIVATE_API_URL`, `LOWEST_TLS_CERT`), así que el bot recibe `/activity/state`, `/activity/control` y `/activity/queue` (puerto 25578).
 
 Todas llevan `Authorization: Bearer <access_token de Discord del usuario>`. El bot debe:
 1. Validar el token con `GET https://discord.com/api/users/@me` (y cachear unos minutos).
 2. Comprobar que el usuario está en el servidor `guildId` y, para `control`/`queue`, en el mismo canal de voz que el bot (403 si no).
 
-El middleware de la web solo reenvía `Authorization` en estas tres rutas (se borran cookies y claves).
+La web solo reenvía `Authorization` en estas tres rutas (se borran cookies y claves).
 
 ## GET /activity/state?guildId=ID
 ```json

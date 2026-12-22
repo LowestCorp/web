@@ -215,11 +215,11 @@ export function MusicSection() {
           <PresetWave />
         </Card>
         <Card delay={0.1}>
-          <CardText title="Queue" text="Listen to music after music, uninterrupted, all day." />
+          <CardText title="Queue" text="Listen to song after song, uninterrupted, all day." />
           <QueueStack />
         </Card>
         <Card delay={0.15}>
-          <CardText title="Spotify" text="Fully integrated and capable, with Spotify." />
+          <CardText title="Spotify" text="Fully integrated with Spotify." />
           <SpotifyRings />
         </Card>
       </div>

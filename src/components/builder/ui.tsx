@@ -342,7 +342,7 @@ export function ColorPicker({ value, onChange, onClose, open, className, allowNo
       </div>
       {allowNone && (
         <button onClick={() => (onChange(undefined), onClose())} className="mt-2 w-full rounded-lg px-2 py-1 text-left text-[12px] text-white/50 hover:bg-white/[0.05]">
-          No colour
+          No color
         </button>
       )}
     </Popover>

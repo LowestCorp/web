@@ -15,7 +15,7 @@ const items: { icon: Icon; name: string; color: string; glow: string; tile: stri
     color: "#ff4b3e",
     glow: "#d51007",
     tile: "#d51007",
-    text: "View your *current track,* *Recent Tracks.* Search *Artists,* *Profiles.* Track Leaderboards. and *15+* more.",
+    text: "View your *current track* and *recent tracks.* Search *artists* and *profiles.* Track leaderboards and *15+* more.",
   },
   {
     icon: siSpotify,
