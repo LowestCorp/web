@@ -41,7 +41,7 @@ export function useActivity(): ActivityApi {
 
   // Orden de las lecturas: una respuesta anterior a la última escritura no pisa lo que ya se ve.
   const sync = useRef({ sent: 0, applied: 0, barrier: 0 })
-  const volumeTimer = useRef<ReturnType<typeof setTimeout>>()
+  const volumeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const pollError = useRef<string | null>(null)
 
   const commit = useCallback((s: ActivityState) => {
