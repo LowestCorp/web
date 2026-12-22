@@ -9721,6 +9721,32 @@
           "disabled": false
         },
         {
+          "name": "feedback",
+          "prefixPath": "feedback",
+          "slashPath": "/tools feedback",
+          "aliases": [
+            "testimonial",
+            "review"
+          ],
+          "category": "community",
+          "description": "Share what your server thinks of lowest on lowest.pro",
+          "usage": "feedback [delete]",
+          "example": "feedback",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 5000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "feedback delete",
+              "description": ""
+            }
+          ],
+          "disabled": false
+        },
+        {
           "name": "highlight",
           "prefixPath": "highlight",
           "slashPath": "/highlight add",
@@ -10346,31 +10372,6 @@
           "prefix": true,
           "slash": true,
           "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "testimonial",
-          "prefixPath": "testimonial",
-          "slashPath": "/tools testimonial",
-          "aliases": [
-            "review"
-          ],
-          "category": "community",
-          "description": "Share what your server thinks of lowest on lowest.pro",
-          "usage": "testimonial [delete]",
-          "example": "testimonial",
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "testimonial delete",
-              "description": ""
-            }
-          ],
           "disabled": false
         },
         {
@@ -14858,5 +14859,5 @@
   "total": 629,
   "commands": 629,
   "slashCommands": 829,
-  "updatedAt": "2026-12-22T23:13:22.970Z"
+  "updatedAt": "2026-12-22T23:25:11.023Z"
 }
