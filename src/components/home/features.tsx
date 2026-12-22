@@ -1,5 +1,6 @@
 "use client"
 
+import { useT } from "@/components/site/locale"
 import Link from "next/link"
 import { motion } from "framer-motion"
 import {
@@ -22,18 +23,18 @@ import {
 import { Reveal } from "@/components/site/reveal"
 
 const features = [
-  { icon: Globe, title: "Browser Searching", text: "Look things up on the web without ever leaving Discord." },
-  { icon: Volume2, title: "Text To Speech", text: "Have lowest read messages out loud inside your voice channels." },
-  { icon: BarChart3, title: "Levels", text: "Reward activity with XP, level-up roles and server leaderboards." },
-  { icon: Gift, title: "Giveaways", text: "Launch giveaways in seconds with requirements, winners and rerolls." },
-  { icon: Smile, title: "Reaction Roles", text: "Members grab their own roles just by tapping a reaction." },
-  { icon: Gem, title: "Booster Roles", text: "Server boosters design a personal role with their own color and icon." },
-  { icon: Star, title: "Starboard", text: "The best messages get pinned to a showcase channel by your community." },
-  { icon: MessageSquareReply, title: "Auto Responders", text: "Reply automatically whenever a message matches your trigger." },
-  { icon: Ticket, title: "Tickets", text: "Private support channels with panels, transcripts and staff controls." },
-  { icon: Headphones, title: "VoiceMaster", text: "Members spin up and manage their own temporary voice channels." },
-  { icon: ShieldCheck, title: "Moderation", text: "Bans, mutes, warns and anti-raid tools to keep your server safe." },
-  { icon: ScrollText, title: "Logging", text: "A full audit trail of messages, members, roles and channels." },
+  { icon: Globe, title: "features.0.title", text: "features.0.text" },
+  { icon: Volume2, title: "features.1.title", text: "features.1.text" },
+  { icon: BarChart3, title: "features.2.title", text: "features.2.text" },
+  { icon: Gift, title: "features.3.title", text: "features.3.text" },
+  { icon: Smile, title: "features.4.title", text: "features.4.text" },
+  { icon: Gem, title: "features.5.title", text: "features.5.text" },
+  { icon: Star, title: "features.6.title", text: "features.6.text" },
+  { icon: MessageSquareReply, title: "features.7.title", text: "features.7.text" },
+  { icon: Ticket, title: "features.8.title", text: "features.8.text" },
+  { icon: Headphones, title: "features.9.title", text: "features.9.text" },
+  { icon: ShieldCheck, title: "features.10.title", text: "features.10.text" },
+  { icon: ScrollText, title: "features.11.title", text: "features.11.text" },
 ]
 
 /* Arco de burbujas: la central es la mayor y bajan hacia los extremos. */
@@ -54,6 +55,7 @@ const dots = [
 ]
 
 export function FeaturesSection() {
+  const t = useT()
   return (
     <section className="relative px-5 py-28">
       {/* haz de luz */}
@@ -94,9 +96,9 @@ export function FeaturesSection() {
           </div>
         </div>
         <h2 className="mt-2 font-display text-4xl font-semibold tracking-tight md:text-[56px] md:leading-[1.05]">
-          Countless more <span className="text-gradient">Features</span>
+          {t("features.more")} <span className="text-gradient">{t("features.word")}</span>
         </h2>
-        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-white/50 md:text-base">Need a bot for something else? lowest already covers it, so your server stays in one place.</p>
+        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-white/50 md:text-base">{t("features.lead")}</p>
       </Reveal>
 
       <div className="relative mx-auto mt-16 grid max-w-6xl gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -109,8 +111,8 @@ export function FeaturesSection() {
             <span className="grid h-12 w-12 place-items-center rounded-xl border border-brand-300/20 bg-brand-500/15 text-brand-200 transition-colors group-hover:bg-brand-500/25">
               <f.icon className="h-5 w-5" />
             </span>
-            <p className="mt-6 font-display text-[19px] font-semibold tracking-tight">{f.title}</p>
-            <p className="mt-2 text-[14.5px] leading-relaxed text-white/50">{f.text}</p>
+            <p className="mt-6 font-display text-[19px] font-semibold tracking-tight">{t(f.title)}</p>
+            <p className="mt-2 text-[14.5px] leading-relaxed text-white/50">{t(f.text)}</p>
           </Reveal>
         ))}
       </div>
@@ -120,12 +122,13 @@ export function FeaturesSection() {
 
 /** "Over N+ Commands" con línea a los lados y botón a la lista completa. */
 export function CommandsDivider({ total }: { total: string }) {
+  const t = useT()
   return (
     <section className="px-5 pb-24 pt-4">
       <Reveal className="mx-auto flex max-w-4xl items-center gap-6">
         <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/15" />
         <p className="font-display text-2xl font-medium tracking-tight md:text-[28px]">
-          Over <span className="text-brand-200">{total}</span> Commands
+          {t("features.over")} <span className="text-brand-200">{total}</span> {t("nav.commands")}
         </p>
         <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/15" />
       </Reveal>
@@ -134,7 +137,7 @@ export function CommandsDivider({ total }: { total: string }) {
           href="/commands"
           className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-5 py-2.5 text-sm transition hover:border-brand-300/30 hover:bg-white/[0.06]"
         >
-          <Terminal className="h-4 w-4 text-white/60" /> All Commands
+          <Terminal className="h-4 w-4 text-white/60" /> {t("features.all")}
           <ArrowRight className="h-4 w-4 text-white/60 transition group-hover:translate-x-0.5" />
         </Link>
       </Reveal>

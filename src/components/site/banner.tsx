@@ -4,6 +4,7 @@ import Link from "next/link"
 import { type CSSProperties, type ReactNode } from "react"
 import { ChevronRight, Gift, Megaphone, Moon, TriangleAlert, Wrench, X } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useT } from "@/components/site/locale"
 import { type BannerTheme, daysLeft, highlightParts, safeLink } from "@/lib/banner"
 import type { Announcement } from "@/lib/api/live"
 import "./banner.css"
@@ -83,17 +84,18 @@ function SmartLink({ href, className, children }: { href: string; className: str
 }
 
 export function BannerView({ banner, onDismiss, preview }: { banner: BannerContent; onDismiss?: () => void; preview?: boolean }) {
+  const t = useT()
   const theme: BannerTheme = banner.theme ?? "default"
   const link = safeLink(banner.link)
   const days = daysLeft(banner.deadline)
-  const label = banner.buttonText?.trim() || "Learn more"
+  const label = banner.buttonText?.trim() || t("banner.more")
 
   const mobile = (
     <>
       <span className="grid min-w-0 flex-1 tracking-tight">
         <span className="truncate text-[14px] font-bold leading-[19px]">
           <span className={shine}>{banner.title}</span>
-          {days !== null && <span className="ml-2 text-[11px] font-semibold text-[#F3D9A6]">{days}d left</span>}
+          {days !== null && <span className="ml-2 text-[11px] font-semibold text-[#F3D9A6]">{t("banner.short", { count: days })}</span>}
         </span>
         <span className="truncate text-[13px] font-medium leading-[18px] text-zinc-400">
           <Text text={banner.description} highlight={banner.highlight} />
@@ -133,7 +135,7 @@ export function BannerView({ banner, onDismiss, preview }: { banner: BannerConte
         {days !== null && (
           <span className="hidden shrink-0 items-center gap-2 text-[13px] font-semibold tabular-nums text-[#F3D9A6] lg:inline-flex">
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#F3C77B] shadow-[0_0_0_3px_rgba(243,199,123,0.16)]" />
-            {days} day{days === 1 ? "" : "s"} left
+            {t(days === 1 ? "banner.day" : "banner.days", { count: days })}
           </span>
         )}
         {link && (
@@ -147,7 +149,7 @@ export function BannerView({ banner, onDismiss, preview }: { banner: BannerConte
         )}
         <button
           type="button"
-          aria-label="Dismiss announcement"
+          aria-label={t("banner.dismiss")}
           onClick={onDismiss}
           className="-mr-2 grid h-8 w-8 shrink-0 place-items-center rounded-full text-zinc-300 transition hover:bg-white/[0.08] hover:text-white"
         >

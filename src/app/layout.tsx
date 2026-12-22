@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { Toaster } from "@/components/ui/toaster"
 import { Shell } from "@/components/site/shell"
 import { SiteProvider } from "@/components/site/settings"
+import { LocaleProvider } from "@/components/site/locale"
 import { getSiteSettings } from "@/lib/site-settings"
 import { pageMeta } from "@/lib/meta"
 
@@ -45,10 +46,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <meta name="referrer" content="no-referrer" />
       </head>
       <body className={cn(inter.className, inter.variable, display.variable, mono.variable, "bg-[#07060b] text-white min-h-screen antialiased overflow-x-hidden")}>
-        <SiteProvider value={settings}>
-          <Shell>{children}</Shell>
-        </SiteProvider>
-        <Toaster />
+        <LocaleProvider>
+          <SiteProvider value={settings}>
+            <Shell>{children}</Shell>
+          </SiteProvider>
+          <Toaster />
+        </LocaleProvider>
       </body>
     </html>
   )

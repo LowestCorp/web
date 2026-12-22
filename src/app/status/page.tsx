@@ -6,6 +6,7 @@ import { Activity, Gauge, Info, Server, ShieldAlert, SignalHigh, TriangleAlert, 
 import { cn } from "@/lib/utils"
 import { compact, ShardInfo, useStatus } from "@/lib/api/live"
 import { Counter } from "@/components/home/counter"
+import { useT } from "@/components/site/locale"
 
 function ago(ms: number) {
   const s = Math.max(0, Math.round((Date.now() - ms) / 1000))
@@ -90,6 +91,7 @@ function ShardCard({ shard, highlight }: { shard: ShardInfo; highlight: boolean 
 
 export default function StatusPage() {
   const { data, error, updated } = useStatus()
+  const t = useT()
   const [guildId, setGuildId] = useState("")
   const [hover, setHover] = useState<number | null>(null)
   useNow(1000)
@@ -122,11 +124,11 @@ export default function StatusPage() {
             value={guildId}
             onChange={e => setGuildId(e.target.value.replace(/\D/g, ""))}
             placeholder="Paste your server ID"
-            aria-label="Server ID"
+            aria-label={t("status.serverId")}
             inputMode="numeric"
             className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] h-[46px] pl-11 pr-28 text-sm outline-none transition placeholder:text-white/30 focus:border-brand-400/50"
           />
-          <span title="In Discord, enable Developer Mode, then right-click your server and choose Copy Server ID." className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/35 hover:text-white">
+          <span title={t("status.serverIdHelp")} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/35 hover:text-white">
             <Info className="h-4 w-4" />
           </span>
           <AnimatePresence>

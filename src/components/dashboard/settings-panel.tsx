@@ -1,11 +1,13 @@
 "use client"
 
+import { useT } from "@/components/site/locale"
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
   Check, Code2, DoorOpen, Gem, LayoutDashboard, Loader2, MessagesSquare,
   ScrollText, Settings2, ShieldAlert, Sparkles, Star, TrendingUp, UserPlus,
 } from "lucide-react"
+import { LOCALES } from "@/lib/i18n"
 import { saveSettings } from "@/app/dashboard/actions"
 import type { Guild } from "./account"
 import { ChannelSelect, Field, MultiPick, Row, Switch } from "./ext/ui"
@@ -34,6 +36,7 @@ type Key = keyof Modules
 export type Settings = {
   id: string
   prefix: string
+  language?: string
   memberCount: number
   channels: { id: string; name: string }[]
   roles?: { id: string; name: string; color: string }[]
@@ -59,16 +62,6 @@ export const tabs = [
 export type Tab = typeof tabs[number]["id"]
 export type { Key, Modules }
 
-const info: Record<Key, string> = {
-  welcome: "Greet new members in a channel of your choice.",
-  goodbye: "Send a message when someone leaves the server.",
-  boost: "Thank members who boost the server.",
-  levels: "Reward activity with XP and level-up messages.",
-  starboard: "Highlight the best messages with reactions.",
-  autorole: "Give roles automatically to new members and bots.",
-  antiraid: "Stop mass joins, new accounts and empty profiles.",
-  logs: "Keep a record of what happens in the server.",
-}
 const LOGS: { id: LogKind; label: string }[] = [
   { id: "messages", label: "Messages" }, { id: "members", label: "Members" }, { id: "moderation", label: "Moderation" },
   { id: "voice", label: "Voice" }, { id: "server", label: "Server" },
@@ -90,16 +83,18 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
   guild: Guild
   settings: Settings
   tab: Exclude<Tab, "overview" | "assistant" | "developer">
-  onSaved?: (modules: Modules & { prefix: string }) => void
+  onSaved?: (modules: Modules & { prefix: string; language?: string }) => void
 }) {
   const initial = settings.modules ?? ({ welcome: settings.welcome } as Modules)
-  const [saved, setSaved] = useState({ prefix: settings.prefix, ...initial })
+  const [saved, setSaved] = useState({ prefix: settings.prefix, language: settings.language ?? "en", ...initial })
   const [draft, setDraft] = useState(saved)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<string | null>()
 
   const [section, setSection] = useState("General")
-  const key = tab === "general" ? section === "Logging" ? "logs" : "prefix" : (tab as Key)
+  const t = useT()
+  const [field, setField] = useState<"prefix" | "language">("prefix")
+  const key = tab === "general" ? section === "Logging" ? "logs" : field : (tab as Key)
   const dirty = JSON.stringify(draft[key]) !== JSON.stringify(saved[key])
   const channels = settings.channels
   const roles = settings.roles ?? []
@@ -125,7 +120,7 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
       }
       setResult(issue)
     } catch {
-      setResult("Connection interrupted. Please try again.")
+      setResult(t("set.interrupted"))
     } finally {
       setBusy(false)
     }
@@ -138,23 +133,23 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
     const m = draft[k]
     const required = k !== "levels"
     return <>
-      <Row title={title} hint={info[k]}><Switch label={title} checked={m.enabled} onChange={enabled => set(k, { enabled })} /></Row>
-      {!m.enabled && saved[k]?.enabled && required && <p className="text-sm text-amber-200">Saving will remove this message from the server.</p>}
-      <Field label={k === "levels" ? "Level-up channel" : "Channel"}>
+      <Row title={title} hint={t(`info.${k}`)}><Switch label={title} checked={m.enabled} onChange={enabled => set(k, { enabled })} /></Row>
+      {!m.enabled && saved[k]?.enabled && required && <p className="text-sm text-amber-200">{t("set.willRemove")}</p>}
+      <Field label={t(k === "levels" ? "set.levelChannel" : "set.channel")}>
         {channelSelect(m.channelId, channelId => set(k, { channelId }), {
-          disabled: !m.enabled, required: m.enabled && required, optional: k === "levels" ? "Same channel as the message" : undefined,
+          disabled: !m.enabled, required: m.enabled && required, optional: k === "levels" ? t("set.sameChannel") : undefined,
         })}
       </Field>
-      <Field label="Message">
+      <Field label={t("set.message")}>
         <textarea disabled={!m.enabled} className={`${input} min-h-32`} value={m.message} required={m.enabled} maxLength={k === "levels" ? 2000 : 6000}
           onChange={e => set(k, { message: e.target.value })} />
       </Field>
-      <p className="text-xs leading-5 text-white/50">Variables: {vars}</p>
+      <p className="text-xs leading-5 text-white/50">{t("set.variables")}: {vars}</p>
     </>
   }
 
   const roleList = (which: "humans" | "bots") => {
-    return <MultiPick options={roles} value={draft.autorole[which]} max={10} empty="No assignable roles. Move lowest higher."
+    return <MultiPick options={roles} value={draft.autorole[which]} max={10} empty={t("set.noRoles")}
       onChange={ids => set("autorole", { [which]: ids })} />
   }
 
@@ -164,96 +159,102 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
 
   function editor() {
     switch (tab) {
-      case "general": return section === "Logging" ? <Field label="Moderation log">{channelSelect(draft.logs.moderation, moderation => set("logs", { moderation }), { optional: "Off" })}</Field> : <>
-        <Row title="Command prefix" hint="Use up to three characters without spaces. Slash commands and mentions stay unchanged.">
-        <input aria-label="Command prefix" id="prefix" className={`${input} max-w-36 font-mono`} value={draft.prefix} maxLength={3} required pattern="\S+"
-          onChange={e => { setDraft(d => ({ ...d, prefix: e.target.value })); setResult(undefined) }} />
+      case "general": return section === "Logging" ? <Field label={t("set.modLog")}>{channelSelect(draft.logs.moderation, moderation => set("logs", { moderation }), { optional: t("set.off") })}</Field> : <>
+        <Row title={t("set.prefix")} hint={t("set.prefixHint")}>
+        <input aria-label={t("set.prefix")} id="prefix" className={`${input} max-w-36 font-mono`} value={draft.prefix} maxLength={3} required pattern="\S+"
+          onChange={e => { setDraft(d => ({ ...d, language: saved.language, prefix: e.target.value })); setField("prefix"); setResult(undefined) }} />
         </Row>
         <div className="rounded-xl bg-brand-500/10 px-4 py-3 font-mono text-sm text-brand-200">{draft.prefix}help voicemaster</div>
-        {settings.intents && !settings.intents.messageContent && <p className="text-xs text-amber-200">Prefix commands are currently off for lowest. Use slash commands or mention the bot.</p>}
+        {settings.language && <Row title={t("set.botLanguage")} hint={t("set.botLanguageHint")}>
+          <select aria-label={t("set.botLanguage")} className={`${input} max-w-44`} value={draft.language}
+            onChange={e => { setDraft(d => ({ ...d, prefix: saved.prefix, language: e.target.value })); setField("language"); setResult(undefined) }}>
+            {Object.entries(LOCALES).map(([id, dict]) => <option key={id} value={id}>{dict["language.name"]}</option>)}
+          </select>
+        </Row>}
+        {settings.intents && !settings.intents.messageContent && <p className="text-xs text-amber-200">{t("set.prefixOff")}</p>}
       </>
-      case "welcome": return messageEditor("welcome", "Welcome new members", "{user.mention}, {user.name}, {guild.name}, {guild.count}")
-      case "goodbye": return messageEditor("goodbye", "Goodbye messages", "{user.name}, {guild.name}, {guild.count}")
-      case "boost": return messageEditor("boost", "Boost messages", "{user.mention}, {guild.name}, {guild.boost_count}, {boost.count}")
-      case "levels": return messageEditor("levels", "Leveling", "{user.mention}, {level}")
+      case "welcome": return messageEditor("welcome", t("set.welcome"), "{user.mention}, {user.name}, {guild.name}, {guild.count}")
+      case "goodbye": return messageEditor("goodbye", t("set.goodbye"), "{user.name}, {guild.name}, {guild.count}")
+      case "boost": return messageEditor("boost", t("set.boost"), "{user.mention}, {guild.name}, {guild.boost_count}, {boost.count}")
+      case "levels": return messageEditor("levels", t("set.leveling"), "{user.mention}, {level}")
       case "starboard": {
         const s = draft.starboard
         return <>
-          <Row title="Starboard" hint={info.starboard}><Switch label="Starboard" checked={s.enabled} onChange={enabled => set("starboard", { enabled })} /></Row>
+          <Row title="Starboard" hint={t("info.starboard")}><Switch label="Starboard" checked={s.enabled} onChange={enabled => set("starboard", { enabled })} /></Row>
           <Field label="Channel">{channelSelect(s.channelId, channelId => set("starboard", { channelId }), { disabled: !s.enabled, required: s.enabled })}</Field>
           <div className="grid min-w-0 gap-5">
             <Field label="Emoji"><input className={`${input} w-24 text-center`} value={s.emoji} maxLength={40} required onChange={e => set("starboard", { emoji: e.target.value.trim() })} /></Field>
-            <Field label="Reactions needed">{num(s.threshold, 1, 100, threshold => set("starboard", { threshold }))}</Field>
+            <Field label={t("set.reactions")}>{num(s.threshold, 1, 100, threshold => set("starboard", { threshold }))}</Field>
           </div>
-          <Row title="Self star" hint="Count the author's own reaction."><Switch label="Self star" checked={s.selfStar} onChange={selfStar => set("starboard", { selfStar })} /></Row>
+          <Row title={t("set.selfStar")} hint={t("set.selfStarHint")}><Switch label={t("set.selfStar")} checked={s.selfStar} onChange={selfStar => set("starboard", { selfStar })} /></Row>
         </>
       }
       case "autorole": return <>
-        <p className="text-sm text-white/60">{info.autorole} Up to 10 roles each. Only roles below lowest and below your highest role are listed.</p>
-        {settings.intents && !settings.intents.members && <p className="text-xs text-amber-200">Autoroles need the Server Members intent to run.</p>}
+        <p className="text-sm text-white/60">{t("info.autorole")} {t("set.autoroleLimit")}</p>
+        {settings.intents && !settings.intents.members && <p className="text-xs text-amber-200">{t("set.autoroleIntent")}</p>}
         <div className="grid min-w-0 gap-5">
-          <Field label={`Members (${draft.autorole.humans.length}/10)`}>{roleList("humans")}</Field>
+          <Field label={`${t("set.members")} (${draft.autorole.humans.length}/10)`}>{roleList("humans")}</Field>
           <Field label={`Bots (${draft.autorole.bots.length}/10)`}>{roleList("bots")}</Field>
         </div>
       </>
       case "logs": return <>
-        <p className="text-sm text-white/60">{info.logs} Pick a channel for each type, or leave it off.</p>
-        {LOGS.map(l => <Row key={l.id} title={l.label}>
-          <div className="w-56 max-w-[55vw]">{channelSelect(draft.logs[l.id], v => set("logs", { [l.id]: v }), { optional: "Off" })}</div>
+        <p className="text-sm text-white/60">{t("info.logs")} {t("set.pickLogs")}</p>
+        {LOGS.map(l => <Row key={l.id} title={t(`log.${l.id}`)}>
+          <div className="w-56 max-w-[55vw]">{channelSelect(draft.logs[l.id], v => set("logs", { [l.id]: v }), { optional: t("set.off") })}</div>
         </Row>)}
       </>
       case "antiraid": {
         const a = draft.antiraid
         return <>
-          <p className="text-sm text-white/60">{info.antiraid}</p>
-          <Row title="Mass join" hint={`Act when ${a.massJoin.threshold} members join within ${a.massJoin.seconds}s.`}>
-            <Switch label="Mass join" checked={a.massJoin.enabled} onChange={enabled => set("antiraid", { massJoin: { ...a.massJoin, enabled } })} />
+          <p className="text-sm text-white/60">{t("info.antiraid")}</p>
+          <Row title={t("set.massJoin")} hint={t("set.massJoinHint", { count: a.massJoin.threshold, seconds: a.massJoin.seconds })}>
+            <Switch label={t("set.massJoin")} checked={a.massJoin.enabled} onChange={enabled => set("antiraid", { massJoin: { ...a.massJoin, enabled } })} />
           </Row>
           <div className="grid min-w-0 gap-5">
-            <Field label="Joins">{num(a.massJoin.threshold, 2, 100, threshold => set("antiraid", { massJoin: { ...a.massJoin, threshold } }), !a.massJoin.enabled)}</Field>
-            <Field label="Seconds">{num(a.massJoin.seconds, 3, 300, seconds => set("antiraid", { massJoin: { ...a.massJoin, seconds } }), !a.massJoin.enabled)}</Field>
+            <Field label={t("set.joins")}>{num(a.massJoin.threshold, 2, 100, threshold => set("antiraid", { massJoin: { ...a.massJoin, threshold } }), !a.massJoin.enabled)}</Field>
+            <Field label={t("set.seconds")}>{num(a.massJoin.seconds, 3, 300, seconds => set("antiraid", { massJoin: { ...a.massJoin, seconds } }), !a.massJoin.enabled)}</Field>
           </div>
-          <Row title="New accounts" hint={`Accounts younger than ${a.accountAge.days} days.`}>
+          <Row title={t("set.newAccounts")} hint={t("set.newAccountsHint", { days: a.accountAge.days })}>
             <div className="flex items-center gap-3">
               {num(a.accountAge.days, 1, 365, days => set("antiraid", { accountAge: { ...a.accountAge, days } }), !a.accountAge.enabled)}
-              <Switch label="New accounts" checked={a.accountAge.enabled} onChange={enabled => set("antiraid", { accountAge: { ...a.accountAge, enabled } })} />
+              <Switch label={t("set.newAccounts")} checked={a.accountAge.enabled} onChange={enabled => set("antiraid", { accountAge: { ...a.accountAge, enabled } })} />
             </div>
           </Row>
-          <Row title="No avatar" hint="Accounts without a profile picture.">
-            <Switch label="No avatar" checked={a.noAvatar.enabled} onChange={enabled => set("antiraid", { noAvatar: { enabled } })} />
+          <Row title={t("set.noAvatar")} hint={t("set.noAvatarHint")}>
+            <Switch label={t("set.noAvatar")} checked={a.noAvatar.enabled} onChange={enabled => set("antiraid", { noAvatar: { enabled } })} />
           </Row>
           <div className="grid min-w-0 gap-5">
-            <Field label="Action">
+            <Field label={t("set.action")}>
               <select className={input} value={a.action} onChange={e => set("antiraid", { action: e.target.value as Modules["antiraid"]["action"] })}>
-                <option value="kick">Kick</option><option value="ban">Ban</option><option value="timeout">Timeout (24h)</option>
+                <option value="kick">{t("set.kick")}</option><option value="ban">{t("set.ban")}</option><option value="timeout">{t("set.timeout")}</option>
               </select>
             </Field>
-            <Field label="Log channel">{channelSelect(a.logChannel, logChannel => set("antiraid", { logChannel }), { optional: "None" })}</Field>
+            <Field label={t("set.logChannel")}>{channelSelect(a.logChannel, logChannel => set("antiraid", { logChannel }), { optional: t("set.none") })}</Field>
           </div>
         </>
       }
     }
   }
 
-  const current = tabs.find(t => t.id === tab)
+  const current = tabs.find(x => x.id === tab)
   return <AnimatePresence mode="wait">
     <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight">{current?.label}</h1>
-        <p className="mt-1 text-sm text-white/45">{tab === "general" ? "Command prefix and basic settings for this server." : info[tab as Key]}</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{current && t(`tab.${current.id}`)}</h1>
+        <p className="mt-1 text-sm text-white/45">{tab === "general" ? t("set.generalHint") : t(`info.${tab}`)}</p>
       </div>
-      {tab === "general" && settings.modules && <div className="mb-5 flex gap-2">{["General", "Roles", "Logging"].map(label => <button key={label} className={`rounded-full px-4 py-2 text-sm ${label === section ? "bg-white text-black" : "bg-white/5"}`} onClick={() => { setSection(label); setResult(undefined) }}>{label}</button>)}</div>}
+      {tab === "general" && settings.modules && <div className="mb-5 flex gap-2">{["General", "Roles", "Logging"].map(label => <button key={label} className={`rounded-full px-4 py-2 text-sm ${label === section ? "bg-white text-black" : "bg-white/5"}`} onClick={() => { setSection(label); setResult(undefined) }}>{t(`section.${label}`)}</button>)}</div>}
       {tab === "general" && section === "Roles" ? <StaffRoles guildId={guild.id} /> : <form className={card} onSubmit={e => { e.preventDefault(); void save() }}>
         <fieldset disabled={busy} className="space-y-5">{editor()}</fieldset>
         <div className="mt-6 flex flex-wrap items-center justify-end gap-4 border-t border-white/[.06] pt-5 text-sm">
           <AnimatePresence>
             {result !== undefined && <motion.span initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} role="status"
-              className={result ? "text-rose-300" : "text-emerald-300"}>{result || "Changes saved."}</motion.span>}
+              className={result ? "text-rose-300" : "text-emerald-300"}>{result || t("set.saved")}</motion.span>}
           </AnimatePresence>
           <button type="button" disabled={busy || !dirty} className="text-white/60 hover:text-white disabled:opacity-40"
-            onClick={() => { setDraft(saved); setResult(undefined) }}>Reset</button>
+            onClick={() => { setDraft(saved); setResult(undefined) }}>{t("set.reset")}</button>
           <button disabled={busy || !dirty} className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 font-medium text-black transition hover:bg-white/85 active:scale-[.98] disabled:opacity-40">
-            {busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}Save changes
+            {busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}{t("set.save")}
           </button>
         </div>
       </form>}

@@ -37,7 +37,7 @@ import { cn } from "@/lib/utils"
 import { BotCommand, Catalog, fetchCatalog, prettyPermission } from "@/lib/api/commands"
 import staticCatalog from "@/data/commands.json"
 import { useSite } from "@/components/site/settings"
-import { PREFIX_NOTICE, PrefixWarning } from "@/components/site/prefix-notice"
+import { PREFIX_NOTICE_ENABLED, PrefixWarning } from "@/components/site/prefix-notice"
 
 type Mode = "slash" | "prefix"
 const PREFIX = ","
@@ -530,7 +530,7 @@ export default function CommandsPage() {
 
           {/* Lista */}
           <section className="min-w-0">
-            {mode === "prefix" && PREFIX_NOTICE.enabled && (
+            {mode === "prefix" && PREFIX_NOTICE_ENABLED && (
               <PrefixWarning
                 onSwitch={() => {
                   setMode("slash")
