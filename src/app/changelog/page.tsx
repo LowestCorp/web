@@ -1,6 +1,7 @@
 "use client"
 
 import { usePoll, type Announcement } from "@/lib/api/live"
+import { safeLink } from "@/lib/banner"
 import { site } from "@/lib/site"
 
 export default function Changelog() {
@@ -13,7 +14,7 @@ export default function Changelog() {
       <time className="text-sm text-brand-200" dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleDateString("en", {dateStyle:"long"})}</time>
       <h2 className="my-3 break-words font-display text-2xl">{item.title}</h2>
       <p className="whitespace-pre-wrap break-words leading-7 text-white/70">{item.description}</p>
-      {item.link?.startsWith("https://") && <a href={item.link} className="mt-4 inline-block text-brand-200">Details ↗</a>}
+      {safeLink(item.link) && <a href={safeLink(item.link)!} className="mt-4 inline-block text-brand-200">Details ↗</a>}
     </article>)}
   </section>
 }
