@@ -1,5 +1,6 @@
 "use client"
 
+import { useT } from "@/components/site/locale"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { Hero } from "@/components/home/hero"
@@ -24,6 +25,7 @@ const plus = (n: number) => `${Math.max(5, Math.floor(n / 5) * 5)}+`
 
 export default function Home() {
   const site = useSite()
+  const t = useT()
   return (
     <div className="relative">
       <Hero fallbackCommands={catalog.total} />
@@ -58,7 +60,7 @@ export default function Home() {
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-full border border-brand-300/25 bg-brand-500/25 px-6 py-2.5 text-sm font-medium shadow-[0_0_30px_-8px_rgba(124,92,191,0.8)] transition hover:bg-brand-500/40"
             >
-              Get started
+              {t("home.start")}
             </a>
           </div>
         </Reveal>

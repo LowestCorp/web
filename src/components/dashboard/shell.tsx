@@ -1,8 +1,10 @@
 "use client"
 
+import { useT } from "@/components/site/locale"
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { UserMenu } from "./user-menu"
+import { LanguageSelect } from "@/components/site/locale"
 import { AnimatePresence, motion } from "framer-motion"
 import { ChevronsUpDown, LayoutGrid, Loader2, Menu, Search, Server, X } from "lucide-react"
 import { Logo } from "@/components/site/settings"
@@ -27,6 +29,7 @@ function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
   const [open, setOpen] = useState(false)
   const [installed, setInstalled] = useState<string[] | null>(null)
   const ref = useRef<HTMLDivElement>(null)
+  const t = useT()
   // La lista de servidores con lowest se pide al abrir el selector, no al cargar la página.
   useEffect(() => {
     if (!open || installed) return
@@ -52,7 +55,7 @@ function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
       >
         <span className="[&>*]:!h-10 [&>*]:!w-10 [&>*]:!rounded-lg"><GuildIcon guild={guild} /></span>
         <span className="min-w-0 flex-1 leading-tight">
-          <span className="block text-[11px] text-white/45">Server</span>
+          <span className="block text-[11px] text-white/45">{t("dash.server")}</span>
           <span className="block truncate text-sm font-semibold">{guild.name}</span>
         </span>
         <ChevronsUpDown size={15} className="text-white/40" />
@@ -66,7 +69,7 @@ function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
             transition={{ duration: 0.14 }}
             className="absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-xl border border-white/10 bg-[#141317] p-1.5 shadow-2xl"
           >
-            {!installed && <p className="flex items-center gap-2 px-2 py-2 text-xs text-white/45"><Loader2 size={13} className="animate-spin" />Loading your servers…</p>}
+            {!installed && <p className="flex items-center gap-2 px-2 py-2 text-xs text-white/45"><Loader2 size={13} className="animate-spin" />{t("dash.loading")}</p>}
             {list.map(g => (
               <Link
                 key={g.id}
@@ -79,7 +82,7 @@ function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
               </Link>
             ))}
             <Link href="/dashboard" prefetch={false} className="mt-1 flex items-center gap-2.5 border-t border-white/[.06] px-2 pb-1 pt-2.5 text-sm text-white/60 hover:text-white">
-              <LayoutGrid size={15} /> All servers
+              <LayoutGrid size={15} /> {t("dash.allServers")}
             </Link>
           </motion.div>
         )}
@@ -91,13 +94,14 @@ function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
 function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
   guild: Guild; guilds: Guild[]; user: Identity; tab: AnyTab; onTab: (t: AnyTab) => void; modules: Modules | null
 }) {
+  const t = useT()
   const [query, setQuery] = useState("")
   const q = query.trim().toLowerCase()
   const visible = allTabs
-    .filter(t => !["goodbye", "boost"].includes(t.id) || q)
-    .filter(t => modules || ["overview", "general", "welcome", "developer"].includes(t.id))
-    .filter(t => !q || `${t.label} ${t.group} ${t.id} ${t.keywords ?? ""}`.toLowerCase().includes(q))
-  const groups = [...new Set(visible.map(t => t.group))].sort((a, b) => GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b))
+    .filter(x => !["goodbye", "boost"].includes(x.id) || q)
+    .filter(x => modules || ["overview", "general", "welcome", "developer"].includes(x.id))
+    .filter(x => !q || `${x.label} ${t(`tab.${x.id}`)} ${x.group} ${x.id} ${x.keywords ?? ""}`.toLowerCase().includes(q))
+  const groups = [...new Set(visible.map(x => x.group))].sort((a, b) => GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b))
   return (
     <div className="flex h-full flex-col">
       <Link href="/" className="flex items-center gap-2.5 px-2 pb-5 pt-1 text-lg font-semibold">
@@ -105,19 +109,19 @@ function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
       </Link>
       <ServerSwitcher guild={guild} guilds={guilds} />
       <label className="relative mt-4 block">
-        <span className="sr-only">Search sections</span>
+        <span className="sr-only">{t("dash.searchSections")}</span>
         <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
         <input
-          type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search…" maxLength={40}
+          type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t("dash.search")} maxLength={40}
           className="w-full rounded-lg border border-white/[.07] bg-white/[.03] py-2 pl-8 pr-3 text-sm outline-none placeholder:text-white/35 focus:border-white/20"
         />
       </label>
       <nav aria-label="Dashboard" className="-mx-1 mt-2 flex-1 overflow-y-auto px-1 pb-4">
-        {groups.length === 0 && <p className="px-3 py-4 text-sm text-white/40">No sections match.</p>}
+        {groups.length === 0 && <p className="px-3 py-4 text-sm text-white/40">{t("dash.noSections")}</p>}
         {groups.map(group => (
           <div key={group} className="mt-4 first:mt-2">
-            <p className="px-3 pb-1.5 text-xs font-medium text-white/40">{group}</p>
-            {visible.filter(t => t.group === group).map(({ id, label, icon: Icon }) => {
+            <p className="px-3 pb-1.5 text-xs font-medium text-white/40">{t(`group.${group}`)}</p>
+            {visible.filter(x => x.group === group).map(({ id, icon: Icon }) => {
               const active = tab === id || (!q && id === "welcome" && (tab === "goodbye" || tab === "boost"))
               const on = modules && Object.hasOwn(modules, id) ? isOn(id as Key, modules) : null
               return (
@@ -129,7 +133,7 @@ function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
                 >
                   {active && <motion.span layoutId="dash-nav" className="absolute inset-0 rounded-lg bg-brand-500/20" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
                   <Icon size={16} className="relative" />
-                  <span className="relative">{label}</span>
+                  <span className="relative">{t(`tab.${id}`)}</span>
                   {on !== null && <span className={cn("relative ml-auto h-1.5 w-1.5 rounded-full", on ? "bg-emerald-400" : "bg-white/15")} />}
                 </button>
               )
@@ -137,6 +141,7 @@ function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
           </div>
         ))}
       </nav>
+      <LanguageSelect className="mb-2" />
       <UserMenu user={user} />
     </div>
   )
@@ -145,18 +150,19 @@ function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
 export function DashboardShell({ initialRange, guild, guilds, user, settings, error }: {
   initialRange?: string; guild: Guild; guilds: Guild[]; user: Identity; settings: Settings | null; error?: string
 }) {
+  const t = useT()
   const [tab, setTab] = useState<AnyTab>("overview")
   const [mobile, setMobile] = useState(false)
   // Ajustes vivos: lo guardado sigue ahí aunque el panel se vuelva a montar al cambiar de sección.
   const [live, setLive] = useState(settings)
   const modules = live?.modules ?? null
-  const saved = (next: Modules & { prefix: string }) => {
-    const { prefix, ...rest } = next
-    setLive(s => s && { ...s, prefix, modules: s.modules ? { ...s.modules, ...rest } : s.modules, welcome: rest.welcome ?? s.welcome })
+  const saved = (next: Modules & { prefix: string; language?: string }) => {
+    const { prefix, language, ...rest } = next
+    setLive(s => s && { ...s, prefix, language: language && s.language ? language : s.language, modules: s.modules ? { ...s.modules, ...rest } : s.modules, welcome: rest.welcome ?? s.welcome })
   }
-  const select = (t: AnyTab) => { setTab(t); setMobile(false) }
-  const current = allTabs.find(t => t.id === tab)
-  const label = current?.label
+  const select = (next: AnyTab) => { setTab(next); setMobile(false) }
+  const current = allTabs.find(x => x.id === tab)
+  const label = current && t(`tab.${current.id}`)
   const related: [AnyTab, string][][] = [
     [["setup-access", "Staff & access"], ["aliases", "Aliases"], ["setup-channels", "Channels"], ["autoresponder", "Autoresponder"]],
     [["welcome", "Welcome"], ["goodbye", "Goodbye"], ["boost", "Boosts"]],
@@ -184,7 +190,7 @@ export function DashboardShell({ initialRange, guild, guilds, user, settings, er
               className="fixed inset-y-0 left-0 z-50 w-[270px] border-r border-white/[.06] bg-[#0d0c10] p-4 lg:hidden"
               initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }} transition={{ type: "spring", stiffness: 380, damping: 38 }}
             >
-              <button onClick={() => setMobile(false)} className="absolute right-3 top-3 rounded-lg p-2 text-white/50 hover:text-white" aria-label="Close menu"><X size={18} /></button>
+              <button onClick={() => setMobile(false)} className="absolute right-3 top-3 rounded-lg p-2 text-white/50 hover:text-white" aria-label={t("header.closeMenu")}><X size={18} /></button>
               {sidebar}
             </motion.aside>
           </>
@@ -193,9 +199,9 @@ export function DashboardShell({ initialRange, guild, guilds, user, settings, er
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/[.05] bg-[#0a090c]/85 px-4 backdrop-blur sm:px-6">
-          <button onClick={() => setMobile(true)} className="rounded-lg p-1.5 text-white/60 hover:text-white lg:hidden" aria-label="Open menu"><Menu size={18} /></button>
+          <button onClick={() => setMobile(true)} className="rounded-lg p-1.5 text-white/60 hover:text-white lg:hidden" aria-label={t("header.openMenu")}><Menu size={18} /></button>
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
-            <span className="flex items-center gap-1.5 text-white/45"><Server size={14} /> {current?.group}</span>
+            <span className="flex items-center gap-1.5 text-white/45"><Server size={14} /> {current && t(`group.${current.group}`)}</span>
             <span className="text-white/20">/</span>
             <span className="truncate font-medium">{label}</span>
           </nav>
@@ -204,13 +210,13 @@ export function DashboardShell({ initialRange, guild, guilds, user, settings, er
         <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 sm:px-8 lg:px-12">
           {pills && <div className="mb-6 flex flex-wrap gap-1.5">
             {pills.map(([id, text]) => <button key={id} aria-pressed={tab === id} onClick={() => select(id)}
-              className={cn("rounded-full px-4 py-2 text-sm transition", tab === id ? "bg-brand-500/25 text-brand-100" : "bg-white/[.04] text-white/60 hover:bg-white/10")}>{text}</button>)}
+              className={cn("rounded-full px-4 py-2 text-sm transition", tab === id ? "bg-brand-500/25 text-brand-100" : "bg-white/[.04] text-white/60 hover:bg-white/10")}>{t(`pill.${id}`) === `pill.${id}` ? text : t(`pill.${id}`)}</button>)}
           </div>}
           {!live ? (
             <section className="rounded-2xl border border-white/[.06] bg-[#111014] p-8">
               <h1 className="text-2xl font-semibold">{guild.name}</h1>
               <p className="my-4 text-white/60">{error}</p>
-              <a className="text-brand-200 underline" href={`/dashboard/${guild.id}`}>Try again</a>
+              <a className="text-brand-200 underline" href={`/dashboard/${guild.id}`}>{t("common.retry")}</a>
             </section>
           ) : tab === "overview" ? (
             <Overview initialRange={initialRange} guild={guild} user={user} />

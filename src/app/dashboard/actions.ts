@@ -9,6 +9,7 @@ const id = z.string().regex(/^\d{17,20}$/)
 // El bot valida cada módulo con los canales y roles reales del servidor.
 const MODULES = ["welcome", "goodbye", "boost", "autorole", "logs", "levels", "starboard", "antiraid"] as const
 const patch = z.union([
+  z.object({ language: z.string().regex(/^[a-z]{2}$/) }).strict(),
   z.object({ prefix: z.string().min(1).max(3).regex(/^[^\s\p{C}]+$/u) }).strict(),
   z.record(z.enum(MODULES), z.record(z.string(), z.unknown()))
     .refine(v => Object.keys(v).length === 1 && JSON.stringify(v).length < 16_000),

@@ -1,5 +1,6 @@
 "use client"
 
+import { useT } from "@/components/site/locale"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight, Loader2, Search } from "lucide-react"
@@ -39,13 +40,14 @@ function Avatar({ guild }: { guild: Guild }) {
 
 function Action({ href, invite, installed }: { href: string; invite: boolean; installed: boolean }) {
   const [loading, setLoading] = useState(false)
+  const t = useT()
   return (
     <motion.div layout initial={false} animate={{ width: loading ? 44 : "100%" }} transition={{ type: "spring", stiffness: 380, damping: 34 }} className="mx-auto">
       <Link
         prefetch={false}
         href={href}
         aria-disabled={loading}
-        aria-label={loading ? "Opening dashboard" : undefined}
+        aria-label={loading ? t("servers.opening") : undefined}
         onClick={e => { if (loading) { e.preventDefault(); return } if (!invite) setLoading(true) }}
         className={cn(
           "flex h-10 w-full items-center justify-center overflow-hidden rounded-full border text-[13.5px] font-medium transition-colors",
@@ -59,7 +61,7 @@ function Action({ href, invite, installed }: { href: string; invite: boolean; in
             <motion.span key="l" initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}><Loader2 size={17} className="animate-spin" /></motion.span>
           ) : (
             <motion.span key="t" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2 whitespace-nowrap">
-              {invite ? <><DiscordMark size={16} />Add lowest</> : <>{installed ? "Open dashboard" : "Open server"}<ArrowRight size={15} /></>}
+              {invite ? <><DiscordMark size={16} />{t("servers.add")}</> : <>{t(installed ? "servers.openDashboard" : "servers.openServer")}<ArrowRight size={15} /></>}
             </motion.span>
           )}
         </AnimatePresence>
@@ -74,15 +76,16 @@ export function ServerGrid({ guilds, installed, pending = false }: { guilds: Gui
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<Filter>("all")
   const site = useSite()
+  const t = useT()
   const active = new Set(installed)
   const search = query.trim().toLowerCase()
 
   const withBot = installed ? guilds.filter(g => active.has(g.id)).length : 0
   const tabs: { id: Filter; label: string; count: number }[] = [
-    { id: "all", label: "All", count: guilds.length },
+    { id: "all", label: t("servers.all"), count: guilds.length },
     ...(installed ? [
-      { id: "with" as const, label: "With lowest", count: withBot },
-      { id: "add" as const, label: "Add lowest", count: guilds.length - withBot },
+      { id: "with" as const, label: t("servers.with"), count: withBot },
+      { id: "add" as const, label: t("servers.add"), count: guilds.length - withBot },
     ] : []),
   ]
 
@@ -93,22 +96,22 @@ export function ServerGrid({ guilds, installed, pending = false }: { guilds: Gui
 
   return <>
     <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-      <div role="tablist" aria-label="Filter servers" className="flex items-center rounded-full border border-white/[.08] p-1 text-[13px]">
-        {tabs.map(t => (
-          <button key={t.id} role="tab" aria-selected={filter === t.id} onClick={() => setFilter(t.id)}
-            className={cn("relative rounded-full px-4 py-1.5 transition-colors", filter === t.id ? "text-white" : "text-white/55 hover:text-white")}>
-            {filter === t.id && <motion.span layoutId="srv-filter" className="absolute inset-0 rounded-full bg-white/[.09]" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
-            <span className="relative">{t.label} <span className="ml-1 text-white/40">{t.count}</span></span>
+      <div role="tablist" aria-label={t("servers.filter")} className="flex items-center rounded-full border border-white/[.08] p-1 text-[13px]">
+        {tabs.map(tab => (
+          <button key={tab.id} role="tab" aria-selected={filter === tab.id} onClick={() => setFilter(tab.id)}
+            className={cn("relative rounded-full px-4 py-1.5 transition-colors", filter === tab.id ? "text-white" : "text-white/55 hover:text-white")}>
+            {filter === tab.id && <motion.span layoutId="srv-filter" className="absolute inset-0 rounded-full bg-white/[.09]" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+            <span className="relative">{tab.label} <span className="ml-1 text-white/40">{tab.count}</span></span>
           </button>
         ))}
       </div>
       <label className="flex w-full items-center gap-3 rounded-full border border-white/[.08] bg-white/[.02] px-4 py-2.5 text-sm focus-within:border-brand-400 sm:w-72">
         <Search size={16} className="text-white/45" />
-        <input type="search" aria-label="Find a server" placeholder="Find a server" className="w-full bg-transparent outline-none placeholder:text-white/35" value={query} onChange={e => setQuery(e.target.value)} />
+        <input type="search" aria-label={t("servers.find")} placeholder={t("servers.find")} className="w-full bg-transparent outline-none placeholder:text-white/35" value={query} onChange={e => setQuery(e.target.value)} />
       </label>
     </div>
 
-    {!installed && !pending && <p role="status" className="mb-5 text-sm text-amber-200">Couldn’t check bot membership. Open a server to retry.</p>}
+    {!installed && !pending && <p role="status" className="mb-5 text-sm text-amber-200">{t("servers.checkFailed")}</p>}
 
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {visible.map((g, i) => {
@@ -137,7 +140,7 @@ export function ServerGrid({ guilds, installed, pending = false }: { guilds: Gui
     </div>
 
     {!visible.length && <p className="mt-6 rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-white/60">
-      {guilds.length ? "No servers match your search or filter." : "You need Manage Server or Administrator permission to configure a server."}
+      {t(guilds.length ? "servers.noMatch" : "servers.needPermission")}
     </p>}
   </>
 }

@@ -1,8 +1,10 @@
 "use client"
 
+import { useT } from "@/components/site/locale"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
+import { LanguageSelect } from "@/components/site/locale"
 import { createPortal } from "react-dom"
 import { Menu, X } from "lucide-react"
 
@@ -22,6 +24,7 @@ import { Logo, useSite } from "@/components/site/settings"
 export function SiteHeader() {
   const pathname = usePathname()
   const site = useSite()
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
@@ -71,7 +74,7 @@ export function SiteHeader() {
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
                   />
                 )}
-                <span className="relative">{item.label}</span>
+                <span className="relative">{t(`nav.${item.label.toLowerCase()}`)}</span>
               </Item>
             )
           })}
@@ -82,12 +85,12 @@ export function SiteHeader() {
             href="/dashboard"
             className="hidden items-center gap-2 rounded-full bg-[#3b3a87] px-5 py-2.5 text-[14px] font-medium text-white/90 transition hover:bg-[#4644a3] hover:text-white md:inline-flex"
           >
-            <DiscordIcon className="h-[18px] w-[18px]" /> Dashboard
+            <DiscordIcon className="h-[18px] w-[18px]" /> {t("common.dashboard")}
           </Link>
           <button
             onClick={() => setOpen(v => !v)}
             className="grid h-11 w-11 place-items-center rounded-full bg-white/[0.08] text-white transition active:scale-95 md:hidden"
-            aria-label="Open menu"
+            aria-label={t("header.openMenu")}
             aria-expanded={open}
           >
             <Menu className="h-5 w-5" />
@@ -106,7 +109,7 @@ export function SiteHeader() {
             className="fixed inset-0 z-[200] flex flex-col bg-[#07060b]/97 px-6 pb-6 pt-5 backdrop-blur-xl md:hidden"
             role="dialog"
             aria-modal="true"
-            aria-label="Menu"
+            aria-label={t("header.menu")}
           >
             <div className="flex h-[52px] items-center justify-between">
               <Link href="/" onClick={() => setOpen(false)} aria-label={site.name}>
@@ -117,7 +120,7 @@ export function SiteHeader() {
                 animate={{ rotate: 0, opacity: 1 }}
                 onClick={() => setOpen(false)}
                 className="grid h-11 w-11 place-items-center rounded-full bg-white/[0.08] text-white"
-                aria-label="Close menu"
+                aria-label={t("header.closeMenu")}
               >
                 <X className="h-5 w-5" />
               </motion.button>
@@ -141,7 +144,7 @@ export function SiteHeader() {
                       onClick={() => setOpen(false)}
                       className={cn("block py-1.5 font-display text-[26px] font-semibold tracking-tight transition-colors", active ? "text-white" : "text-white/55 active:text-white")}
                     >
-                      {item.label}
+                      {t(`nav.${item.label.toLowerCase()}`)}
                     </Item>
                   </motion.div>
                 )
@@ -155,13 +158,14 @@ export function SiteHeader() {
               className="mt-auto grid grid-cols-2 gap-2.5"
             >
               <a href={site.links.invite} target="_blank" rel="noreferrer" className="rounded-full bg-white py-3 text-center text-sm font-medium text-black">
-                Invite
+                {t("common.invite")}
               </a>
               <a href={site.links.support} target="_blank" rel="noreferrer" className="rounded-full bg-white/[0.08] py-3 text-center text-sm font-medium text-white">
-                Support
+                {t("common.support")}
               </a>
+              <LanguageSelect className="col-span-2 justify-self-center" />
               <Link href="/dashboard" onClick={() => setOpen(false)} className="col-span-2 flex items-center justify-center gap-2 rounded-full bg-[#3b3a87] py-3 text-sm font-medium text-white">
-                <DiscordIcon className="h-[18px] w-[18px]" /> Dashboard
+                <DiscordIcon className="h-[18px] w-[18px]" /> {t("common.dashboard")}
               </Link>
             </motion.div>
           </motion.div>

@@ -1,5 +1,6 @@
 "use client"
 
+import { useT } from "@/components/site/locale"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { motion, useScroll, useTransform } from "framer-motion"
@@ -65,6 +66,7 @@ function ChipColumn() {
 export function Hero({ fallbackCommands }: { fallbackCommands: number }) {
   const { data } = useLive()
   const site = useSite()
+  const t = useT()
   const { scrollY } = useScroll()
   const lift = useTransform(scrollY, [0, 600], [0, -110])
   const fade = useTransform(scrollY, [0, 500], [1, 0.25])
@@ -75,7 +77,7 @@ export function Hero({ fallbackCommands }: { fallbackCommands: number }) {
       <motion.div style={{ y: lift, opacity: fade }} className="flex flex-col items-center text-center md:items-start md:text-left">
         <Link href="/changelog" className="group mb-6 inline-flex items-center gap-2 rounded-full border border-brand-300/20 bg-brand-400/5 px-4 py-2 text-xs text-brand-200 transition hover:bg-brand-400/15">
           <span className="h-1.5 w-1.5 rounded-full bg-brand-300 motion-safe:animate-pulse" />
-          What’s new in lowest <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
+          {t("hero.new")}{" "}<ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
         </Link>
         <motion.h1
           initial={{ opacity: 0, y: 24, filter: "blur(10px)" }}
@@ -105,13 +107,13 @@ export function Hero({ fallbackCommands }: { fallbackCommands: number }) {
             rel="noreferrer"
             className="group inline-flex items-center gap-2 rounded-full border border-brand-300/30 bg-gradient-to-b from-brand-500 to-brand-600 px-5 py-2.5 text-sm font-medium shadow-[0_10px_40px_-10px_rgba(124,92,191,0.9)] transition hover:brightness-110"
           >
-            <Sparkles className="h-4 w-4 transition-transform group-hover:rotate-12" /> Invite to Discord
+            <Sparkles className="h-4 w-4 transition-transform group-hover:rotate-12" /> {t("hero.invite")}
           </a>
           <Link
             href="/commands"
             className="group inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-5 py-2.5 text-sm text-white/85 transition hover:bg-white/[0.08]"
           >
-            Commands <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            {t("nav.commands")} <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </motion.div>
       </motion.div>
@@ -128,9 +130,9 @@ export function Hero({ fallbackCommands }: { fallbackCommands: number }) {
         transition={{ delay: 0.6, duration: 1 }}
         className="col-span-full mt-16 text-center text-[17px] text-white/55"
       >
-        Powering{" "}
-        <span className="font-semibold text-white">{data ? <Counter value={data.users} /> : "—"}</span> users across{" "}
-        <span className="font-semibold text-white">{data ? <Counter value={data.servers} /> : "—"}</span> communities
+        {t("hero.powering")}{" "}
+        <span className="font-semibold text-white">{data ? <Counter value={data.users} /> : "—"}</span> {t("hero.users")}{" "}
+        <span className="font-semibold text-white">{data ? <Counter value={data.servers} /> : "—"}</span> {t("hero.communities")}
       </motion.p>
     </section>
   )
