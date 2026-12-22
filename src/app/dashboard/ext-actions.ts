@@ -2,7 +2,7 @@
 
 import { z } from "zod"
 import { botFetch, BotResponseError } from "@/lib/admin/bot"
-import { getSession } from "@/lib/dashboard/session"
+import { getFreshSession, getSession } from "@/lib/dashboard/session"
 
 const id = z.string().regex(/^\d{17,20}$/)
 const SECTIONS = ["music", "moderation", "setup", "community", "levels", "economy", "security", "network", "profile", "giveaways", "voice", "autoresponder"] as const
@@ -15,7 +15,7 @@ export type Result<T> = { ok: true; data: T } | { ok: false; error: string }
 /** Todas las llamadas comprueban la sesion; el bot vuelve a validar permisos y cada campo. */
 async function call<T>(guildId: string, name: string, method: "GET" | "PATCH" | "POST", path: string, body?: unknown): Promise<Result<T>> {
   if (!id.safeParse(guildId).success || !section.safeParse(name).success) return { ok: false, error: "Invalid request." }
-  const session = await getSession()
+  const session = (method === "GET" ? await getSession() : await getFreshSession())
   if (!session?.guilds.some(g => g.id === guildId)) return { ok: false, error: "Access expired. Sign in again to continue." }
   try {
     const data = await botFetch<T>(`/dashboard/${guildId}/ext/${name}${path}`, {

@@ -5,16 +5,28 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { Card, Page } from "./ui"
-import { Community, CommunityData } from "./community"
-import { Economy } from "./economy"
-import { LevelsRoles, LevelsXp } from "./levels"
-import { Giveaways } from "./giveaways"
-import { Profile, Voice, Autoresponder } from "./modules"
-import { Moderation } from "./moderation"
-import { Music as MusicPage } from "./music"
-import { Network } from "./network"
-import { Security, TicketsExtra } from "./security"
-import { SetupAccess, SetupBackups, SetupChannels, SetupFilters } from "./setup"
+import dynamic from "next/dynamic"
+
+// Cada sección se descarga solo al abrirla.
+const Skeleton = () => <div className="h-64 animate-pulse rounded-2xl bg-white/[.04]" />
+const Community = dynamic(() => import("./community").then(m => m.Community), { loading: Skeleton })
+const CommunityData = dynamic(() => import("./community").then(m => m.CommunityData), { loading: Skeleton })
+const Economy = dynamic(() => import("./economy").then(m => m.Economy), { loading: Skeleton })
+const LevelsRoles = dynamic(() => import("./levels").then(m => m.LevelsRoles), { loading: Skeleton })
+const LevelsXp = dynamic(() => import("./levels").then(m => m.LevelsXp), { loading: Skeleton })
+const Giveaways = dynamic(() => import("./giveaways").then(m => m.Giveaways), { loading: Skeleton })
+const Profile = dynamic(() => import("./modules").then(m => m.Profile), { loading: Skeleton })
+const Voice = dynamic(() => import("./modules").then(m => m.Voice), { loading: Skeleton })
+const Autoresponder = dynamic(() => import("./modules").then(m => m.Autoresponder), { loading: Skeleton })
+const Moderation = dynamic(() => import("./moderation").then(m => m.Moderation), { loading: Skeleton })
+const MusicPage = dynamic(() => import("./music").then(m => m.Music), { loading: Skeleton })
+const Network = dynamic(() => import("./network").then(m => m.Network), { loading: Skeleton })
+const Security = dynamic(() => import("./security").then(m => m.Security), { loading: Skeleton })
+const TicketsExtra = dynamic(() => import("./security").then(m => m.TicketsExtra), { loading: Skeleton })
+const SetupAccess = dynamic(() => import("./setup").then(m => m.SetupAccess), { loading: Skeleton })
+const SetupBackups = dynamic(() => import("./setup").then(m => m.SetupBackups), { loading: Skeleton })
+const SetupChannels = dynamic(() => import("./setup").then(m => m.SetupChannels), { loading: Skeleton })
+const SetupFilters = dynamic(() => import("./setup").then(m => m.SetupFilters), { loading: Skeleton })
 
 /** Secciones de los sistemas nuevos. Cada una edita lo mismo que usan los comandos del bot (core/dashboardExt.js). */
 export const extTabs = [

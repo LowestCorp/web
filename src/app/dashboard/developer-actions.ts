@@ -2,7 +2,7 @@
 
 import { z } from "zod"
 import { botFetch, BotResponseError } from "@/lib/admin/bot"
-import { getSession } from "@/lib/dashboard/session"
+import { getFreshSession, getSession } from "@/lib/dashboard/session"
 
 const id = z.string().regex(/^\d{17,20}$/)
 const slug = z.string().regex(/^[\w-]{1,64}$/)
@@ -22,7 +22,7 @@ export type Result<T> = { ok: true; data: T } | { ok: false; error: string }
 /** Todas las acciones comprueban la sesión; el bot vuelve a validar los permisos del usuario. */
 async function call<T>(guildId: string, path: string, method: "GET" | "POST" | "DELETE", body?: unknown): Promise<Result<T>> {
   if (!id.safeParse(guildId).success) return { ok: false, error: "Invalid server." }
-  const session = await getSession()
+  const session = (method === "GET" ? await getSession() : await getFreshSession())
   if (!session?.guilds.some(g => g.id === guildId)) return { ok: false, error: "Access expired. Sign in again to continue." }
   try {
     const data = await botFetch<T>(`/dashboard/${guildId}/developer${path}`, {

@@ -1,5 +1,5 @@
 import { botFetch, BotResponseError } from "@/lib/admin/bot"
-import { getSession } from "@/lib/dashboard/session"
+import { getFreshSession } from "@/lib/dashboard/session"
 
 // Keep the small Server Action limit for every other editor.
 export async function PATCH(request: Request) {
@@ -9,7 +9,7 @@ export async function PATCH(request: Request) {
   if (!id || !/^\d{17,20}$/.test(id) || request.headers.get("sec-fetch-site") !== "same-origin"
     || request.headers.get("content-type") !== "application/json" || !(size > 0 && size <= 3 * 1024 * 1024))
     return fail("Invalid profile request.")
-  const session = await getSession()
+  const session = await getFreshSession()
   if (!session?.guilds.some(g => g.id === id)) return fail("Sign in again to continue.")
   try {
     const chunk = new URL(request.url).searchParams.has("chunk")

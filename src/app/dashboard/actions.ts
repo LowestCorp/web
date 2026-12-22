@@ -3,7 +3,7 @@
 import { z } from "zod"
 import { revalidatePath } from "next/cache"
 import { botFetch } from "@/lib/admin/bot"
-import { getSession } from "@/lib/dashboard/session"
+import { getFreshSession } from "@/lib/dashboard/session"
 
 const id = z.string().regex(/^\d{17,20}$/)
 // El bot valida cada módulo con los canales y roles reales del servidor.
@@ -17,7 +17,7 @@ const patch = z.union([
 export async function saveSettings(guildId: string, changes: unknown) {
   const parsed = patch.safeParse(changes)
   if (!id.safeParse(guildId).success || !parsed.success) return "Check your settings and try again."
-  const session = await getSession()
+  const session = await getFreshSession()
   if (!session?.guilds.some(g => g.id === guildId)) return "Access expired. Sign in again to continue."
   try {
     await botFetch(`/dashboard/${guildId}`, {

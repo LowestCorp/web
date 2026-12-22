@@ -70,7 +70,7 @@ function Action({ href, invite, installed }: { href: string; invite: boolean; in
 
 type Filter = "all" | "with" | "add"
 
-export function ServerGrid({ guilds, installed }: { guilds: Guild[]; installed: string[] | null }) {
+export function ServerGrid({ guilds, installed, pending = false }: { guilds: Guild[]; installed: string[] | null; pending?: boolean }) {
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<Filter>("all")
   const site = useSite()
@@ -108,7 +108,7 @@ export function ServerGrid({ guilds, installed }: { guilds: Guild[]; installed: 
       </label>
     </div>
 
-    {!installed && <p role="status" className="mb-5 text-sm text-amber-200">Couldn’t check bot membership. Open a server to retry.</p>}
+    {!installed && !pending && <p role="status" className="mb-5 text-sm text-amber-200">Couldn’t check bot membership. Open a server to retry.</p>}
 
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {visible.map((g, i) => {

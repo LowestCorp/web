@@ -7,6 +7,7 @@ try {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -45,6 +46,7 @@ const nextConfig = {
   },
   experimental: {
     serverActions: { bodySizeLimit: "256kb" },
+    optimizePackageImports: ["lucide-react", "framer-motion", "recharts", "date-fns"],
     webpackBuildWorker: true,
     parallelServerBuildTraces: true,
     parallelServerCompiles: true,

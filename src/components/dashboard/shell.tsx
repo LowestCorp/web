@@ -8,11 +8,14 @@ import { ChevronsUpDown, LayoutGrid, Loader2, Menu, Search, Server, X } from "lu
 import { Logo } from "@/components/site/settings"
 import { cn } from "@/lib/utils"
 import { GuildIcon, type Guild, type Identity } from "./account"
-import { Assistant } from "./assistant"
-import { Developer } from "./developer"
-import { Overview } from "./overview"
+import dynamic from "next/dynamic"
 import { SettingsPanel, isOn, tabs, type Key, type Modules, type Settings, type Tab } from "./settings-panel"
 import { ExtPanel, extTabs, isExtTab, type ExtTab } from "./ext"
+
+const Skeleton = () => <div className="h-64 animate-pulse rounded-2xl bg-white/[.04]" />
+const Overview = dynamic(() => import("./overview").then(m => m.Overview), { loading: Skeleton })
+const Assistant = dynamic(() => import("./assistant").then(m => m.Assistant), { loading: Skeleton })
+const Developer = dynamic(() => import("./developer").then(m => m.Developer), { loading: Skeleton })
 
 type AnyTab = Tab | ExtTab
 type NavItem = { id: AnyTab; label: string; icon: typeof Server; group: string; keywords?: string }

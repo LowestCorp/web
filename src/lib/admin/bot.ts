@@ -1,17 +1,28 @@
 import "server-only"
 import { createHash, timingSafeEqual } from "node:crypto"
-import { request } from "node:https"
+import { Agent, request } from "node:https"
+import { gunzipSync } from "node:zlib"
 
 export class BotResponseError extends Error {
   constructor(public status: number, message: string) { super(message) }
+}
+
+// Una sola conexión TLS reutilizable (keep-alive) evita repetir el handshake con el bot en cada petición.
+let pinned: { cert: string; agent: Agent } | undefined
+function agentFor(cert: string) {
+  if (pinned?.cert !== cert) pinned = { cert, agent: new Agent({
+    keepAlive: true, maxSockets: 16, minVersion: "TLSv1.2",
+    ca: Buffer.from(cert, "base64"), servername: "lowest.internal", rejectUnauthorized: true,
+  }) }
+  return pinned.agent
 }
 
 // Trust this installation's certificate only. Keep Next's public fetch and global TLS settings unchanged.
 function privateRequest(url: URL, init: RequestInit, cert: string): Promise<Response> {
   return new Promise((resolve, reject) => {
     const req = request(url, {
-      method: init.method, headers: Object.fromEntries(new Headers(init.headers)),
-      signal: init.signal ?? undefined, agent: false, minVersion: "TLSv1.2",
+      method: init.method, headers: { "Accept-Encoding": "gzip", ...Object.fromEntries(new Headers(init.headers)) },
+      signal: init.signal ?? undefined, agent: agentFor(cert), minVersion: "TLSv1.2",
       ca: Buffer.from(cert, "base64"), servername: "lowest.internal", rejectUnauthorized: true,
     }, res => {
       const chunks: Buffer[] = []
@@ -24,7 +35,11 @@ function privateRequest(url: URL, init: RequestInit, cert: string): Promise<Resp
       })
       res.on("end", () => {
         const status = res.statusCode ?? 502
-        resolve(new Response(status === 204 || status === 205 || status === 304 ? null : Buffer.concat(chunks).toString("utf8"), { status }))
+        try {
+          let body = Buffer.concat(chunks)
+          if (res.headers["content-encoding"] === "gzip") body = gunzipSync(body)
+          resolve(new Response(status === 204 || status === 205 || status === 304 ? null : body.toString("utf8"), { status }))
+        } catch (error) { reject(error) }
       })
     })
     req.on("error", reject)
@@ -51,7 +66,7 @@ export async function botFetch<T = unknown>(
     ...init,
     redirect: "error",
     cache: "no-store",
-    signal: init.signal ?? AbortSignal.timeout(path.startsWith("/dashboard/") ? 17000 : 8000),
+    signal: init.signal ?? AbortSignal.timeout(path.startsWith("/dashboard/") ? (init.method && init.method !== "GET" ? 17000 : 10000) : 8000),
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${key}`,
@@ -59,7 +74,13 @@ export async function botFetch<T = unknown>(
     },
   }
   const cert = process.env.LOWEST_TLS_CERT?.trim()
-  const res = cert && url.protocol === "https:" ? await privateRequest(url, options, cert) : await fetch(url, options)
+  const send = () => cert && url.protocol === "https:" ? privateRequest(url, options, cert) : fetch(url, options)
+  // Lecturas: un único reintento si la conexión se cae (no al agotar el tiempo ni si el bot responde con error).
+  const method = (init.method || "GET").toUpperCase()
+  const res = await send().catch(error => {
+    if (method !== "GET" || options.signal?.aborted || (error as { name?: string })?.name === "TimeoutError") throw error
+    return send()
+  })
 
   if (!res.ok) {
     const body = await res.json().catch(() => null)
