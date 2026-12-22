@@ -1,11 +1,49 @@
-@font-face{font-family:profile3;src:url('/fonts/profile/cherry-bomb-one.woff2');font-display:swap}
-@font-face{font-family:profile4;src:url('/fonts/profile/chicle.woff2');font-display:swap}
-@font-face{font-family:profile6;src:url('/fonts/profile/museomoderno.woff2');font-display:swap}
-@font-face{font-family:profile7;src:url('/fonts/profile/unifrakturmaguntia.woff2');font-display:swap}
-@font-face{font-family:profile8;src:url('/fonts/profile/pixelify-sans.woff2');font-display:swap}
-@font-face{font-family:profile10;src:url('/fonts/profile/creepster.woff2');font-display:swap}
-@font-face{font-family:profile12;src:url('/fonts/profile/zilla-slab.woff2');font-display:swap}
-@font-face{font-family:profile13;src:url('/fonts/profile/playpen-sans.woff2');font-display:swap}
-@font-face{font-family:profile14;src:url('/fonts/profile/orbitron.woff2');font-display:swap}
-@font-face{font-family:profile15;src:url('/fonts/profile/new-rocker.woff2');font-display:swap}
-@font-face{font-family:profile16;src:url('/fonts/profile/kalam.woff2');font-display:swap}
+/* Fuentes y efectos originales de los display name styles de Discord (ver src/app/fonts/discord/README.md). */
+@font-face{font-family:'gg sans';font-weight:400;font-display:swap;src:url('../../../app/fonts/discord/gg-sans-400.woff2') format('woff2')}
+@font-face{font-family:'gg sans';font-weight:500;font-display:swap;src:url('../../../app/fonts/discord/gg-sans-500.woff2') format('woff2')}
+@font-face{font-family:'gg sans';font-weight:600;font-display:swap;src:url('../../../app/fonts/discord/gg-sans-600.woff2') format('woff2')}
+@font-face{font-family:'gg sans';font-weight:700;font-display:swap;src:url('../../../app/fonts/discord/gg-sans-700.woff2') format('woff2')}
+@font-face{font-family:'dns-sakura';font-weight:400;font-display:swap;src:url('../../../app/fonts/discord/sakura.woff2') format('woff2')}
+@font-face{font-family:'dns-jellybean';font-weight:400;font-display:swap;src:url('../../../app/fonts/discord/jellybean.woff2') format('woff2')}
+@font-face{font-family:'dns-modern';font-weight:500;font-display:swap;src:url('../../../app/fonts/discord/modern.woff2') format('woff2')}
+@font-face{font-family:'dns-medieval';font-weight:400;font-display:swap;src:url('../../../app/fonts/discord/medieval.woff2') format('woff2')}
+@font-face{font-family:'dns-8bit';font-weight:400;font-display:swap;src:url('../../../app/fonts/discord/8bit.woff2') format('woff2')}
+@font-face{font-family:'dns-vampyre';font-weight:400;font-display:swap;src:url('../../../app/fonts/discord/vampyre.woff2') format('woff2')}
+@font-face{font-family:'dns-tempo';font-weight:600;font-display:swap;src:url('../../../app/fonts/discord/tempo.woff2') format('woff2')}
+@font-face{font-family:'dns-monkey-bars';font-weight:700;font-display:swap;src:url('../../../app/fonts/discord/monkey-bars.woff2') format('woff2')}
+@font-face{font-family:'dns-mainframe';font-weight:700;font-display:swap;src:url('../../../app/fonts/discord/mainframe.woff2') format('woff2')}
+@font-face{font-family:'dns-headbang';font-weight:400;font-display:swap;src:url('../../../app/fonts/discord/headbang.woff2') format('woff2')}
+@font-face{font-family:'dns-journal';font-weight:700;font-display:swap;src:url('../../../app/fonts/discord/journal.woff2') format('woff2')}
+
+.dns{position:relative;z-index:0;display:inline-block;max-width:100%;font-weight:700;font-synthesis:none}
+.dns-f3{font-family:'dns-sakura','gg sans',Arial,sans-serif;letter-spacing:.04em}
+.dns-f4{font-family:'dns-jellybean','gg sans',Arial,sans-serif}
+.dns-f6{font-family:'dns-modern','gg sans',Arial,sans-serif;letter-spacing:.01em}
+.dns-f7{font-family:'dns-medieval','gg sans',Arial,sans-serif;letter-spacing:.02em}
+.dns-f8{font-family:'dns-8bit','gg sans',Arial,sans-serif;letter-spacing:.02em}
+.dns-f10{font-family:'dns-vampyre','gg sans',Arial,sans-serif;letter-spacing:.01em}
+.dns-f11{font-family:'gg sans',Arial,sans-serif}
+.dns-f12{font-family:'dns-tempo','gg sans',Arial,sans-serif;letter-spacing:.03em}
+.dns-f13{font-family:'dns-monkey-bars','gg sans',Arial,sans-serif}
+.dns-f14{font-family:'dns-mainframe','gg sans',Arial,sans-serif;letter-spacing:.03em}
+.dns-f15{font-family:'dns-headbang','gg sans',Arial,sans-serif}
+.dns-f16{font-family:'dns-journal','gg sans',Arial,sans-serif}
+
+.dns-solid{color:var(--dns-main)}
+.dns-gradient{position:relative;background:linear-gradient(to bottom right,var(--dns-stops));background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.dns-neon{--dns-radius:calc(4px + .12em);position:relative;display:inline-block;paint-order:stroke fill;-webkit-text-stroke:calc(1px + .04em) var(--dns-neon-stroke);color:#fff;margin:calc(var(--dns-radius)*-1);padding:var(--dns-radius);text-shadow:0 0 var(--dns-radius) var(--dns-main)}
+.dns-toon{--dns-stroke:calc(1.6px + .04em);position:relative;display:inline-block;paint-order:stroke fill;-webkit-text-stroke:var(--dns-stroke) var(--dns-toon-stroke);color:var(--dns-toon-stroke);margin:0 calc(var(--dns-stroke)*-1) calc(var(--dns-stroke)*-1);padding:0 var(--dns-stroke) var(--dns-stroke)}
+.dns-toon::before{content:attr(data-name);position:absolute;inset:0;padding:0 var(--dns-stroke);background:linear-gradient(180deg,#fff 0,var(--dns-light2) 8%,var(--dns-light1) 15%,var(--dns-main) 25%,var(--dns-light2) 45%,var(--dns-main) 55%,#fff 75%,var(--dns-light2) 83%,var(--dns-light1) 90%,var(--dns-main) 100%);background-size:100% 400%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:0 transparent}
+.dns-pop{--dns-stroke:calc(1.2px + .04em);--dns-drop:.08em;position:relative;display:inline-block;vertical-align:top;paint-order:stroke fill;color:#fff;-webkit-text-stroke:var(--dns-stroke) var(--dns-dark2);margin-bottom:calc(var(--dns-stroke)*-1 - var(--dns-drop));margin-inline-start:calc(var(--dns-stroke)*-1);padding-bottom:calc(var(--dns-stroke) + var(--dns-drop));padding-inline-start:var(--dns-stroke)}
+.dns-pop::before{content:attr(data-name);position:absolute;top:0;bottom:calc(var(--dns-drop)*-1 - var(--dns-stroke));inset-inline-start:0;width:calc(100% - var(--dns-stroke));padding-inline-start:var(--dns-stroke);z-index:-1;color:var(--dns-main);-webkit-text-stroke:var(--dns-stroke) transparent;background:linear-gradient(to bottom left,var(--dns-light1) 0,var(--dns-light1) 6%,var(--dns-main) 20%,var(--dns-main) 50%,var(--dns-light1) 56%,var(--dns-main) 70%,var(--dns-main) 100%);background-position:100% 0;background-size:200% 200%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;transform:translate3d(0,var(--dns-drop),0)}
+
+@media (prefers-reduced-motion:no-preference){
+  .group:hover .dns-neon{animation:dns-neon 4s cubic-bezier(.24,.31,.36,.93) infinite}
+  .group:hover .dns-toon::before{animation:dns-toon 4s cubic-bezier(.44,.29,.48,1) infinite}
+  .group:hover .dns-pop{animation:dns-pop 4s cubic-bezier(.44,.29,.48,1) infinite}
+  .group:hover .dns-pop::before{animation:dns-pop-shadow 4s cubic-bezier(.44,.29,.48,1) infinite}
+}
+@keyframes dns-neon{0%,15%,18%,20%,23%,25%,50%{color:#fff}16%,22%,28%{color:hsl(from var(--dns-main) h calc(min(1,s)*((s*1.1) + 10)) 85)}51%,to{color:#fff}}
+@keyframes dns-toon{0%,5%{background-position:50% 0}55%,to{background-position:50% 100%}}
+@keyframes dns-pop{0%{transform:translateZ(0)}18%{transform:translate3d(0,-.05em,0)}35%{transform:translate3d(0,.08em,0)}50%,to{transform:translateZ(0)}}
+@keyframes dns-pop-shadow{0%{background-position:100% 0;transform:translate3d(0,.08em,0)}18%{transform:translate3d(0,.13em,0)}35%{transform:translateZ(0)}50%,to{background-position:0 100%;transform:translate3d(0,.08em,0)}}
