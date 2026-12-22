@@ -112,7 +112,7 @@ export function adminSetupIssue() {
   const key = process.env.ADMIN_API_KEY?.trim()
   const password = process.env.ADMIN_PASSWORD || ""
   const secret = process.env.ADMIN_SESSION_SECRET || ""
-  if (!key || password.length < 16 || password.length > 512 || secret.length < 32 ||
+  if (!key || password.length < 14 || password.length > 512 || secret.length < 32 ||
       secret.startsWith("cambia-") || new Set([key, password.trim(), secret.trim()]).size !== 3)
     return "Admin setup incomplete. Configure three separate secrets in the hosting settings."
   try {
@@ -126,7 +126,7 @@ export function adminSetupIssue() {
 export async function validateAdminKey(candidate: string) {
   const password = process.env.ADMIN_PASSWORD || ""
   const hash = (s: string) => createHash("sha256").update(s).digest()
-  if (password.length < 16 || password === process.env.ADMIN_API_KEY || !timingSafeEqual(hash(password), hash(candidate))) return { valid: false }
+  if (password.length < 14 || password === process.env.ADMIN_API_KEY || !timingSafeEqual(hash(password), hash(candidate))) return { valid: false }
   const result = await botFetch<{ valid: boolean }>("/validate-key", { method: "POST" })
   if (!result.valid) throw new Error("Bot rejected server credentials")
   return result
