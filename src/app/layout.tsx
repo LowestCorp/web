@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google"
+import localFont from "next/font/local"
 import "./globals.css"
 import { cn } from "@/lib/utils"
 import { Toaster } from "@/components/ui/toaster"
@@ -9,9 +9,18 @@ import { SiteProvider } from "@/components/site/settings"
 import { getSiteSettings } from "@/lib/site-settings"
 import { pageMeta } from "@/lib/meta"
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
-const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700"] })
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" })
+// Fuentes servidas desde el repositorio (src/app/fonts): el build ya no depende de Google Fonts.
+const inter = localFont({ src: "./fonts/inter-var.woff2", variable: "--font-sans", weight: "100 900", display: "swap" })
+const display = localFont({
+  src: [
+    { path: "./fonts/space-grotesk-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/space-grotesk-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/space-grotesk-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-display",
+  display: "swap",
+})
+const mono = localFont({ src: "./fonts/jetbrains-mono-var.woff2", variable: "--font-mono", weight: "100 800", display: "swap" })
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSiteSettings()
