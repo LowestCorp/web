@@ -36,7 +36,7 @@ function privateRequest(url: URL, init: RequestInit, cert: string): Promise<Resp
       res.on("end", () => {
         const status = res.statusCode ?? 502
         try {
-          let body = Buffer.concat(chunks)
+          let body: Buffer = Buffer.concat(chunks)
           if (res.headers["content-encoding"] === "gzip") body = gunzipSync(body)
           resolve(new Response(status === 204 || status === 205 || status === 304 ? null : body.toString("utf8"), { status }))
         } catch (error) { reject(error) }
