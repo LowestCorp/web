@@ -53,9 +53,9 @@ export function HomePage({ total, security, commands }: { total: number; securit
           <div className="absolute -right-48 -top-20 h-[440px] w-[440px] bg-[radial-gradient(closest-side,rgba(155,127,224,0.2),transparent)]" />
           <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)] opacity-40" />
           <div className="absolute -bottom-[340px] left-1/2 h-[480px] w-[900px] -translate-x-1/2 rounded-[50%] border-t border-white/10" />
-          <p className="relative text-[22px] font-medium tracking-tight text-white/65 md:text-[26px]">{subtitle === DEFAULT_SETTINGS.cta.subtitle ? m("default.cta.subtitle") : subtitle}</p>
+          <p className="relative text-[22px] font-medium tracking-tight text-white/65 md:text-[26px]">{subtitle.toLowerCase() === DEFAULT_SETTINGS.cta.subtitle.toLowerCase() ? m("default.cta.subtitle") : subtitle}</p>
           <h2 className="relative mt-1 font-display text-[26px] font-semibold tracking-tight md:text-[32px]">
-            <Fancy text={title === DEFAULT_SETTINGS.cta.title ? m("default.cta.title") : title} />
+            <Fancy text={title.toLowerCase() === DEFAULT_SETTINGS.cta.title.toLowerCase() ? m("default.cta.title") : title} />
           </h2>
           <div className="relative mt-9 flex justify-center">
             <a

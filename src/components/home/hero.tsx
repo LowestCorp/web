@@ -120,10 +120,10 @@ export function Hero({ fallbackCommands }: { fallbackCommands: number }) {
           </Link>}
         </div>
         <h1 className="font-display text-[44px] font-semibold leading-[1.08] tracking-tight md:text-[60px]">
-          <HeroTitle text={title === DEFAULT_SETTINGS.hero.title ? m("default.hero.title") : title} />
+          <HeroTitle text={title.toLowerCase() === DEFAULT_SETTINGS.hero.title.toLowerCase() ? m("default.hero.title") : title} />
         </h1>
         <p className="rise mt-6 max-w-md text-[15px] leading-relaxed text-white/55" style={delay(0.55)}>
-          {subtitle === DEFAULT_SETTINGS.hero.subtitle ? m("default.hero.subtitle") : subtitle}
+          {subtitle.toLowerCase() === DEFAULT_SETTINGS.hero.subtitle.toLowerCase() ? m("default.hero.subtitle") : subtitle}
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3 md:justify-start">
           <a
