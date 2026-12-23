@@ -4,7 +4,6 @@ import { useT } from "@/components/site/locale"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
-import { LanguageSelect } from "@/components/site/locale"
 import { createPortal } from "react-dom"
 import { Menu, X } from "lucide-react"
 
@@ -163,7 +162,6 @@ export function SiteHeader() {
               <a href={site.links.support} target="_blank" rel="noreferrer" className="rounded-full bg-white/[0.08] py-3 text-center text-sm font-medium text-white">
                 {t("common.support")}
               </a>
-              <LanguageSelect className="col-span-2 justify-self-center" />
               <Link href="/dashboard" onClick={() => setOpen(false)} className="col-span-2 flex items-center justify-center gap-2 rounded-full bg-[#3b3a87] py-3 text-sm font-medium text-white">
                 <DiscordIcon className="h-[18px] w-[18px]" /> {t("common.dashboard")}
               </Link>
