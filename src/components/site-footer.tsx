@@ -4,7 +4,6 @@ import { useT } from "@/components/site/locale"
 import { ArrowUp } from "lucide-react"
 
 import Link from "next/link"
-import { LanguageSelect } from "@/components/site/locale"
 import { Logo, useSite } from "@/components/site/settings"
 import { site as siteConfig } from "@/lib/site"
 import { useLive } from "@/lib/api/live"
@@ -90,7 +89,6 @@ export function SiteFooter() {
           <div className="mt-5">
             <StatusDot />
           </div>
-          <LanguageSelect className="mt-4" />
         </div>
         {columns.map(col => (
           <div key={col.title}>
