@@ -7995,7 +7995,7 @@
             "cfilter"
           ],
           "category": "config",
-          "description": "Chat filters: words, links, invites, spam, caps, mentions, spoilers, emoji, regex",
+          "description": "Chat filters: words, links, invites, spam, caps, mentions, spoilers, emoji, regex, scam images",
           "usage": "chatfilter <type> <on|off|add|remove|set|punish|exempt|unexempt|list> [value] | chatfilter list | chatfilter reset",
           "example": "chatfilter links add youtube.com",
           "parameters": [],

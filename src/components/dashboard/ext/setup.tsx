@@ -158,6 +158,7 @@ const FILTER_UI: Record<string, { label: ExtSetupKey; hint: ExtSetupKey; fields:
   emoji: { label: "filter.emoji", hint: "filter.emojiHint", fields: ["limit"], names: { limit: "filter.emojisAllowed" } },
   regex: { label: "filter.regex", hint: "filter.regexHint", fields: ["list"], names: { list: "filter.patterns" } },
   musicfiles: { label: "filter.musicfiles", hint: "filter.musicfilesHint", fields: [], names: {} },
+  scam: { label: "filter.scam", hint: "filter.scamHint", fields: [], names: {} },
 }
 // Same defaults the bot applies (core/filterScan.js).
 const DEFAULT_NUM = { limit: 5, percent: 70, min: 10, count: 5, seconds: 6 }
