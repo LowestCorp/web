@@ -76,7 +76,7 @@
 @keyframes track-progress { from { transform: scaleX(0.05); } to { transform: scaleX(1); } }
 
 /* Dotted ribbons between sections: the drawing slides one wave length. */
-.wave-drift { will-change: transform; animation: wave-drift 36s linear infinite; }
+.wave-drift { will-change: transform; animation: wave-drift 36s steps(720) infinite; }
 @keyframes wave-drift { to { transform: translateX(-50%); } }
 
 /* Reduced motion: soft fades only, everything stays visible. */

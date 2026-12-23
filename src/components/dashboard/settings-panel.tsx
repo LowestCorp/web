@@ -23,15 +23,21 @@ type Modules = {
   levels: Message
   starboard: { enabled: boolean; channelId: string | null; emoji: string; threshold: number; selfStar: boolean }
   antiraid: {
-    massJoin: { enabled: boolean; threshold: number; seconds: number }
-    accountAge: { enabled: boolean; days: number }
-    noAvatar: { enabled: boolean }
-    action: "kick" | "ban" | "timeout"
+    // Los campos opcionales solo llegan de un bot actualizado: sin ellos no se muestran ni se envían.
+    massJoin: { enabled: boolean; threshold: number; seconds: number; lock?: boolean; punish?: boolean; action?: RaidAction | null }
+    accountAge: { enabled: boolean; days: number; action?: RaidAction | null }
+    noAvatar: { enabled: boolean; action?: RaidAction | null }
+    honeypot?: { channelIds: string[]; punishments: Record<string, TrapAction> }
+    logOff?: string[]
+    action: RaidAction
     logChannel: string | null
   }
 }
+type RaidAction = "kick" | "ban" | "timeout"
+type TrapAction = "softban" | "ban" | "jail"
 type LogKind = "messages" | "members" | "moderation" | "voice" | "server"
 type Key = keyof Modules
+const RAID_LOGS = ["massjoin", "age", "avatar", "honeypot", "joinalert", "lockalert", "removalalert"]
 
 export type Settings = {
   id: string
@@ -74,7 +80,7 @@ export function isOn(key: Key, m: Modules) {
   const v = m[key]
   if (key === "autorole") return m.autorole.humans.length + m.autorole.bots.length > 0
   if (key === "logs") return Object.values(m.logs).some(Boolean)
-  if (key === "antiraid") return m.antiraid.massJoin.enabled || m.antiraid.accountAge.enabled || m.antiraid.noAvatar.enabled
+  if (key === "antiraid") return m.antiraid.massJoin.enabled || m.antiraid.accountAge.enabled || m.antiraid.noAvatar.enabled || !!m.antiraid.honeypot?.channelIds.length
   return (v as { enabled: boolean }).enabled
 }
 
@@ -157,6 +163,17 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
     <input type="number" className={`${input} w-24 text-center`} min={min} max={max} value={value} disabled={disabled} required
       onChange={e => onChange(Math.max(min, Math.min(max, Number(e.target.value) || min)))} />
 
+  const actions = <>
+    <option value="kick">{t("set.kick")}</option><option value="ban">{t("set.ban")}</option><option value="timeout">{t("set.timeout")}</option>
+  </>
+  /** Per-module punishment; "" means the general one. */
+  const ownAction = (value: RaidAction | null | undefined, onChange: (v: RaidAction | null) => void) =>
+    value !== undefined && <Field label={t("set.action")}>
+      <select className={input} value={value ?? ""} onChange={e => onChange((e.target.value || null) as RaidAction | null)}>
+        <option value="">{t("set.defaultAction")}</option>{actions}
+      </select>
+    </Field>
+
   function editor() {
     switch (tab) {
       case "general": return section === "Logging" ? <Field label={t("set.modLog")}>{channelSelect(draft.logs.moderation, moderation => set("logs", { moderation }), { optional: t("set.off") })}</Field> : <>
@@ -213,24 +230,52 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
           <div className="grid min-w-0 gap-5">
             <Field label={t("set.joins")}>{num(a.massJoin.threshold, 2, 100, threshold => set("antiraid", { massJoin: { ...a.massJoin, threshold } }), !a.massJoin.enabled)}</Field>
             <Field label={t("set.seconds")}>{num(a.massJoin.seconds, 3, 300, seconds => set("antiraid", { massJoin: { ...a.massJoin, seconds } }), !a.massJoin.enabled)}</Field>
+            {ownAction(a.massJoin.action, action => set("antiraid", { massJoin: { ...a.massJoin, action } }))}
           </div>
+          {a.massJoin.lock !== undefined && <Row title={t("set.raidLock")} hint={t("set.raidLockHint")}>
+            <Switch label={t("set.raidLock")} checked={a.massJoin.lock} onChange={lock => set("antiraid", { massJoin: { ...a.massJoin, lock } })} />
+          </Row>}
+          {a.massJoin.punish !== undefined && <Row title={t("set.raidPunish")} hint={t("set.raidPunishHint")}>
+            <Switch label={t("set.raidPunish")} checked={a.massJoin.punish} onChange={punish => set("antiraid", { massJoin: { ...a.massJoin, punish } })} />
+          </Row>}
           <Row title={t("set.newAccounts")} hint={t("set.newAccountsHint", { days: a.accountAge.days })}>
             <div className="flex items-center gap-3">
               {num(a.accountAge.days, 1, 365, days => set("antiraid", { accountAge: { ...a.accountAge, days } }), !a.accountAge.enabled)}
               <Switch label={t("set.newAccounts")} checked={a.accountAge.enabled} onChange={enabled => set("antiraid", { accountAge: { ...a.accountAge, enabled } })} />
             </div>
           </Row>
+          {ownAction(a.accountAge.action, action => set("antiraid", { accountAge: { ...a.accountAge, action } }))}
           <Row title={t("set.noAvatar")} hint={t("set.noAvatarHint")}>
-            <Switch label={t("set.noAvatar")} checked={a.noAvatar.enabled} onChange={enabled => set("antiraid", { noAvatar: { enabled } })} />
+            <Switch label={t("set.noAvatar")} checked={a.noAvatar.enabled} onChange={enabled => set("antiraid", { noAvatar: { ...a.noAvatar, enabled } })} />
           </Row>
+          {ownAction(a.noAvatar.action, action => set("antiraid", { noAvatar: { ...a.noAvatar, action } }))}
+          {a.honeypot && <div className="grid min-w-0 gap-5">
+            <Field label={`${t("set.honeypot")} (${a.honeypot.channelIds.length}/5)`}>
+              <MultiPick options={channels} value={a.honeypot.channelIds} max={5} empty={t("set.none")}
+                onChange={channelIds => set("antiraid", { honeypot: { channelIds, punishments: Object.fromEntries(channelIds.map(id => [id, a.honeypot!.punishments[id] ?? "softban"])) } })} />
+            </Field>
+            <p className="text-xs text-white/50">{t("set.honeypotHint")}</p>
+            {a.honeypot.channelIds.map(id => {
+              const name = `#${channels.find(c => c.id === id)?.name ?? id}`
+              return <Row key={id} title={name}>
+                <select aria-label={name} className={`${input} max-w-44`} value={a.honeypot!.punishments[id] ?? "softban"}
+                  onChange={e => set("antiraid", { honeypot: { ...a.honeypot!, punishments: { ...a.honeypot!.punishments, [id]: e.target.value as TrapAction } } })}>
+                  <option value="softban">{t("set.softban")}</option><option value="ban">{t("set.ban")}</option><option value="jail">{t("set.jail")}</option>
+                </select>
+              </Row>
+            })}
+          </div>}
           <div className="grid min-w-0 gap-5">
             <Field label={t("set.action")}>
-              <select className={input} value={a.action} onChange={e => set("antiraid", { action: e.target.value as Modules["antiraid"]["action"] })}>
-                <option value="kick">{t("set.kick")}</option><option value="ban">{t("set.ban")}</option><option value="timeout">{t("set.timeout")}</option>
-              </select>
+              <select className={input} value={a.action} onChange={e => set("antiraid", { action: e.target.value as RaidAction })}>{actions}</select>
             </Field>
             <Field label={t("set.logChannel")}>{channelSelect(a.logChannel, logChannel => set("antiraid", { logChannel }), { optional: t("set.none") })}</Field>
           </div>
+          {a.logOff && <Field label={t("set.logModules")}>
+            <MultiPick options={RAID_LOGS.map(id => ({ id, name: t(`set.raidLog.${id}`) }))} value={RAID_LOGS.filter(id => !a.logOff!.includes(id))} max={RAID_LOGS.length} empty={t("set.none")}
+              onChange={on => set("antiraid", { logOff: RAID_LOGS.filter(id => !on.includes(id)) })} />
+            <p className="mt-1 text-xs text-white/50">{t("set.logModulesHint")}</p>
+          </Field>}
         </>
       }
     }

@@ -178,13 +178,14 @@ export function reply(input: string, ctx: Context, pending: Pending | null): Rep
     const lines: string[] = []
     if (off) {
       a.massJoin.enabled = a.accountAge.enabled = a.noAvatar.enabled = false
+      if (a.honeypot) a.honeypot = { channelIds: [], punishments: {} }
       lines.push("All antiraid checks: off")
     } else {
       const join = n.match(/(\d+)\s*(?:joins?|members?|users?|miembros|entradas)\s*(?:in|within|en)\s*(\d+)\s*(?:s|sec\w*|seg\w*)/)
       const days = n.match(/(\d+)\s*(?:days?|dias?)/)
       const action = n.match(/\b(kick|ban|timeout)\b/)
-      if (join) { a.massJoin = { enabled: true, threshold: Math.min(100, Math.max(2, +join[1])), seconds: Math.min(300, Math.max(3, +join[2])) }; lines.push(`Mass joins: ${a.massJoin.threshold} in ${a.massJoin.seconds}s`) }
-      if (days) { a.accountAge = { enabled: true, days: Math.min(365, Math.max(1, +days[1])) }; lines.push(`Accounts younger than ${a.accountAge.days} days`) }
+      if (join) { a.massJoin = { ...a.massJoin, enabled: true, threshold: Math.min(100, Math.max(2, +join[1])), seconds: Math.min(300, Math.max(3, +join[2])) }; lines.push(`Mass joins: ${a.massJoin.threshold} in ${a.massJoin.seconds}s`) }
+      if (days) { a.accountAge = { ...a.accountAge, enabled: true, days: Math.min(365, Math.max(1, +days[1])) }; lines.push(`Accounts younger than ${a.accountAge.days} days`) }
       if (/\b(no avatar|default avatar|sin avatar|empty profile)\b/.test(n)) { a.noAvatar.enabled = true; lines.push("Accounts without an avatar") }
       if (action) { a.action = action[1] as typeof a.action; lines.push(`Action: ${a.action}`) }
       if (on && !join && !days && !a.massJoin.enabled && !a.accountAge.enabled && !a.noAvatar.enabled) {

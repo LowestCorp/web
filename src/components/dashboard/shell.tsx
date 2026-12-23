@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 import { GuildIcon, type Guild, type Identity } from "./account"
 import dynamic from "next/dynamic"
 import { SettingsPanel, isOn, tabs, type Key, type Modules, type Settings, type Tab } from "./settings-panel"
+import { loadActivity } from "./activity"
 import { ExtPanel, extTabs, isExtTab, type ExtTab } from "./ext"
 
 const Skeleton = () => <div className="h-64 animate-pulse rounded-2xl bg-white/[.04]" />
@@ -160,6 +161,12 @@ export function DashboardShell({ initialRange, guild, guilds, user, settings, er
     const { prefix, language, ...rest } = next
     setLive(s => s && { ...s, prefix, language: language && s.language ? language : s.language, modules: s.modules ? { ...s.modules, ...rest } : s.modules, welcome: rest.welcome ?? s.welcome })
   }
+  // Ask for the statistics while the overview chunk is still on its way.
+  useEffect(() => {
+    if (settings) loadActivity(guild.id, initialRange ?? "week").catch(() => {})
+    // Only on first load; the overview handles range changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guild.id])
   const select = (next: AnyTab) => { setTab(next); setMobile(false) }
   const current = allTabs.find(x => x.id === tab)
   const label = current && t(`tab.${current.id}`)
@@ -198,7 +205,7 @@ export function DashboardShell({ initialRange, guild, guilds, user, settings, er
       </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/[.05] bg-[#0a090c]/85 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/[.05] bg-[#0a090c]/95 px-4 sm:px-6">
           <button onClick={() => setMobile(true)} className="rounded-lg p-1.5 text-white/60 hover:text-white lg:hidden" aria-label={t("header.openMenu")}><Menu size={18} /></button>
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
             <span className="flex items-center gap-1.5 text-white/45"><Server size={14} /> {current && t(`group.${current.group}`)}</span>

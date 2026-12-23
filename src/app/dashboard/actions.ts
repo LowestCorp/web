@@ -2,7 +2,7 @@
 
 import { z } from "zod"
 import { revalidatePath } from "next/cache"
-import { botFetch } from "@/lib/admin/bot"
+import { botFetch, BotResponseError } from "@/lib/admin/bot"
 import { getFreshSession } from "@/lib/dashboard/session"
 
 const id = z.string().regex(/^\d{17,20}$/)
@@ -26,7 +26,9 @@ export async function saveSettings(guildId: string, changes: unknown) {
     })
     revalidatePath(`/dashboard/${guildId}`)
     return null
-  } catch {
+  } catch (error) {
+    // The bot explains what it rejected (e.g. "Invalid logs settings").
+    if (error instanceof BotResponseError && error.status === 400) return error.message
     return "Couldn’t save changes. Check your permissions and the bot connection."
   }
 }

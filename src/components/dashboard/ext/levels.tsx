@@ -160,7 +160,7 @@ function Booster({ data, save }: { data: Data; save: SaveFn }) {
       <Field label="Place roles under"><RoleSelect assignable optional="Default" roles={data.meta.roles} value={s.draft.baseRoleId} onChange={baseRoleId => set({ baseRoleId })} /></Field>
       <Field label="Role given to every booster"><RoleSelect assignable optional="None" roles={data.meta.roles} value={s.draft.awardRoleId} onChange={awardRoleId => set({ awardRoleId })} /></Field>
     </div>
-    <Field label="Role limit" hint="0 = unlimited"><Num wide value={s.draft.limit} min={0} max={50} onChange={limit => set({ limit })} /></Field>
+    <Field label="Role limit" hint="0 = unlimited"><Num wide value={s.draft.limit} min={0} max={250} onChange={limit => set({ limit })} /></Field>
     <Field label="Blocked words in role names"><LineList value={s.draft.blockedWords} max={50} itemMax={32} onChange={blockedWords => set({ blockedWords })} /></Field>
   </Form>
 }

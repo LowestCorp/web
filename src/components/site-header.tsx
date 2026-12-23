@@ -50,7 +50,7 @@ export function SiteHeader() {
           <span className="sr-only">{site.name}</span>
         </Link>
 
-        <nav className="hidden items-center gap-0.5 rounded-full border border-white/[0.07] bg-white/[0.03] p-1 backdrop-blur md:flex">
+        <nav className="hidden items-center gap-0.5 rounded-full border border-white/[0.07] bg-white/[0.03] p-1 md:flex">
           {headerNav.map(item => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`)
             // Docs vive en Mintlify (docs.lowest.pro): enlace normal.

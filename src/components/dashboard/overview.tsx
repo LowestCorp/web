@@ -6,6 +6,7 @@ import { motion } from "framer-motion"
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { cn } from "@/lib/utils"
 import type { Guild, Identity } from "./account"
+import { loadActivity } from "./activity"
 
 type Range = "day" | "week" | "month" | "year"
 type Totals = { messages: number; reactions: number; voiceHours: number; communicators: number }
@@ -145,8 +146,7 @@ export function Overview({ guild, user, initialRange }: { initialRange?: string;
   useEffect(() => {
     let cancelled = false
     setFailed(false)
-    fetch(`/dashboard/${guild.id}/activity?range=${range}`, { cache: "no-store" })
-      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+    loadActivity<Report>(guild.id, range)
       .then(d => !cancelled && setData(d))
       .catch(() => !cancelled && setFailed(true))
     return () => { cancelled = true }

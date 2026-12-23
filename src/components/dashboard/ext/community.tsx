@@ -72,7 +72,7 @@ export function CommunityData({ guildId }: { guildId: string }) {
   const [msg, setMsg] = useState<string | null>(null)
   if (!data) return <Loading error={error} retry={reload} />
   return <Page title="Tags and reminders" hint="Tags can be edited here. Reminders and highlights belong to members, so they are read-only.">
-    <Card title={`Tags (${data.tags.length}/200)`} hint="Members use them with the tag command.">
+    <Card title={`Tags (${data.tags.length}/100)`} hint="Members use them with the tag command.">
       {data.tags.map(t => <div key={t.name} className="flex items-start justify-between gap-3 rounded-xl border border-white/[.06] p-3">
         <div className="min-w-0"><p className="font-mono text-sm">{t.name} <span className="text-xs text-white/40">· {t.uses} uses</span></p><p className="line-clamp-2 whitespace-pre-wrap break-words text-sm text-white/60">{t.content}</p></div>
         <div className="flex gap-2">

@@ -19,7 +19,7 @@ export function Music({ guildId }: { guildId: string }) {
   const { data, error, reload, save, act } = useSection<Data>(guildId, "music")
   // El panel "Now playing" se refresca solo mientras esta abierto.
   useEffect(() => {
-    const t = setInterval(() => { void reload() }, 15000)
+    const t = setInterval(() => { if (!document.hidden) void reload().catch(() => {}) }, 15000)
     return () => clearInterval(t)
   }, [reload])
   if (!data) return <Loading error={error} retry={reload} />

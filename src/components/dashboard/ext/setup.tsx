@@ -8,7 +8,7 @@ import {
 } from "./ui"
 
 type Access = { kind: "command" | "module"; target: string; disabled: boolean; allowRoles: string[]; denyRoles: string[]; allowChannels: string[]; denyChannels: string[] }
-type Filter = { enabled?: boolean; punish?: number; list?: string[]; whitelist?: string[]; limit?: number; percent?: number; count?: number; seconds?: number; exemptRoles?: string[]; exemptChannels?: string[] }
+type Filter = { enabled?: boolean; punish?: number; list?: string[]; whitelist?: string[]; limit?: number; percent?: number; min?: number; count?: number; seconds?: number; exemptRoles?: string[]; exemptChannels?: string[] }
 type Settings = {
   settings: { deleteInvoker: boolean; quietDenied: boolean }
   staffRoles: string[]
@@ -99,7 +99,7 @@ function Aliases({ data, save }: { data: Data; save: SaveFn }) {
   return <Form title="Aliases" hint="Prefix shortcuts for this server. The command can include arguments." state={s}>
     {s.draft.map((a, i) => <div key={i} className="flex flex-wrap items-center gap-3">
       <input className={`${input} w-36 font-mono`} placeholder="alias" maxLength={32} value={a.alias} onChange={e => s.set(x => patchAt(x, i, { alias: e.target.value.toLowerCase() }))} />
-      <input className={`${input} min-w-48 flex-1 font-mono`} placeholder="command and arguments" maxLength={100} value={a.command} onChange={e => s.set(x => patchAt(x, i, { command: e.target.value }))} />
+      <input className={`${input} min-w-48 flex-1 font-mono`} placeholder="command and arguments" maxLength={200} value={a.command} onChange={e => s.set(x => patchAt(x, i, { command: e.target.value }))} />
       <button type="button" className={btn} aria-label="Remove" onClick={() => s.set(x => remove(x, i))}><Trash2 size={14} /></button>
     </div>)}
     {s.draft.length === 0 && <p className="text-sm text-white/50">No aliases.</p>}
@@ -133,19 +133,21 @@ function Disabled({ data, save }: { data: Data; save: SaveFn }) {
 }
 
 /* ---------------- Filters ---------------- */
-const FILTER_UI: Record<string, { label: string; hint: string; fields: ("list" | "whitelist" | "limit" | "percent" | "count" | "seconds")[]; names: Partial<Record<string, string>> }> = {
+const FILTER_UI: Record<string, { label: string; hint: string; fields: ("list" | "whitelist" | "limit" | "percent" | "min" | "count" | "seconds")[]; names: Partial<Record<string, string>> }> = {
   words: { label: "Bad words", hint: "Delete messages with blocked words.", fields: ["list"], names: { list: "Blocked words" } },
-  links: { label: "Links", hint: "Block links, except allowed domains.", fields: ["list", "whitelist"], names: { list: "Blocked domains (empty = all links)", whitelist: "Allowed domains" } },
-  invites: { label: "Invites", hint: "Block Discord invites.", fields: ["whitelist"], names: { whitelist: "Allowed servers or codes" } },
+  links: { label: "Links", hint: "Block links, except allowed domains.", fields: ["whitelist"], names: { whitelist: "Allowed domains" } },
+  invites: { label: "Invites", hint: "Block Discord invites.", fields: [], names: {} },
   spam: { label: "Spam", hint: "Too many messages too fast.", fields: ["count", "seconds"], names: { count: "Messages", seconds: "Within seconds" } },
-  caps: { label: "Caps", hint: "Messages written in capitals.", fields: ["percent", "limit"], names: { percent: "Capitals (%)", limit: "Minimum length" } },
+  caps: { label: "Caps", hint: "Messages written in capitals.", fields: ["percent", "min"], names: { percent: "Capitals (%)", min: "Minimum length" } },
   massmention: { label: "Mass mentions", hint: "Too many mentions in a message.", fields: ["limit"], names: { limit: "Mentions allowed" } },
   spoilers: { label: "Spoilers", hint: "Too many spoilers in a message.", fields: ["limit"], names: { limit: "Spoilers allowed" } },
   emoji: { label: "Emoji spam", hint: "Too many emojis in a message.", fields: ["limit"], names: { limit: "Emojis allowed" } },
   regex: { label: "Regex", hint: "Block messages that match a pattern.", fields: ["list"], names: { list: "Patterns" } },
   musicfiles: { label: "Music files", hint: "Block audio file uploads.", fields: [], names: {} },
 }
-const DEFAULT_NUM = { limit: 5, percent: 70, count: 5, seconds: 5 }
+// Same defaults the bot applies (core/filterScan.js).
+const DEFAULT_NUM = { limit: 5, percent: 70, min: 10, count: 5, seconds: 6 }
+const DEFAULT_LIMIT: Partial<Record<string, number>> = { spoilers: 3, emoji: 10 }
 
 export function SetupFilters({ guildId }: { guildId: string }) {
   const { data, error, reload, save } = useSetup(guildId)
@@ -160,7 +162,7 @@ function FiltersForm({ data, save }: { data: Data; save: SaveFn }) {
     const out: Filter = { enabled: Boolean(f.enabled), punish: f.punish ?? 0, exemptRoles: f.exemptRoles ?? [], exemptChannels: f.exemptChannels ?? [] }
     for (const k of ui?.fields ?? []) {
       if (k === "list" || k === "whitelist") out[k] = f[k] ?? []
-      else out[k] = f[k] ?? DEFAULT_NUM[k]
+      else out[k] = f[k] ?? (k === "limit" ? DEFAULT_LIMIT[id] : undefined) ?? DEFAULT_NUM[k]
     }
     return [id, out]
   }))
@@ -316,7 +318,7 @@ function Extras({ data, act }: { data: Data; act: ActFn }) {
       <Field label="Remove roles"><MultiPick options={roles(data.meta)} value={rem} max={10} empty="No roles." onChange={setRem} /></Field>
     </div>
     <button type="button" className={btnPrimary} disabled={!trigger.trim()} onClick={async () => {
-      const err = await act("autoresponderSave", { trigger, addRoles: add, removeRoles: rem, channels: [] })
+      const err = await act("autoresponderSave", { trigger, addRoles: add, removeRoles: rem })
       setError(err); if (!err) { setTrigger(""); setAdd([]); setRem([]) }
     }}>Save extra</button>
     {error && <p className="text-sm text-rose-300">{error}</p>}

@@ -235,27 +235,31 @@ body[data-not-found] .site-footer {
 
 /* Page backgrounds: soft glows that drift (transform only, no filters). */
 .bg-fade { animation: bg-fade 1s ease-out both; }
+/* The gradient is drawn at a quarter of its size and scaled up: same soft light, 16x less texture. */
 .bg-glow {
   position: absolute;
-  width: 70vmax;
-  height: 70vmax;
+  width: 17.5vmax;
+  height: 17.5vmax;
+  margin: 26.25vmax;
   border-radius: 50%;
   will-change: transform;
   background: radial-gradient(closest-side, rgba(124, 92, 191, var(--glow, 0.2)), transparent);
-  animation: bg-drift 26s ease-in-out infinite alternate;
+  transform: scale(4);
+  /* ~4 updates a second: it drifts a few pixels per second */
+  animation: bg-drift 26s steps(104) infinite alternate;
 }
 .bg-glow-left { left: -42vmax; top: calc(50% - 35vmax); --glow: 0.26; }
 .bg-glow-right { right: -46vmax; top: calc(55% - 35vmax); --glow: 0.18; animation-duration: 34s; animation-direction: alternate-reverse; }
 .bg-glow-top { left: calc(50% - 35vmax); top: -48vmax; --glow: 0.2; animation-duration: 30s; }
 .bg-glow-corner { right: -38vmax; bottom: -42vmax; --glow: 0.13; animation-duration: 40s; animation-direction: alternate-reverse; }
 @keyframes bg-fade { from { opacity: 0; } }
-@keyframes bg-drift { from { transform: translate3d(-3vmax, -2vmax, 0) scale(0.94); } to { transform: translate3d(5vmax, 4vmax, 0) scale(1.08); } }
+@keyframes bg-drift { from { transform: translate3d(-3vmax, -2vmax, 0) scale(3.76); } to { transform: translate3d(5vmax, 4vmax, 0) scale(4.32); } }
 @media (prefers-reduced-motion: reduce) { .bg-fade, .bg-glow { animation: none; } }
 
 /* Home stars: two layers painted once, drifting and twinkling out of phase. */
-.stars { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform, opacity; animation: stars-drift 40s ease-in-out infinite alternate, stars-twinkle 5s ease-in-out infinite; }
+.stars { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform, opacity; animation: stars-drift 40s steps(80) infinite alternate, stars-twinkle 5s steps(10) infinite; }
 .stars-b { animation-duration: 56s, 7s; animation-direction: alternate-reverse, normal; animation-delay: 0s, -3.5s; }
-.scene[data-off] .stars { animation-play-state: paused; }
+[data-off] .stars, [data-off] .bg-glow { animation-play-state: paused; }
 @keyframes stars-drift { from { transform: translate3d(0, 14px, 0); } to { transform: translate3d(0, -26px, 0); } }
 @keyframes stars-twinkle { 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .stars { animation: none; } }

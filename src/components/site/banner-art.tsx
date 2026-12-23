@@ -105,14 +105,16 @@ function halloweenEdge() {
 const tile = (body: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'>${body}</svg>`)}")`
 
-const EDGES: Record<BannerTheme, string> = { normal: tile(normalEdge()), christmas: tile(snowEdge()), halloween: tile(halloweenEdge()) }
+// Built the first time a theme is shown, not on every page load.
+const BUILD: Record<BannerTheme, () => string> = { normal: normalEdge, christmas: snowEdge, halloween: halloweenEdge }
+const EDGES: Partial<Record<BannerTheme, string>> = {}
 
 export function Edge({ theme }: { theme: BannerTheme }) {
   return (
     <span
       aria-hidden
       className="pointer-events-none absolute inset-x-0 bottom-0 h-4"
-      style={{ backgroundImage: EDGES[theme], backgroundSize: `${W}px ${H}px`, backgroundRepeat: "repeat-x", backgroundPosition: "-260px 0" }}
+      style={{ backgroundImage: (EDGES[theme] ??= tile(BUILD[theme]())), backgroundSize: `${W}px ${H}px`, backgroundRepeat: "repeat-x", backgroundPosition: "-260px 0" }}
     />
   )
 }
@@ -300,23 +302,23 @@ export function Particles({ theme }: { theme: BannerTheme }) {
       }
     }
 
-    // ~30 fps is enough for slow particles
+    // ~20 fps is enough for slow particles
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop)
-      if (now - last < 32) return
-      const dt = Math.min((now - last) / 1000 || 0, 0.05)
+      if (now - last < 48) return
+      const dt = Math.min((now - last) / 1000 || 0, 0.08)
       last = now
       paint(now / 1000, dt)
     }
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       w = canvas.clientWidth
       h = canvas.clientHeight
       canvas.width = w * dpr
       canvas.height = h * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      items = Array.from({ length: Math.max(12, Math.round(w / 34)) }, (_, i) => make(i))
+      items = Array.from({ length: Math.max(9, Math.round(w / 48)) }, (_, i) => make(i))
       if (reduce) paint(0, 0)
     }
 

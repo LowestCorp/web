@@ -9,7 +9,7 @@ import "./home.css"
  * A block of the home page. While it is off screen its CSS animations are paused;
  * `lazy` blocks (below the fold) are also skipped by layout and paint until they get close.
  */
-export function Scene({ lazy, children }: { lazy?: boolean; children: React.ReactNode }) {
+export function Scene({ lazy, height, children }: { lazy?: boolean; height?: number; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = ref.current!
@@ -17,7 +17,7 @@ export function Scene({ lazy, children }: { lazy?: boolean; children: React.Reac
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
-  return <div ref={ref} className={cn("scene", lazy && "scene-lazy")}>{children}</div>
+  return <div ref={ref} className={cn("scene", lazy && "scene-lazy")} style={height ? { containIntrinsicSize: `auto ${height}px` } : undefined}>{children}</div>
 }
 
 /** True while `ref` is on screen and motion is allowed: gate for timers that move things. */

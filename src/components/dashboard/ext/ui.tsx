@@ -43,14 +43,19 @@ async function saveProfile<T>(guildId: string, changes: unknown): Promise<Result
   return send(patch)
 }
 
+const seen = new Map<string, unknown>()
+
 /** Carga una seccion del bot y expone guardar / ejecutar accion. Cada respuesta del bot trae el estado completo. */
 export function useSection<T extends Base>(guildId: string, section: string) {
-  const [data, setData] = useState<T | null>(null)
+  // Revisiting a section paints what was last seen at once, then refreshes it from the bot.
+  const key = `${guildId}:${section}`
+  const [data, update] = useState<T | null>(() => (seen.get(key) as T | undefined) ?? null)
   const [error, setError] = useState<string | null>(null)
+  const setData = useCallback((value: T) => { seen.set(key, value); update(value) }, [key])
   const reload = useCallback(async () => {
     const res = await loadSection<T>(guildId, section)
     if (res.ok) { setData(res.data); setError(null) } else setError(res.error)
-  }, [guildId, section])
+  }, [guildId, section, setData])
   useEffect(() => {
     let live = true
     loadSection<T>(guildId, section).then(res => {
@@ -58,7 +63,7 @@ export function useSection<T extends Base>(guildId: string, section: string) {
       if (res.ok) setData(res.data); else setError(res.error)
     }).catch(() => live && setError("Connection interrupted. Please try again."))
     return () => { live = false }
-  }, [guildId, section])
+  }, [guildId, section, setData])
   /** Devuelve null si todo fue bien, o el mensaje de error. */
   const save = useCallback(async (changes: unknown) => {
     try {
@@ -68,14 +73,14 @@ export function useSection<T extends Base>(guildId: string, section: string) {
       if (res.ok) { setData(res.data); return null }
       return res.error
     } catch { return "Connection interrupted. Please try again." }
-  }, [guildId, section])
+  }, [guildId, section, setData])
   const act = useCallback(async (action: string, body: unknown = {}) => {
     try {
       const res = await runSectionAction<T & { result?: unknown }>(guildId, section, action, body)
       if (res.ok) { setData(res.data); return null }
       return res.error
     } catch { return "Connection interrupted. Please try again." }
-  }, [guildId, section])
+  }, [guildId, section, setData])
   return { data, error, reload, save, act }
 }
 

@@ -69,7 +69,7 @@ export function SiteFooter() {
   const columns = columnsFor(site)
   const t = useT()
   return (
-    <footer className="site-footer relative z-10 mt-24 border-t border-white/[0.06] bg-[#08070c]/80 backdrop-blur">
+    <footer className="site-footer relative z-10 mt-24 border-t border-white/[0.06] bg-[#08070c]/95">
       <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 md:grid-cols-4">
         <button
           aria-label={t("footer.top")}

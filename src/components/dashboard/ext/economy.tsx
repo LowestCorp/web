@@ -42,7 +42,7 @@ function Shop({ data, act }: { data: Data; act: (a: string, b?: unknown) => Prom
   const [item, setItem] = useState(blank)
   const [msg, setMsg] = useState<string | null>(null)
   const set = (p: Partial<typeof blank>) => setItem(x => ({ ...x, ...p }))
-  return <Card title={`Shop (${data.shop.length}/50)`} hint="Items members buy with the server currency. An item can give a role.">
+  return <Card title={`Shop (${data.shop.length}/25)`} hint="Items members buy with the server currency. An item can give a role.">
     {data.shop.length === 0 && <p className="text-sm text-white/50">The shop is empty.</p>}
     {data.shop.map(i => <div key={i.itemId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[.06] p-3">
       <div className="min-w-0">

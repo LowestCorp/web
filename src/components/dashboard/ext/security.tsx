@@ -108,7 +108,7 @@ function Staff({ data, save }: { data: Data; save: SaveFn }) {
 
 function Topics({ data, save }: { data: Data; save: SaveFn }) {
   const flat = data.topics.flatMap(p => p.options.map(o => ({ panelId: p.panelId, panel: p.name, ...o })))
-  const s = useDraft(flat, v => save({ topics: v.map(({ panelId, optionId, label, description, emoji }) => ({ panelId, optionId, label, description: description || null, emoji: emoji || null })) }))
+  const s = useDraft(flat, v => save({ topics: v.filter((t, i) => JSON.stringify(t) !== JSON.stringify(flat[i])).map(({ panelId, optionId, label, description, emoji }) => ({ panelId, optionId, label, description: description || null, emoji: emoji || null })) }))
   const set = (i: number, p: Partial<(typeof flat)[number]>) => s.set(x => x.map((y, j) => (j === i ? { ...y, ...p } : y)))
   return <Form title="Topics" hint="Rename the options people pick when they open a ticket." state={s}>
     {s.draft.length === 0 && <p className="text-sm text-white/50">No ticket panels yet.</p>}

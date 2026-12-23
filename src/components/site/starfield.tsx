@@ -18,7 +18,7 @@ export function Starfield({ density = 0.00006 }: { density?: number }) {
       // Mobile browsers fire "resize" while scrolling: only repaint when the width changes.
       if (Math.abs(w - width) < 2) return
       width = w
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       for (const canvas of layers) {
         const ctx = canvas.getContext("2d")!
         canvas.width = w * dpr
