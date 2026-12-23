@@ -216,9 +216,7 @@ export const es: Dictionary = {
   "prefix.label": "Los comandos con prefijo terminan",
   "banner.more": "Saber más",
   "banner.day": "Queda {count} día",
-  "banner.days": "Quedan {count} días",
-  "banner.short": "{count} d",
-  "banner.dismiss": "Cerrar anuncio",
+  "banner.days": "Quedan {count} días",  "banner.dismiss": "Cerrar anuncio",
   "status.serverId": "ID del servidor",
   "status.serverIdHelp": "En Discord, activa el Modo desarrollador, haz clic derecho en tu servidor y elige Copiar ID del servidor.",
 }

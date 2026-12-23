@@ -6,10 +6,11 @@ import { Starfield } from "./starfield"
  */
 export function SiteBackground({ home }: { home: boolean }) {
   return home ? (
-    <div aria-hidden className="bg-fade pointer-events-none absolute inset-x-0 top-0 -z-10 h-screen min-h-[640px] overflow-hidden [mask-image:linear-gradient(black_70%,transparent)]">
+    <div aria-hidden className="bg-fade pointer-events-none absolute inset-x-0 top-0 -z-10 h-screen min-h-[640px] overflow-hidden">
       <span className="bg-glow bg-glow-left" />
       <span className="bg-glow bg-glow-right" />
       <Starfield />
+      <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-b from-transparent to-[#07060b]" />
     </div>
   ) : (
     <div aria-hidden className="bg-fade pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-gradient-to-b from-[#110d1c] via-[#0a0810] to-[#07060b]">

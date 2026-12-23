@@ -23,9 +23,14 @@ export function SectionHeading({ icon, title, subtitle }: { icon: React.ReactNod
   const parts = title.split(/(\*[^*]+\*)/g)
   return (
     <Reveal className="flex flex-col items-center text-center">
-      <div className="relative grid h-14 w-14 place-items-center rounded-full border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] text-brand-200 shadow-[0_0_40px_-8px_rgba(124,92,191,0.6)]">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.5 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.12 }}
+        className="relative grid h-14 w-14 place-items-center rounded-full border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] text-brand-200 shadow-[0_0_40px_-8px_rgba(124,92,191,0.6)]">
         {icon}
-      </div>
+      </motion.div>
       <h2 className="mt-6 font-display text-3xl font-semibold tracking-tight md:text-[40px]">
         {parts.map((p, i) =>
           p.startsWith("*") ? (

@@ -9,7 +9,7 @@ import { Announcement, compact, useLive } from "@/lib/api/live"
 import { Counter } from "@/components/home/counter"
 import { SiteEditor } from "@/components/admin/site-editor"
 import { BannerView } from "@/components/site/banner"
-import { BANNER_THEMES, type BannerTheme, safeLink } from "@/lib/banner"
+import { BANNER_TEXT_MAX, BANNER_THEMES, type BannerTheme, normalizeTheme, safeLink } from "@/lib/banner"
 import {
   createOutage,
   deleteOutage,
@@ -29,7 +29,7 @@ const KINDS: { id: Kind; label: string; icon: typeof Megaphone }[] = [
   { id: "incident", label: "Incident", icon: TriangleAlert },
 ]
 const STATUSES: Status[] = ["investigating", "identified", "monitoring", "resolved"]
-const empty = { title: "", description: "", kind: "announcement" as Kind, status: "investigating" as Status, banner: true, link: "", components: "", theme: "default" as BannerTheme, highlight: "", deadline: "", buttonText: "" }
+const empty = { title: "", description: "", kind: "announcement" as Kind, status: "investigating" as Status, banner: true, link: "", components: "", theme: "normal" as BannerTheme, bannerText: "", highlight: "", deadline: "", buttonText: "" }
 
 function LiveStats() {
   const { data } = useLive()
@@ -147,6 +147,7 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
       banner: form.banner,
       link: form.link.trim() || null,
       theme: form.theme,
+      bannerText: form.bannerText.trim() || null,
       highlight: form.highlight.trim() || null,
       deadline: form.deadline || null,
       buttonText: form.buttonText.trim() || null,
@@ -226,8 +227,7 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
                 preview
                 banner={{
                   title: form.title || "Your title",
-                  description: form.description || "Your announcement text",
-                  kind: form.kind,
+                  bannerText: form.bannerText,
                   link: form.link,
                   theme: form.theme,
                   highlight: form.highlight,
@@ -278,7 +278,14 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
                 {hasStatus && (
                   <input className={field} placeholder="Affected (comma separated): music, api, shard 3" value={form.components} onChange={e => setForm(f => ({ ...f, components: e.target.value }))} />
                 )}
-                <input className={field} placeholder="Highlight in the text (comma separated phrases)" maxLength={300} value={form.highlight} onChange={e => setForm(f => ({ ...f, highlight: e.target.value }))} />
+                <label className="block text-xs text-white/45">
+                  <span className="flex justify-between">
+                    Banner text (one short line)
+                    <span className="tabular-nums">{form.bannerText.length}/{BANNER_TEXT_MAX}</span>
+                  </span>
+                  <input className={cn(field, "mt-1.5 text-white")} placeholder="Shown in the banner next to the title" maxLength={BANNER_TEXT_MAX} value={form.bannerText} onChange={e => setForm(f => ({ ...f, bannerText: e.target.value }))} />
+                </label>
+                <input className={field} placeholder="Highlight in the banner text (comma separated phrases)" maxLength={300} value={form.highlight} onChange={e => setForm(f => ({ ...f, highlight: e.target.value }))} />
                 <div role="group" aria-label="Banner theme" className="flex flex-wrap gap-1.5">
                   {BANNER_THEMES.map(t => (
                     <button
@@ -342,7 +349,8 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
                           banner: Boolean(a.banner),
                           link: a.link || "",
                           components: (a.affectedComponents || []).join(", "),
-                          theme: a.theme || "default",
+                          theme: normalizeTheme(a.theme),
+                          bannerText: a.bannerText || "",
                           highlight: a.highlight || "",
                           deadline: a.deadline || "",
                           buttonText: a.buttonText || "",

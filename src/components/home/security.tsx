@@ -3,6 +3,7 @@
 import { motion } from "framer-motion"
 import { AtSign, EyeOff, KeyRound, Link2, Lock, Mail, UserRound } from "lucide-react"
 import { SectionHeading } from "@/components/site/reveal"
+import { cn } from "@/lib/utils"
 import { Card, CardText, MorePill } from "./bits"
 
 /** Filtros: nodos conectados por líneas que se dibujan. */
@@ -29,28 +30,12 @@ function FilterGraph() {
             transition={{ duration: 1.2, delay: 0.2 + i * 0.2 }}
           />
         ))}
-        <motion.circle
-          r="3"
-          fill="#c4b5fd"
-          animate={{ offsetDistance: ["0%", "100%"] }}
-          style={{ offsetPath: "path('M110 52 H170 V100')" }}
-          transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.circle
-          r="3"
-          fill="#c4b5fd"
-          animate={{ offsetDistance: ["0%", "100%"] }}
-          style={{ offsetPath: "path('M250 176 V130 H170 V100')" }}
-          transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
-        />
+        <circle className="flow-a" cx="110" cy="52" r="3" fill="#c4b5fd" />
+        <circle className="flow-b" cx="250" cy="176" r="3" fill="#c4b5fd" />
       </svg>
-      <motion.div
-        className="absolute left-[150px] top-[80px] grid h-10 w-10 place-items-center rounded-xl border border-brand-300/30 bg-brand-500/20 text-brand-100 shadow-[0_0_30px_rgba(124,92,191,0.6)]"
-        animate={{ scale: [1, 1.08, 1] }}
-        transition={{ duration: 2.4, repeat: Infinity }}
-      >
+      <div className="pulse-soft absolute left-[150px] top-[80px] grid h-10 w-10 place-items-center rounded-xl border border-brand-300/30 bg-brand-500/20 text-brand-100 shadow-[0_0_30px_rgba(124,92,191,0.6)]">
         <Lock className="h-4 w-4" />
-      </motion.div>
+      </div>
       {nodes.map((n, i) => (
         <motion.div
           key={n.label}
@@ -71,22 +56,14 @@ function FilterGraph() {
 function Shield() {
   return (
     <div className="relative mx-auto grid h-[220px] place-items-center">
-      <div className="absolute h-40 w-40 rounded-full bg-brand-500/20 blur-3xl" />
+      <div className="absolute h-64 w-64 rounded-full bg-[radial-gradient(closest-side,rgba(124,92,191,0.3),transparent)]" />
       <svg viewBox="0 0 120 120" className="absolute h-44 w-44 text-white/10">
         <rect x="10" y="10" width="100" height="100" fill="none" stroke="currentColor" strokeDasharray="3 4" />
       </svg>
-      <motion.div
-        animate={{ y: [0, -6, 0], rotate: [0, 1.5, 0] }}
-        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-        className="relative grid h-32 w-28 place-items-center bg-gradient-to-b from-brand-300 to-brand-700 [clip-path:path('M56_0L112_18V64C112_98_84_118_56_128C28_118_0_98_0_64V18Z')]"
-      >
+      <div className="float-shield relative grid h-32 w-28 place-items-center bg-gradient-to-b from-brand-300 to-brand-700 [clip-path:path('M56_0L112_18V64C112_98_84_118_56_128C28_118_0_98_0_64V18Z')]">
         <KeyRound className="h-10 w-10 -rotate-45 text-[#1a1428]" />
-        <motion.div
-          className="absolute inset-x-0 h-8 bg-gradient-to-b from-transparent via-white/40 to-transparent"
-          animate={{ top: ["-20%", "110%"] }}
-          transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut", repeatDelay: 1 }}
-        />
-      </motion.div>
+        <div className="sweep-y absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-transparent via-white/40 to-transparent" />
+      </div>
     </div>
   )
 }
@@ -103,18 +80,12 @@ function Radar() {
       {[1, 0.75, 0.5, 0.25].map(s => (
         <div key={s} className="absolute inset-0 m-auto rounded-full border border-white/[0.07]" style={{ width: `${s * 100}%`, height: `${s * 100}%` }} />
       ))}
-      <motion.div
-        className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,rgba(155,127,224,0.35),transparent_25%)]"
-        animate={{ rotate: 360 }}
-        transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-      />
+      <div className="spin absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,rgba(155,127,224,0.35),transparent_25%)]" />
       {dots.map((d, i) => (
-        <motion.span
+        <span
           key={i}
-          className={d.bad ? "absolute h-2.5 w-2.5 rounded-full bg-rose-500 shadow-[0_0_12px_#f43f5e]" : "absolute h-2 w-2 rounded-full bg-brand-100"}
-          style={{ left: d.x, top: d.y }}
-          animate={{ opacity: [0.2, 1, 0.2] }}
-          transition={{ duration: 4, repeat: Infinity, delay: i * 0.9 }}
+          className={cn("blip absolute rounded-full", d.bad ? "h-2.5 w-2.5 bg-rose-500 shadow-[0_0_12px_#f43f5e]" : "h-2 w-2 bg-brand-100")}
+          style={{ left: d.x, top: d.y, animationDelay: `${i * 0.9}s` }}
         />
       ))}
     </div>
@@ -131,11 +102,7 @@ function RaidScan() {
         ))}
         <div className="relative grid h-28 w-24 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-brand-200 to-brand-600 shadow-[0_10px_40px_-10px_rgba(124,92,191,0.9)]">
           <UserRound className="h-10 w-10 text-[#1a1428]" />
-          <motion.div
-            className="absolute inset-x-0 h-[2px] bg-white shadow-[0_0_12px_white]"
-            animate={{ top: ["10%", "90%", "10%"] }}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          />
+          <div className="scan absolute inset-x-0 top-[11px] h-[2px] bg-white shadow-[0_0_12px_white]" />
         </div>
       </div>
     </div>

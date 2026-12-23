@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { useActive } from "./motion"
 import { motion } from "framer-motion"
 import { Check, Eye, EyeOff, Gavel, Headphones, Lock, LockOpen, Mic, Minus, MonitorSmartphone, Plus, ScrollText, Volume2, Wand2 } from "lucide-react"
 import { SectionHeading } from "@/components/site/reveal"
@@ -12,12 +13,15 @@ const buttons = [Lock, LockOpen, Eye, EyeOff, Mic, Gavel, MonitorSmartphone, Scr
 
 function ButtonGrid() {
   const [active, setActive] = useState(0)
+  const ref = useRef<HTMLDivElement>(null)
+  const running = useActive(ref)
   useEffect(() => {
+    if (!running) return
     const t = setInterval(() => setActive(a => (a + 1) % buttons.length), 900)
     return () => clearInterval(t)
-  }, [])
+  }, [running])
   return (
-    <div className="flex flex-col items-end gap-3">
+    <div ref={ref} className="flex flex-col items-end gap-3">
       {[buttons.slice(0, 5), buttons.slice(5)].map((row, r) => (
         <div key={r} className={cn("flex gap-3", r === 1 && "md:mr-6")}>
           {row.map((Icon, i) => {
@@ -46,13 +50,17 @@ function ButtonGrid() {
 
 function SetupSteps() {
   const steps = ["Configured server", "Configured channels", "Voicemaster setup complete"]
-  const [done, setDone] = useState(0)
+  // Starts complete: that is what stays on screen with reduced motion.
+  const [done, setDone] = useState(steps.length)
+  const ref = useRef<HTMLDivElement>(null)
+  const running = useActive(ref)
   useEffect(() => {
+    if (!running) return
     const t = setInterval(() => setDone(d => (d >= steps.length ? 0 : d + 1)), 1100)
     return () => clearInterval(t)
-  }, [steps.length])
+  }, [running, steps.length])
   return (
-    <div className="px-7 pb-8">
+    <div ref={ref} className="px-7 pb-8">
       <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.03] px-4 py-3 font-mono text-sm">
         <span className="grid h-6 w-6 place-items-center rounded-full bg-brand-500/30 text-brand-100">
           <Wand2 className="h-3.5 w-3.5" />
@@ -86,18 +94,23 @@ const PEOPLE = [
 ]
 
 function Channels() {
-  const [count, setCount] = useState(1)
+  const [count, setCount] = useState(PEOPLE.length)
+  const ref = useRef<HTMLDivElement>(null)
+  const running = useActive(ref)
+  useEffect(() => {
+    if (!running) return
+    const t = setInterval(() => setCount(c => (c >= PEOPLE.length ? 1 : c + 1)), 1400)
+    return () => clearInterval(t)
+  }, [running])
   const [avatars, setAvatars] = useState<Record<string, string>>({})
   useEffect(() => {
-    const t = setInterval(() => setCount(c => (c >= PEOPLE.length ? 1 : c + 1)), 1400)
     fetch(`${site.api}/users?ids=${PEOPLE.map(p => p.id).join(",")}`)
       .then(r => (r.ok ? r.json() : []))
       .then((list: { id: string; avatar: string }[]) => Array.isArray(list) && setAvatars(Object.fromEntries(list.map(u => [u.id, u.avatar]))))
       .catch(() => {})
-    return () => clearInterval(t)
   }, [])
   return (
-    <div className="px-7 pb-8 pt-6 text-sm md:px-9">
+    <div ref={ref} className="px-7 pb-8 pt-6 text-sm md:px-9">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-white/35">⌄ voice channels</p>
       <p className="mt-3 flex items-center gap-2 text-white/45">
         <Volume2 className="h-4 w-4" /> Join to Create
