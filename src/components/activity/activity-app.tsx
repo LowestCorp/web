@@ -3,15 +3,17 @@
 import { useState } from "react"
 import { Home, Library, Radio, Search, Settings } from "lucide-react"
 import { useActivity } from "@/lib/activity/use-activity"
+import { useMessages } from "@/components/site/locale"
+import { activityMessages, translateError } from "@/lib/i18n/areas/activity"
 import { DEFAULT_COLOR } from "@/lib/activity/state"
 import { PlayerBar } from "./player-bar"
 import { BrowseView, HomeView, LibraryView, LyricsPanel, SearchView } from "./views"
 
 type Tab = "home" | "browse" | "library"
-const TABS: { id: Tab; label: string; icon: typeof Home }[] = [
-  { id: "home", label: "Home", icon: Home },
-  { id: "browse", label: "Browse", icon: Radio },
-  { id: "library", label: "Library", icon: Library },
+const TABS: { id: Tab; icon: typeof Home }[] = [
+  { id: "home", icon: Home },
+  { id: "browse", icon: Radio },
+  { id: "library", icon: Library },
 ]
 
 function hexToRgb(hex: string) {
@@ -21,6 +23,7 @@ function hexToRgb(hex: string) {
 
 export function ActivityApp() {
   const api = useActivity()
+  const t = useMessages(activityMessages)
   const [tab, setTab] = useState<Tab>("home")
   const [searching, setSearching] = useState(false)
   const [q, setQ] = useState("")
@@ -38,7 +41,7 @@ export function ActivityApp() {
   if (api.phase !== "ready") {
     return (
       <div style={style} className="fixed inset-0 flex items-center justify-center p-6 text-center text-white">
-        <p className="text-sm text-white/70">{api.phase === "error" ? api.error : "Connecting…"}</p>
+        <p className="text-sm text-white/70">{api.phase === "error" ? translateError(api.error, t) : t("app.connecting")}</p>
       </div>
     )
   }
@@ -49,23 +52,23 @@ export function ActivityApp() {
     <div style={style} className="fixed inset-0 flex flex-col overflow-hidden text-white">
       <header className="flex shrink-0 items-center gap-2 px-3 py-3 sm:px-5">
         <nav className="flex items-center gap-1 overflow-x-auto rounded-full bg-black/25 p-1 backdrop-blur">
-          {TABS.map(({ id, label, icon: Icon }) => (
+          {TABS.map(({ id, icon: Icon }) => (
             <button key={id} onClick={() => { setTab(id); setSearching(false) }} className={pill(!searching && tab === id)}>
-              <Icon className="h-4 w-4" /><span className="hidden sm:inline">{label}</span>
+              <Icon className="h-4 w-4" /><span className="hidden sm:inline">{t(`tab.${id}`)}</span>
             </button>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1">
-          <button aria-label="Search" onClick={() => setSearching((v) => !v)} className={`flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/15 ${searching ? "bg-white/20" : ""}`}><Search className="h-4 w-4" /></button>
+          <button aria-label={t("app.search")} onClick={() => setSearching((v) => !v)} className={`flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/15 ${searching ? "bg-white/20" : ""}`}><Search className="h-4 w-4" /></button>
           <div className="relative">
-            <button aria-label="Settings" onClick={() => setMenu((v) => !v)} className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/15"><Settings className="h-4 w-4" /></button>
+            <button aria-label={t("app.settings")} onClick={() => setMenu((v) => !v)} className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/15"><Settings className="h-4 w-4" /></button>
             {menu && (
               <div className="absolute right-0 top-11 z-30 w-60 space-y-2 rounded-xl border border-white/10 bg-black/80 p-3 text-sm backdrop-blur-xl">
                 <label className="flex items-center justify-between">Auto-Mix
                   <input type="checkbox" checked={api.state.autoplay} onChange={() => api.control("automix")} className="accent-[var(--accent)]" /></label>
                 <label className="flex items-center justify-between">Auto-DJ
                   <input type="checkbox" checked={api.state.autodj} onChange={() => api.control("autodj")} className="accent-[var(--accent)]" /></label>
-                <p className="text-xs text-white/50">{api.mode === "demo" ? "Demo mode (simulated data)" : api.online ? "Connected to the bot" : "Bot not responding…"}</p>
+                <p className="text-xs text-white/50">{api.mode === "demo" ? t("app.demoMode") : api.online ? t("app.connected") : t("app.botSilent")}</p>
               </div>
             )}
           </div>
@@ -75,8 +78,8 @@ export function ActivityApp() {
         </div>
       </header>
 
-      {api.error && api.mode === "discord" ? <p role="alert" className="mx-4 mb-1 rounded-lg bg-red-500/20 px-3 py-1.5 text-xs">{api.error} <button className="underline" onClick={api.dismissError}>Dismiss</button></p> : !api.online && api.mode === "discord" && (
-        <p className="mx-4 mb-1 rounded-lg bg-red-500/20 px-3 py-1.5 text-xs">The bot is not responding. Retrying…</p>
+      {api.error && api.mode === "discord" ? <p role="alert" className="mx-4 mb-1 rounded-lg bg-red-500/20 px-3 py-1.5 text-xs">{translateError(api.error, t)} <button className="underline" onClick={api.dismissError}>{t("app.dismiss")}</button></p> : !api.online && api.mode === "discord" && (
+        <p className="mx-4 mb-1 rounded-lg bg-red-500/20 px-3 py-1.5 text-xs">{t("app.retrying")}</p>
       )}
 
       <div className="relative min-h-0 flex-1">

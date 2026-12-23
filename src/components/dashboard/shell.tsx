@@ -1,6 +1,8 @@
 "use client"
 
-import { useT } from "@/components/site/locale"
+import { useMessages, useT } from "@/components/site/locale"
+import { dashMessages } from "@/lib/i18n/areas/dashcore"
+import { useServerMessage } from "./msg"
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { UserMenu } from "./user-menu"
@@ -96,6 +98,7 @@ function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
   guild: Guild; guilds: Guild[]; user: Identity; tab: AnyTab; onTab: (t: AnyTab) => void; modules: Modules | null
 }) {
   const t = useT()
+  const d = useMessages(dashMessages)
   const [query, setQuery] = useState("")
   const q = query.trim().toLowerCase()
   const visible = allTabs
@@ -117,7 +120,7 @@ function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
           className="w-full rounded-lg border border-white/[.07] bg-white/[.03] py-2 pl-8 pr-3 text-sm outline-none placeholder:text-white/35 focus:border-white/20"
         />
       </label>
-      <nav aria-label="Dashboard" className="-mx-1 mt-2 flex-1 overflow-y-auto px-1 pb-4">
+      <nav aria-label={d("shell.dashboard")} className="-mx-1 mt-2 flex-1 overflow-y-auto px-1 pb-4">
         {groups.length === 0 && <p className="px-3 py-4 text-sm text-white/40">{t("dash.noSections")}</p>}
         {groups.map(group => (
           <div key={group} className="mt-4 first:mt-2">
@@ -152,6 +155,8 @@ export function DashboardShell({ initialRange, guild, guilds, user, settings, er
   initialRange?: string; guild: Guild; guilds: Guild[]; user: Identity; settings: Settings | null; error?: string
 }) {
   const t = useT()
+  const d = useMessages(dashMessages)
+  const serverMessage = useServerMessage()
   const [tab, setTab] = useState<AnyTab>("overview")
   const [mobile, setMobile] = useState(false)
   // Ajustes vivos: lo guardado sigue ahí aunque el panel se vuelva a montar al cambiar de sección.
@@ -207,7 +212,7 @@ export function DashboardShell({ initialRange, guild, guilds, user, settings, er
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/[.05] bg-[#0a090c]/95 px-4 sm:px-6">
           <button onClick={() => setMobile(true)} className="rounded-lg p-1.5 text-white/60 hover:text-white lg:hidden" aria-label={t("header.openMenu")}><Menu size={18} /></button>
-          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
+          <nav aria-label={d("shell.breadcrumb")} className="flex min-w-0 items-center gap-2 text-sm">
             <span className="flex items-center gap-1.5 text-white/45"><Server size={14} /> {current && t(`group.${current.group}`)}</span>
             <span className="text-white/20">/</span>
             <span className="truncate font-medium">{label}</span>
@@ -222,7 +227,7 @@ export function DashboardShell({ initialRange, guild, guilds, user, settings, er
           {!live ? (
             <section className="rounded-2xl border border-white/[.06] bg-[#111014] p-8">
               <h1 className="text-2xl font-semibold">{guild.name}</h1>
-              <p className="my-4 text-white/60">{error}</p>
+              <p className="my-4 text-white/60">{error && serverMessage(error)}</p>
               <a className="text-brand-200 underline" href={`/dashboard/${guild.id}`}>{t("common.retry")}</a>
             </section>
           ) : tab === "overview" ? (

@@ -10,6 +10,7 @@ import {
 import { LOCALES } from "@/lib/i18n"
 import { saveSettings } from "@/app/dashboard/actions"
 import type { Guild } from "./account"
+import { useServerMessage } from "./msg"
 import { ChannelSelect, Field, MultiPick, Row, Switch } from "./ext/ui"
 import { StaffRoles } from "./ext/setup"
 
@@ -99,6 +100,7 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
 
   const [section, setSection] = useState("General")
   const t = useT()
+  const serverMessage = useServerMessage()
   const [field, setField] = useState<"prefix" | "language">("prefix")
   const key = tab === "general" ? section === "Logging" ? "logs" : field : (tab as Key)
   const dirty = JSON.stringify(draft[key]) !== JSON.stringify(saved[key])
@@ -198,7 +200,7 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
         const s = draft.starboard
         return <>
           <Row title="Starboard" hint={t("info.starboard")}><Switch label="Starboard" checked={s.enabled} onChange={enabled => set("starboard", { enabled })} /></Row>
-          <Field label="Channel">{channelSelect(s.channelId, channelId => set("starboard", { channelId }), { disabled: !s.enabled, required: s.enabled })}</Field>
+          <Field label={t("set.channel")}>{channelSelect(s.channelId, channelId => set("starboard", { channelId }), { disabled: !s.enabled, required: s.enabled })}</Field>
           <div className="grid min-w-0 gap-5">
             <Field label="Emoji"><input className={`${input} w-24 text-center`} value={s.emoji} maxLength={40} required onChange={e => set("starboard", { emoji: e.target.value.trim() })} /></Field>
             <Field label={t("set.reactions")}>{num(s.threshold, 1, 100, threshold => set("starboard", { threshold }))}</Field>
@@ -294,7 +296,7 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
         <div className="mt-6 flex flex-wrap items-center justify-end gap-4 border-t border-white/[.06] pt-5 text-sm">
           <AnimatePresence>
             {result !== undefined && <motion.span initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} role="status"
-              className={result ? "text-rose-300" : "text-emerald-300"}>{result || t("set.saved")}</motion.span>}
+              className={result ? "text-rose-300" : "text-emerald-300"}>{result ? serverMessage(result) : t("set.saved")}</motion.span>}
           </AnimatePresence>
           <button type="button" disabled={busy || !dirty} className="text-white/60 hover:text-white disabled:opacity-40"
             onClick={() => { setDraft(saved); setResult(undefined) }}>{t("set.reset")}</button>

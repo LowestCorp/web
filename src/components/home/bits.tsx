@@ -4,6 +4,8 @@ import Link from "next/link"
 import { ArrowRight, SquareTerminal } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Reveal } from "@/components/site/reveal"
+import { useMessages } from "@/components/site/locale"
+import { homeMessages } from "@/lib/i18n/areas/home"
 
 /** Tarjeta del bento con borde suave y brillo que sigue al mouse. */
 export function Card({ className, children, delay = 0 }: { className?: string; children: React.ReactNode; delay?: number }) {
@@ -50,6 +52,7 @@ export function BorderBeam({ color = "#c4b5fd" }: { color?: string }) {
 
 /** Píldora "N+ more commands →" con la luz recorriendo el borde. */
 export function MorePill({ count, href }: { count: string; href: string }) {
+  const m = useMessages(homeMessages)
   return (
     <Reveal className="mt-12 flex justify-center">
       <Link
@@ -61,7 +64,7 @@ export function MorePill({ count, href }: { count: string; href: string }) {
         <span className="relative inline-flex items-center gap-3 rounded-full bg-[#0d0b12] px-5 py-2.5 transition-colors group-hover:bg-[#13101b]">
           <SquareTerminal className="h-4 w-4 text-brand-300" />
           <span>
-            <span className="text-brand-200">{count}</span> more commands
+            <span className="text-brand-200">{count}</span> {m("more.commands")}
           </span>
           <ArrowRight className="h-4 w-4 text-brand-200 transition-transform group-hover:translate-x-1" />
         </span>

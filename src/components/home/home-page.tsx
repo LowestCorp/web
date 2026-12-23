@@ -1,6 +1,7 @@
 "use client"
 
-import { useT } from "@/components/site/locale"
+import { useMessages, useT } from "@/components/site/locale"
+import { homeMessages } from "@/lib/i18n/areas/home"
 import { MotionConfig } from "framer-motion"
 import { Scene } from "@/components/home/motion"
 import { Hero } from "@/components/home/hero"
@@ -8,6 +9,7 @@ import { ServerMarquee } from "@/components/home/servers"
 import { DotWave } from "@/components/home/bits"
 import { Reveal } from "@/components/site/reveal"
 import { Fancy, useSite } from "@/components/site/settings"
+import { DEFAULT_SETTINGS } from "@/lib/site-settings"
 import dynamic from "next/dynamic"
 
 // Below the fold: still server rendered, but each block is its own chunk and hydrates in its own task.
@@ -23,6 +25,8 @@ const TrustedSection = dynamic(() => import("@/components/home/trusted").then(m 
 export function HomePage({ total, security, commands }: { total: number; security: string; commands: string }) {
   const site = useSite()
   const t = useT()
+  const m = useMessages(homeMessages)
+  const { title, subtitle } = site.cta
   return (
     <MotionConfig reducedMotion="user">
     <div className="relative">
@@ -49,9 +53,9 @@ export function HomePage({ total, security, commands }: { total: number; securit
           <div className="absolute -right-48 -top-20 h-[440px] w-[440px] bg-[radial-gradient(closest-side,rgba(155,127,224,0.2),transparent)]" />
           <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)] opacity-40" />
           <div className="absolute -bottom-[340px] left-1/2 h-[480px] w-[900px] -translate-x-1/2 rounded-[50%] border-t border-white/10" />
-          <p className="relative text-[22px] font-medium tracking-tight text-white/65 md:text-[26px]">{site.cta.subtitle}</p>
+          <p className="relative text-[22px] font-medium tracking-tight text-white/65 md:text-[26px]">{subtitle === DEFAULT_SETTINGS.cta.subtitle ? m("default.cta.subtitle") : subtitle}</p>
           <h2 className="relative mt-1 font-display text-[26px] font-semibold tracking-tight md:text-[32px]">
-            <Fancy text={site.cta.title} />
+            <Fancy text={title === DEFAULT_SETTINGS.cta.title ? m("default.cta.title") : title} />
           </h2>
           <div className="relative mt-9 flex justify-center">
             <a

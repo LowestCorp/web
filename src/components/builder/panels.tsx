@@ -7,47 +7,55 @@ import { Child, Part } from "@/lib/builder/types"
 import { scriptLines } from "@/lib/builder/script"
 import { VarGroup, Variable, variablesFor } from "@/lib/builder/variables"
 import { AddMenu, kindInfo } from "./editor"
-import { locate, PART_LABEL, useEditor } from "./state"
+import { locate, useEditor } from "./state"
 import { insertVariable, Kbd } from "./ui"
+import { useLocale, useMessages } from "@/components/site/locale"
+import { builderMessages, type BuilderKey } from "@/lib/i18n/areas/builder"
+import { builderDataMessages, problemText } from "@/lib/i18n/areas/builder-data"
 
 /* ───────────── Outline ───────────── */
 
-function summary(p: Part | Child): { title: string; note?: string } {
+type Tr = (key: BuilderKey, vars?: Record<string, string | number>) => string
+
+function summary(p: Part | Child, tr: Tr): { title: string; note?: string } {
+  const plural = (base: "pictures" | "buttons" | "options" | "parts" | "fields", count: number) => tr(`outline.${base}.${count === 1 ? "one" : "other"}`, { count })
   const clip = (s?: string) => (s || "").replace(/^#{1,3}\s+|^-#\s+|^>\s?/gm, "").replace(/[*_~`|]/g, "").replace(/\s+/g, " ").trim().slice(0, 40)
   switch (p.type) {
     case "text":
-      return { title: clip(p.content) || "Empty text" }
+      return { title: clip(p.content) || tr("outline.emptyText") }
     case "section":
-      return { title: clip(p.content) || "Empty section", note: p.button ? "Text and a button" : "Text and a picture" }
+      return { title: clip(p.content) || tr("outline.emptySection"), note: p.button ? tr("outline.textButton") : tr("outline.textPicture") }
     case "gallery":
-      return { title: "Gallery", note: `${p.items.length} picture${p.items.length === 1 ? "" : "s"}` }
+      return { title: tr("kind.gallery"), note: plural("pictures", p.items.length) }
     case "separator":
-      return { title: "Separator", note: [p.spacing === "large" && "large", !p.divider && "no line"].filter(Boolean).join(", ") || undefined }
+      return { title: tr("kind.separator"), note: [p.spacing === "large" && tr("outline.large"), !p.divider && tr("outline.noLine")].filter(Boolean).join(", ") || undefined }
     case "buttons":
-      return { title: "Row of buttons", note: `${p.buttons.length} button${p.buttons.length === 1 ? "" : "s"}` }
+      return { title: tr("kind.buttons"), note: plural("buttons", p.buttons.length) }
     case "select":
-      return { title: clip(p.placeholder) || "Select", note: `${p.options.length} option${p.options.length === 1 ? "" : "s"}` }
+      return { title: clip(p.placeholder) || tr("kind.select"), note: plural("options", p.options.length) }
     case "container":
-      return { title: "Container", note: `${p.children.length} part${p.children.length === 1 ? "" : "s"}` }
+      return { title: tr("kind.container"), note: plural("parts", p.children.length) }
     case "embed":
-      return { title: clip(p.title) || clip(p.author?.name) || clip(p.description) || "Embed", note: p.fields.length ? `${p.fields.length} fields` : undefined }
+      return { title: clip(p.title) || clip(p.author?.name) || clip(p.description) || tr("kind.embed"), note: p.fields.length ? plural("fields", p.fields.length) : undefined }
     case "button":
-      return { title: clip(p.button.label) || "Button with no label", note: p.button.style === "link" ? "Link" : p.button.style[0].toUpperCase() + p.button.style.slice(1) }
+      return { title: clip(p.button.label) || tr("outline.noLabel"), note: tr(`style.${p.button.style}`) }
   }
 }
 
 function Row({ p, depth = 0 }: { p: Part | Child; depth?: number }) {
   const { selected, select, edit, problems } = useEditor()
   const [folded, setFolded] = useState(false)
+  const tr = useMessages(builderMessages)
+  const td = useMessages(builderDataMessages)
   const Icon = kindInfo(p.type).icon
-  const s = summary(p)
+  const s = summary(p, tr)
   const errs = problems.get(p.id)
   const kids = p.type === "container" ? p.children : null
   const sub =
-    p.type === "section" && !p.button ? "Picture beside it" : p.type === "embed" ? [p.thumbnail && "Thumbnail", p.image && "Picture"].filter(Boolean).join(" · ") : null
+    p.type === "section" && !p.button ? tr("part.pictureBeside") : p.type === "embed" ? [p.thumbnail && tr("embed.thumbnail"), p.image && tr("outline.picture")].filter(Boolean).join(" · ") : null
 
   return (
-    <div role="treeitem" aria-label={`${PART_LABEL[p.type]}: ${s.title}`} aria-expanded={kids ? !folded : undefined}>
+    <div role="treeitem" aria-label={`${tr(`kind.${p.type}`)}: ${s.title}`} aria-expanded={kids ? !folded : undefined}>
       <div
         onClick={() => {
           select(p.id)
@@ -57,7 +65,7 @@ function Row({ p, depth = 0 }: { p: Part | Child; depth?: number }) {
         style={{ paddingLeft: 6 + depth * 14 }}
       >
         {kids ? (
-          <button aria-label={`Fold ${s.title}`} onClick={e => (e.stopPropagation(), setFolded(f => !f))} className="text-white/35 hover:text-white">
+          <button aria-label={tr("outline.fold", { name: s.title })} onClick={e => (e.stopPropagation(), setFolded(f => !f))} className="text-white/35 hover:text-white">
             <ChevronDown className={cn("h-3.5 w-3.5 transition", folded && "-rotate-90")} />
           </button>
         ) : (
@@ -69,14 +77,14 @@ function Row({ p, depth = 0 }: { p: Part | Child; depth?: number }) {
         <span className="ml-auto flex items-center gap-0.5">
           {errs && <CircleAlert className="h-3.5 w-3.5 text-red-400" />}
           <button
-            aria-label="Settings"
+            aria-label={tr("outline.settings")}
             onClick={e => (e.stopPropagation(), select(p.id), document.getElementById(`part-${p.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }))}
             className="hidden rounded p-0.5 text-white/40 hover:bg-white/10 hover:text-white group-hover:block"
           >
             <SlidersHorizontal className="h-3 w-3" />
           </button>
           <button
-            aria-label="Delete"
+            aria-label={tr("tool.delete")}
             onClick={e => {
               e.stopPropagation()
               edit(m => {
@@ -97,7 +105,7 @@ function Row({ p, depth = 0 }: { p: Part | Child; depth?: number }) {
       )}
       {errs?.map(t => (
         <p key={t} className="pb-0.5 text-[11px] text-red-400/90" style={{ paddingLeft: 26 + (depth + 1) * 14 }}>
-          {t}
+          {problemText(t, td)}
         </p>
       ))}
       {kids && !folded && (
@@ -107,7 +115,7 @@ function Row({ p, depth = 0 }: { p: Part | Child; depth?: number }) {
             <Row key={c.id} p={c} depth={depth + 1} />
           ))}
           <div style={{ paddingLeft: depth * 14 + 18 }}>
-            <AddMenu containerId={p.id} variant="row" label="Add to the container" />
+            <AddMenu containerId={p.id} variant="row" label={tr("add.toContainer")} />
           </div>
         </div>
       )}
@@ -117,32 +125,33 @@ function Row({ p, depth = 0 }: { p: Part | Child; depth?: number }) {
 
 export function Outline() {
   const { msg, problems } = useEditor()
+  const tr = useMessages(builderMessages)
   const count = msg.parts.reduce((n, p) => n + 1 + (p.type === "container" ? p.children.length : 0), msg.content.trim() ? 1 : 0)
   const total = [...problems.values()].reduce((n, l) => n + l.length, 0)
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between px-3 py-2 text-[11.5px]">
         <span className="text-white/40">
-          {count} part{count === 1 ? "" : "s"}
+          {tr(count === 1 ? "outline.parts.one" : "outline.parts.other", { count })}
         </span>
         {total > 0 && (
           <span className="flex items-center gap-1 text-red-400">
-            <CircleAlert className="h-3.5 w-3.5" /> {total} problem{total === 1 ? "" : "s"}
+            <CircleAlert className="h-3.5 w-3.5" /> {tr(total === 1 ? "problems.one" : "problems.other", { count: total })}
           </span>
         )}
       </div>
-      <div role="tree" aria-label="What the message holds" className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-3">
+      <div role="tree" aria-label={tr("outline.tree")} className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-3">
         {msg.content.trim() && (
           <div className="flex items-center gap-1.5 rounded-lg py-1 pl-[26px] text-[12.5px] text-white/70">
             <Hash className="h-3.5 w-3.5 text-white/45" />
             <span className="truncate">{msg.content.replace(/\s+/g, " ").slice(0, 40)}</span>
-            <span className="text-[11px] text-white/35">Message</span>
+            <span className="text-[11px] text-white/35">{tr("edit.message")}</span>
           </div>
         )}
         {msg.parts.map(p => (
           <Row key={p.id} p={p} />
         ))}
-        <AddMenu variant="row" label="Add to the message" />
+        <AddMenu variant="row" label={tr("add.toMessage")} />
       </div>
     </div>
   )
@@ -163,6 +172,8 @@ async function copy(text: string) {
 
 export function Variables() {
   const { feature } = useEditor()
+  const tr = useMessages(builderMessages)
+  const td = useMessages(builderDataMessages)
   const all = variablesFor(feature)
   const [tab, setTab] = useState<"All" | VarGroup>("All")
   const [q, setQ] = useState("")
@@ -182,7 +193,7 @@ export function Variables() {
   }, [])
 
   const groups = (["Member", "Server", "Date", "Level"] as VarGroup[]).filter(g => all.some(v => v.group === g))
-  const list = all.filter(v => (tab === "All" || v.group === tab) && (v.key + v.description).toLowerCase().includes(q.toLowerCase().replace(/[{}]/g, "")))
+  const list = all.filter(v => (tab === "All" || v.group === tab) && (v.key + td(`var.${v.key}`)).toLowerCase().includes(q.toLowerCase().replace(/[{}]/g, "")))
 
   const use = async (v: Variable) => {
     await copy(`{${v.key}}`)
@@ -192,10 +203,10 @@ export function Variables() {
 
   return (
     <div className="flex h-full flex-col">
-      <p className="px-3 pt-2 text-[11.5px] text-white/40">Copies to your clipboard</p>
+      <p className="px-3 pt-2 text-[11.5px] text-white/40">{tr("vars.copies")}</p>
       <label className="mx-3 mt-2 flex items-center gap-2 rounded-lg border border-white/[0.07] bg-black/25 px-2">
         <Search className="h-3.5 w-3.5 text-white/30" />
-        <input ref={input} value={q} onChange={e => setQ(e.target.value)} placeholder="Find a variable" className="h-8 flex-1 bg-transparent text-[12.5px] outline-none placeholder:text-white/30" />
+        <input ref={input} value={q} onChange={e => setQ(e.target.value)} placeholder={tr("vars.find")} className="h-8 flex-1 bg-transparent text-[12.5px] outline-none placeholder:text-white/30" />
         <Kbd>/</Kbd>
       </label>
       <div className="flex gap-1 overflow-x-auto px-3 pt-2 [scrollbar-width:none]">
@@ -209,7 +220,7 @@ export function Variables() {
               onClick={() => setTab(g)}
               className={cn("shrink-0 rounded-full px-2.5 py-1 text-[11.5px] transition", tab === g ? "bg-white/[0.09] text-white" : "text-white/45 hover:text-white")}
             >
-              {g} <span className="text-white/35">{n}</span>
+              {g === "All" ? tr("vars.all") : td(`varGroup.${g}`)} <span className="text-white/35">{n}</span>
             </button>
           )
         })}
@@ -224,7 +235,7 @@ export function Variables() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-mono text-[11.5px] text-brand-200">{`{${v.key}}`}</span>
-                <span className="block truncate text-[11.5px] text-white/45">{v.description}</span>
+                <span className="block truncate text-[11.5px] text-white/45">{td(`var.${v.key}`)}</span>
               </span>
               <span className={cn("grid h-6 w-6 place-items-center rounded-md text-white/35 transition group-hover:bg-white/[0.06] group-hover:text-white", copied === v.key && "text-emerald-300")}>
                 {copied === v.key ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -232,7 +243,7 @@ export function Variables() {
             </button>
           )
         })}
-        {!list.length && <p className="py-6 text-center text-xs text-white/35">No variables match</p>}
+        {!list.length && <p className="py-6 text-center text-xs text-white/35">{tr("vars.none")}</p>}
       </div>
     </div>
   )
@@ -266,6 +277,8 @@ function highlight(line: string) {
 
 export function ScriptView() {
   const { msg, problems } = useEditor()
+  const tr = useMessages(builderMessages)
+  const td = useMessages(builderDataMessages)
   const lines = useMemo(() => {
     let inside = false
     return scriptLines(msg).map(text => {
@@ -278,7 +291,7 @@ export function ScriptView() {
   const all = [...problems.values()].flat()
   return (
     <div className="flex h-full flex-col">
-      <div aria-label="The message as code" role="textbox" aria-readonly className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-words px-3 py-2.5 font-mono text-[11.5px] leading-[1.7]">
+      <div aria-label={tr("script.label")} role="textbox" aria-readonly className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-words px-3 py-2.5 font-mono text-[11.5px] leading-[1.7]">
         {lines.length ? (
           lines.map((l, i) => (
             <div key={i} className={cn(l.indent && "pl-3", l.text.startsWith("$v") && "pl-3")}>
@@ -286,17 +299,17 @@ export function ScriptView() {
             </div>
           ))
         ) : (
-          <p className="text-white/30">Nothing in the message yet.</p>
+          <p className="text-white/30">{tr("script.empty")}</p>
         )}
       </div>
       {all.length > 0 && (
         <div className="border-t border-white/[0.06] px-3 py-2.5 text-[11.5px]">
           <p className="flex items-center gap-1.5 text-red-400">
-            <CircleAlert className="h-3.5 w-3.5" /> {all.length} problem{all.length === 1 ? "" : "s"}
+            <CircleAlert className="h-3.5 w-3.5" /> {tr(all.length === 1 ? "problems.one" : "problems.other", { count: all.length })}
           </p>
           {all.slice(0, 4).map((t, i) => (
             <p key={i} className="pl-5 text-red-400/80">
-              {t}
+              {problemText(t, td)}
             </p>
           ))}
         </div>
@@ -309,6 +322,9 @@ export function ScriptView() {
 
 export function VariableBar({ onAll, count, limit }: { onAll: () => void; count: number; limit: number }) {
   const { feature } = useEditor()
+  const tr = useMessages(builderMessages)
+  const td = useMessages(builderDataMessages)
+  const num = useLocale() === "es" ? "es-419" : "en-US"
   const vars = variablesFor(feature)
   const ref = useRef<HTMLDivElement>(null)
   const [flash, setFlash] = useState<string | null>(null)
@@ -326,9 +342,9 @@ export function VariableBar({ onAll, count, limit }: { onAll: () => void; count:
     <div className="flex items-center gap-2 border-t border-white/[0.06] px-3 py-2">
       <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-white/[0.06] bg-black/25 py-1 pl-2.5 pr-1">
         <span className="shrink-0 text-[11px] text-white/45">
-          <span className="font-mono text-white/35">(x)</span> Into Text
+          <span className="font-mono text-white/35">(x)</span> {tr("vars.intoText")}
         </span>
-        <button aria-label="Show earlier variables" onClick={() => scroll(-1)} className="hidden shrink-0 rounded-full p-0.5 text-white/35 hover:text-white sm:block">
+        <button aria-label={tr("vars.earlier")} onClick={() => scroll(-1)} className="hidden shrink-0 rounded-full p-0.5 text-white/35 hover:text-white sm:block">
           <ChevronLeft className="h-3.5 w-3.5" />
         </button>
         <div ref={ref} className="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -337,18 +353,18 @@ export function VariableBar({ onAll, count, limit }: { onAll: () => void; count:
               key={v.key}
               onMouseDown={e => e.preventDefault()}
               onClick={() => put(v.key)}
-              title={v.description}
+              title={td(`var.${v.key}`)}
               className={cn("shrink-0 rounded-full border border-white/[0.06] bg-white/[0.03] px-2 py-0.5 font-mono text-[10.5px] text-brand-200 transition hover:bg-white/[0.08]", flash === v.key && "border-emerald-400/40 text-emerald-300")}
             >
               {`{${v.key}}`}
             </button>
           ))}
         </div>
-        <button aria-label="Show more variables" onClick={() => scroll(1)} className="shrink-0 rounded-full p-0.5 text-white/35 hover:text-white">
+        <button aria-label={tr("vars.more")} onClick={() => scroll(1)} className="shrink-0 rounded-full p-0.5 text-white/35 hover:text-white">
           <ChevronRight className="h-3.5 w-3.5" />
         </button>
-        <button aria-label="All variables" onClick={onAll} className="shrink-0 rounded-full px-2 py-0.5 text-[11px] text-white/60 hover:bg-white/[0.06] hover:text-white">
-          All
+        <button aria-label={tr("vars.allVars")} onClick={onAll} className="shrink-0 rounded-full px-2 py-0.5 text-[11px] text-white/60 hover:bg-white/[0.06] hover:text-white">
+          {tr("vars.all")}
         </button>
       </div>
       <div className={cn("flex shrink-0 items-center gap-1.5 rounded-full border border-white/[0.06] bg-black/25 px-2.5 py-1 font-mono text-[11px]", over ? "text-red-400" : "text-white/45")}>
@@ -356,7 +372,7 @@ export function VariableBar({ onAll, count, limit }: { onAll: () => void; count:
           <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity={0.2} strokeWidth="2" />
           <circle cx="8" cy="8" r="6" fill="none" stroke={over ? "#f87171" : "#a78bfa"} strokeWidth="2" strokeDasharray={`${pct * 37.7} 37.7`} strokeLinecap="round" />
         </svg>
-        <span className={over ? "" : "text-white/80"}>{count.toLocaleString("en-US")}</span> / {limit.toLocaleString("en-US")}
+        <span className={over ? "" : "text-white/80"}>{count.toLocaleString(num)}</span> / {limit.toLocaleString(num)}
       </div>
     </div>
   )

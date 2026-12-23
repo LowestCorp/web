@@ -2,76 +2,80 @@
 
 import { LegalPage } from "@/components/legal/legal-page"
 import { useSite } from "@/components/site/settings"
+import { useMessages } from "@/components/site/locale"
+import { termsMessages } from "@/lib/i18n/areas/terms"
+import { rich } from "@/lib/i18n/areas/rich"
 
 export default function TermsPage() {
   const site = useSite()
+  const t = useMessages(termsMessages)
   const support = (
     <a href={site.links.support} target="_blank" rel="noreferrer" className="text-brand-200 underline-offset-2 hover:underline">
-      Support Server
+      {t("terms.supportServer")}
     </a>
   )
   return (
     <LegalPage
-      title="Terms of Service"
-      effective="March 7, 2025"
+      title={t("terms.title")}
+      effective={t("terms.date")}
       current="/terms"
       sections={[
         {
-          title: "Acceptance of Terms",
+          title: t("terms.accept.title"),
           body: [
-            "By using our services, including inviting our bot to your Discord server or accessing our website, you agree to comply with the following terms and conditions. Please read them carefully.",
+            t("terms.accept.body"),
           ],
         },
         {
-          title: "Disclaimer",
+          title: t("terms.disclaimer.title"),
           body: [
-            "You may not use our services to violate any applicable laws or regulations, as well as Discord's Terms of Service and Community Guidelines. If you encounter individuals or communities doing so, please contact us immediately.",
+            t("terms.disclaimer.body"),
           ],
         },
         {
-          title: "Website Usage",
-          body: ["When accessing our website, you agree not to:"],
+          title: t("terms.web.title"),
+          body: [t("terms.web.body")],
           bullets: [
-            "Engage in malicious attempts to exploit the website.",
-            "Use the website for malicious purposes.",
-            "Scrape content from the website for malicious use.",
-            "Frame any portion of the website.",
-            "Copy our website and claim it as your own work.",
+            t("terms.web.0"),
+            t("terms.web.1"),
+            t("terms.web.2"),
+            t("terms.web.3"),
+            t("terms.web.4"),
           ],
         },
         {
-          title: "Bot Usage",
-          body: ["When using our bot, you agree not to:"],
+          title: t("terms.bot.title"),
+          body: [t("terms.bot.body")],
           bullets: [
-            "Violate Discord's Terms of Service.",
-            "Copy our services or features.",
-            "Assist others in copying our services or features.",
-            "Abuse or exploit our services.",
-            "Operate a Discord server that has been terminated repeatedly.",
-            "Use multiple accounts for the economy system.",
+            t("terms.bot.0"),
+            t("terms.bot.1"),
+            t("terms.bot.2"),
+            t("terms.bot.3"),
+            t("terms.bot.4"),
+            t("terms.bot.5"),
           ],
         },
         {
-          title: "Termination",
+          title: t("terms.termination.title"),
           body: [
-            "We reserve the right to terminate your access to our services immediately, without prior notice or liability, for any reason, including but not limited to a breach of these terms.",
+            t("terms.termination.body"),
           ],
         },
         {
-          title: "Indemnity",
+          title: t("terms.indemnity.title"),
           body: [
-            "You agree to indemnify us against all liabilities, costs, expenses, damages, and losses arising out of or in connection with your use of the service or a breach of these terms.",
+            t("terms.indemnity.body"),
           ],
         },
         {
-          title: "Changes to the Terms of Service",
+          title: t("terms.changes.title"),
           body: [
-            "We may update these terms at any time without notice. Continuing to use our services after any changes indicates your agreement to the updated terms. Violations could result in a permanent ban from all of our services.",
+            t("terms.changes.body"),
           ],
         },
         {
-          title: "Contact Us",
-          body: [<>If you have any questions or concerns regarding these Terms of Service, please contact us in our {support}.</>],
+          title: t("terms.contact.title"),
+          body: [rich(t("terms.contact.body"), { support })],
         },
       ]}
     />

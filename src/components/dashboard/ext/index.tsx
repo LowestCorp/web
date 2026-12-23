@@ -6,6 +6,8 @@ import {
 } from "lucide-react"
 import { Card, Page } from "./ui"
 import dynamic from "next/dynamic"
+import { useMessages, useT } from "@/components/site/locale"
+import { extMessages, type ExtKey } from "@/lib/i18n/areas/ext"
 
 // Cada sección se descarga solo al abrirla.
 const Skeleton = () => <div className="h-64 animate-pulse rounded-2xl bg-white/[.04]" />
@@ -70,8 +72,8 @@ export const isExtTab = (id: string): id is ExtTab => extTabs.some(t => t.id ===
 
 export function ExtPanel({ tab, guildId }: { tab: ExtTab; guildId: string }) {
   switch (tab) {
-    case "leaderboard": return <DiscordGuide title="Leaderboard" hint="View the server XP rankings in Discord." commands={["/leaderboard", "/leaderboard page:2"]} />
-    case "permissions": return <DiscordGuide title="Fake Permissions" hint="Allow a role to use bot commands without granting Discord permissions. Choose the role and permission in Discord." commands={["/fakepermissions list", "/fakepermissions add", "/fakepermissions remove"]} />
+    case "leaderboard": return <DiscordGuide title="tab.leaderboard" hint="guide.leaderboard" commands={["/leaderboard", "/leaderboard page:2"]} />
+    case "permissions": return <DiscordGuide title="tab.permissions" hint="guide.permissions" commands={["/fakepermissions list", "/fakepermissions add", "/fakepermissions remove"]} />
     case "voice": return <Voice guildId={guildId} />
     case "profile": return <Profile guildId={guildId} />
     case "boosters": return <LevelsRoles guildId={guildId} boosters />
@@ -100,9 +102,11 @@ export function ExtPanel({ tab, guildId }: { tab: ExtTab; guildId: string }) {
   }
 }
 
-function DiscordGuide({ title, hint, commands }: { title: string; hint: string; commands: string[] }) {
-  return <Page title={title} hint={hint}>
-    <Card title="Discord commands" hint="Run these in a channel on this server.">
+function DiscordGuide({ title, hint, commands }: { title: string; hint: ExtKey; commands: string[] }) {
+  const t = useMessages(extMessages)
+  const shared = useT()
+  return <Page title={shared(title)} hint={t(hint)}>
+    <Card title={t("guide.title")} hint={t("guide.hint")}>
       {commands.map(command => <code key={command} className="block rounded-lg bg-brand-500/10 p-3 text-sm text-brand-200">{command}</code>)}
     </Card>
   </Page>

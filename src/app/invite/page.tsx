@@ -6,9 +6,13 @@ import Link from "next/link"
 import { useSite } from "@/components/site/settings"
 import { PageTransition } from "@/components/page-transition"
 import { motion } from "framer-motion"
+import { useMessages, useT } from "@/components/site/locale"
+import { inviteMessages } from "@/lib/i18n/areas/invite"
 
 export default function InvitePage() {
   const site = useSite()
+  const t = useT()
+  const m = useMessages(inviteMessages)
 
   const container = {
     hidden: { opacity: 0 },
@@ -38,7 +42,7 @@ export default function InvitePage() {
               transition={{ duration: 0.5 }}
               className="text-xl md:text-2xl font-bold mb-4 md:mb-6"
             >
-              Add {site.name} to your server
+              {m("invite.title", { name: site.name })}
             </motion.h1>
 
             <motion.div
@@ -56,10 +60,10 @@ export default function InvitePage() {
                 </div>
                 <div>
                   <h3 className="font-medium text-sm md:text-base">
-                    Powerful moderation
+                    {m("invite.moderation.title")}
                   </h3>
                   <p className="text-xs md:text-sm text-white/70">
-                    Keep your server safe with advanced moderation tools
+                    {m("invite.moderation.text")}
                   </p>
                 </div>
               </motion.div>
@@ -73,10 +77,10 @@ export default function InvitePage() {
                 </div>
                 <div>
                   <h3 className="font-medium text-sm md:text-base">
-                    Utility commands
+                    {m("invite.utility.title")}
                   </h3>
                   <p className="text-xs md:text-sm text-white/70">
-                    Enhance your server with useful utility commands
+                    {m("invite.utility.text")}
                   </p>
                 </div>
               </motion.div>
@@ -90,10 +94,10 @@ export default function InvitePage() {
                 </div>
                 <div>
                   <h3 className="font-medium text-sm md:text-base">
-                    Customizable
+                    {m("invite.custom.title")}
                   </h3>
                   <p className="text-xs md:text-sm text-white/70">
-                    Configure lowest to fit your server&apos;s needs
+                    {m("invite.custom.text")}
                   </p>
                 </div>
               </motion.div>
@@ -113,17 +117,17 @@ export default function InvitePage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Add to Discord
+                  {m("invite.add")}
                 </a>
               </Button>
 
               <p className="mt-4 text-xs md:text-sm text-white/60">
-                By adding {site.name}, you agree to our{" "}
+                {m("invite.agree", { name: site.name })}{" "}
                 <Link
                   href="/terms"
                   className="text-primary hover:underline"
                 >
-                  Terms of Service
+                  {t("footer.terms")}
                 </Link>
               </p>
             </motion.div>

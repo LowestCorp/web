@@ -6,6 +6,9 @@ import { Check, Loader2, Plus, Trash2 } from "lucide-react"
 import { loadSection, patchSection, runSectionAction, type Result } from "@/app/dashboard/ext-actions"
 import { Picker, type Option as Opt } from "../picker"
 import { cn } from "@/lib/utils"
+import { useLocale, useMessages, useT } from "@/components/site/locale"
+import { extMessages } from "@/lib/i18n/areas/ext"
+import { translateError } from "@/lib/i18n/areas/extErrors"
 
 export type Meta = {
   channels: { id: string; name: string }[]
@@ -14,6 +17,12 @@ export type Meta = {
   roles: { id: string; name: string; color: string; give: boolean }[]
 }
 export type Base = { meta: Meta }
+
+/** Traduce los errores conocidos al mostrarlos (el estado guarda el texto original en inglés). */
+export function useErrorText() {
+  const locale = useLocale()
+  return useCallback((message: string) => translateError(locale, message), [locale])
+}
 
 export const input = "w-full rounded-xl border border-white/10 bg-[#0b0911] p-3 text-sm outline-none transition focus:border-brand-400 disabled:opacity-50"
 export const card = "rounded-2xl border border-white/[.06] bg-[#111014] p-5 sm:p-7"
@@ -113,9 +122,12 @@ export function Page({ title, hint, children }: { title: string; hint: string; c
 }
 
 export function Loading({ error, retry }: { error: string | null; retry: () => void }) {
+  const t = useMessages(extMessages)
+  const shared = useT()
+  const errorText = useErrorText()
   return <div className={card}>
-    {error ? <><p className="text-sm text-rose-300">{error}</p><button className={`${btn} mt-4`} onClick={retry}>Try again</button></>
-      : <p className="flex items-center gap-2 text-sm text-white/50"><Loader2 size={15} className="animate-spin" />Loading…</p>}
+    {error ? <><p className="text-sm text-rose-300">{errorText(error)}</p><button className={`${btn} mt-4`} onClick={retry}>{shared("common.retry")}</button></>
+      : <p className="flex items-center gap-2 text-sm text-white/50"><Loader2 size={15} className="animate-spin" />{t("loading")}</p>}
   </div>
 }
 
@@ -128,17 +140,19 @@ export function Card({ title, hint, children }: { title?: string; hint?: string;
 
 /** Tarjeta con barra de guardado, para un borrador. */
 export function Form<T>({ title, hint, state, children }: { title?: string; hint?: string; state: Draft<T>; children: ReactNode }) {
+  const shared = useT()
+  const errorText = useErrorText()
   return <form className={card} onSubmit={e => { e.preventDefault(); void state.save() }}>
     {title && <div className="mb-5"><h2 className="font-display text-lg font-semibold">{title}</h2>{hint && <p className="mt-1 text-sm text-white/55">{hint}</p>}</div>}
     <fieldset disabled={state.busy} className="space-y-5">{children}</fieldset>
     <div className="mt-6 flex flex-wrap items-center justify-end gap-4 border-t border-white/[.06] pt-5 text-sm">
       <AnimatePresence>
         {state.result !== undefined && <motion.span initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} role="status"
-          className={state.result ? "text-rose-300" : "text-emerald-300"}>{state.result || "Changes saved."}</motion.span>}
+          className={state.result ? "text-rose-300" : "text-emerald-300"}>{state.result ? errorText(state.result) : shared("set.saved")}</motion.span>}
       </AnimatePresence>
-      <button type="button" disabled={state.busy || !state.dirty} className="text-white/60 hover:text-white disabled:opacity-40" onClick={state.reset}>Reset</button>
+      <button type="button" disabled={state.busy || !state.dirty} className="text-white/60 hover:text-white disabled:opacity-40" onClick={state.reset}>{shared("set.reset")}</button>
       <button disabled={state.busy || !state.dirty} className={btnPrimary}>
-        {state.busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}Save changes
+        {state.busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}{shared("set.save")}
       </button>
     </div>
   </form>
@@ -189,34 +203,39 @@ export function Select<T extends string>({ value, onChange, options, disabled }:
 export function ChannelSelect({ value, onChange, channels, optional, disabled, required, prefix = "# " }: {
   value: string | null; onChange: (v: string | null) => void; channels: { id: string; name: string }[]; optional?: string; disabled?: boolean; required?: boolean; prefix?: string
 }) {
-  return <Picker single max={1} required={required} disabled={disabled} placeholder={optional ?? "Choose a channel"}
+  const t = useMessages(extMessages)
+  return <Picker single max={1} required={required} disabled={disabled} placeholder={optional ?? t("chooseChannel")}
     options={channels.map(c => ({ id: c.id, name: (prefix || "# ") + c.name }))} value={value ? [value] : []} onChange={ids => onChange(ids[0] ?? null)} />
 }
 
 export function RoleSelect({ value, onChange, roles, optional, assignable, disabled }: {
   value: string | null; onChange: (v: string | null) => void; roles: Meta["roles"]; optional?: string; assignable?: boolean; disabled?: boolean
 }) {
-  return <Picker single max={1} disabled={disabled} placeholder={optional ?? "Choose a role"}
+  const t = useMessages(extMessages)
+  return <Picker single max={1} disabled={disabled} placeholder={optional ?? t("chooseRole")}
     options={roles.map(r => ({ ...r, disabled: assignable && !r.give }))} value={value ? [value] : []} onChange={ids => onChange(ids[0] ?? null)} />
 }
 
 export function MultiPick(props: { options: Opt[]; value: string[]; onChange: (v: string[]) => void; max: number; empty: string; channels?: boolean }) {
-  return <Picker {...props} placeholder={props.channels ? "Choose channels" : "Choose roles"} />
+  const t = useMessages(extMessages)
+  return <Picker {...props} placeholder={t(props.channels ? "chooseChannels" : "chooseRoles")} />
 }
 export const rolePick = (meta: Meta, assignable = false): Opt[] => meta.roles.map(r => ({ id: r.id, name: r.name, color: r.color, disabled: assignable && !r.give }))
 export const chanPick = (list: { id: string; name: string }[]): Opt[] => list.map(c => ({ id: c.id, name: `# ${c.name}` }))
 
 export function IdList(props: { value: string[]; onChange: (v: string[]) => void; max: number; options?: Opt[] }) {
-  return <Picker {...props} users single={props.max === 1} options={props.options ?? []} placeholder={props.max === 1 ? "Choose a user" : "Choose users"} />
+  const t = useMessages(extMessages)
+  return <Picker {...props} users single={props.max === 1} options={props.options ?? []} placeholder={t(props.max === 1 ? "chooseUser" : "chooseUsers")} />
 }
 
 /** Una linea de texto por elemento. */
 export function LineList({ value, onChange, max, itemMax, placeholder }: { value: string[]; onChange: (v: string[]) => void; max: number; itemMax: number; placeholder?: string }) {
+  const t = useMessages(extMessages)
   const [raw, setRaw] = useState(value.join("\n"))
   const sig = value.join("\n")
   const [prev, setPrev] = useState(sig)
   if (prev !== sig) { setPrev(sig); setRaw(sig) }
-  return <textarea className={cn(input, "min-h-24")} value={raw} placeholder={placeholder ?? "One per line"}
+  return <textarea className={cn(input, "min-h-24")} value={raw} placeholder={placeholder ?? t("onePerLine")}
     onChange={e => {
       setRaw(e.target.value)
       const items = [...new Set(e.target.value.split("\n").map(s => s.trim().slice(0, itemMax)).filter(Boolean))].slice(0, max)
@@ -235,6 +254,7 @@ export function ActionButton({ run, children, danger, confirm, icon }: {
 }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const errorText = useErrorText()
   return <span className="inline-flex flex-col items-start gap-1">
     <button type="button" disabled={busy} className={cn(btn, danger && "border-rose-400/30 text-rose-300 hover:bg-rose-500/10")}
       onClick={async () => {
@@ -244,10 +264,11 @@ export function ActionButton({ run, children, danger, confirm, icon }: {
       }}>
       {busy ? <Loader2 size={14} className="animate-spin" /> : icon === "add" ? <Plus size={14} /> : icon === "delete" ? <Trash2 size={14} /> : null}{children}
     </button>
-    {error && <span className="text-xs text-rose-300" role="alert">{error}</span>}
+    {error && <span className="text-xs text-rose-300" role="alert">{errorText(error)}</span>}
   </span>
 }
 
 export const nameOf = (list: { id: string; name: string }[], id: string | null) => (id ? list.find(x => x.id === id)?.name ?? id : "—")
-export const ago = (iso: string | number | null) => (iso ? new Date(iso).toLocaleString("en-US") : "—")
+export const dateLocale = (locale: string) => (locale === "es" ? "es" : "en-US")
+export const ago = (iso: string | number | null, locale: string) => (iso ? new Date(iso).toLocaleString(dateLocale(locale)) : "—")
 export const ids = (x: string) => x.replace(/\D/g, "")

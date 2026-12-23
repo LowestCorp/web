@@ -13,11 +13,11 @@ export default function NotFound() {
 
   useEffect(() => {
     document.body.dataset.notFound = "1"
-    document.title = "Page not found - lowest"
+    document.title = `${t("notFound.title")} - lowest`
     return () => {
       delete document.body.dataset.notFound
     }
-  }, [])
+  }, [t])
 
   return (
     <div className="grid min-h-[calc(100vh-180px)] place-items-center px-5">

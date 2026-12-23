@@ -5,20 +5,23 @@ import { BookOpen, ChevronsUpDown, Crown, Headphones, LayoutGrid, LogOut, Palett
 import Image from "next/image"
 import Link from "next/link"
 import type { Identity } from "./account"
+import { useMessages } from "@/components/site/locale"
+import { dashMessages } from "@/lib/i18n/areas/dashcore"
 
 const links = [
-  ["Your servers", "/dashboard", LayoutGrid],
-  ["Studio", "/dashboard/studio", WandSparkles],
-  ["White Label", "/dashboard/white-label", Palette],
-  ["Settings", "/dashboard/settings", Settings],
-  ["Premium", "/dashboard/premium", Crown],
-  ["Docs", "https://docs.lowest.pro", BookOpen],
-  ["Support server", "https://dsc.gg/lwst", Headphones],
+  ["menu.servers", "/dashboard", LayoutGrid],
+  ["menu.studio", "/dashboard/studio", WandSparkles],
+  ["menu.whiteLabel", "/dashboard/white-label", Palette],
+  ["menu.settings", "/dashboard/settings", Settings],
+  ["menu.premium", "/dashboard/premium", Crown],
+  ["menu.docs", "https://docs.lowest.pro", BookOpen],
+  ["menu.support", "https://dsc.gg/lwst", Headphones],
 ] as const
 
 const item = "flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm outline-none data-[highlighted]:bg-brand-500/15"
 
 export function UserMenu({ user, header = false }: { user: Identity; header?: boolean }) {
+  const t = useMessages(dashMessages)
   return <Menu.Root>
     <Menu.Trigger className="flex w-full min-w-0 max-w-56 items-center gap-2 rounded-xl border border-white/[.08] bg-white/[.03] p-2.5 text-left hover:bg-white/[.06] focus-visible:ring-2 focus-visible:ring-brand-400">
       {user.avatar
@@ -33,15 +36,15 @@ export function UserMenu({ user, header = false }: { user: Identity; header?: bo
     <Menu.Portal>
       <Menu.Content side={header ? "bottom" : "top"} align={header ? "end" : "start"} sideOffset={8} collisionPadding={8}
         className="z-[80] max-h-[var(--radix-dropdown-menu-content-available-height)] w-56 overflow-auto rounded-xl border border-white/10 bg-[#17141f] p-1.5 shadow-2xl">
-        {links.map(([label, href, Icon]) => <Menu.Item key={href} asChild>
+        {links.map(([key, href, Icon]) => <Menu.Item key={href} asChild>
           <Link href={href} prefetch={false} {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })} className={item}>
-            <Icon size={16} className="text-brand-200" />{label}
+            <Icon size={16} className="text-brand-200" />{t(key)}
           </Link>
         </Menu.Item>)}
         <Menu.Separator className="my-1 h-px bg-white/10" />
         <form action="/auth/logout" method="post">
           <Menu.Item asChild onSelect={e => e.preventDefault()}>
-            <button type="submit" className={`${item} text-rose-400`}><LogOut size={16} />Log out</button>
+            <button type="submit" className={`${item} text-rose-400`}><LogOut size={16} />{t("menu.logout")}</button>
           </Menu.Item>
         </form>
       </Menu.Content>

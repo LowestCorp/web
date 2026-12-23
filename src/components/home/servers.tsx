@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { site } from "@/lib/site"
+import { useLocale, useMessages } from "@/components/site/locale"
+import { homeMessages } from "@/lib/i18n/areas/home"
 import { Marquee } from "./marquee"
 
 interface Guild {
@@ -21,8 +23,9 @@ const BADGE = {
 /** Insignia en forma de roseta, como las de Discord. */
 export function Badge({ type }: { type: keyof typeof BADGE }) {
   const b = BADGE[type]
+  const m = useMessages(homeMessages)
   return (
-    <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] shrink-0" aria-label={type}>
+    <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] shrink-0" aria-label={m(`badge.${type}`)}>
       <path
         fill={b.color}
         d="M12 1.6l2.3 1.7 2.8-.3 1.1 2.6 2.6 1.1-.3 2.8 1.7 2.3-1.7 2.3.3 2.8-2.6 1.1-1.1 2.6-2.8-.3L12 22.4l-2.3-1.7-2.8.3-1.1-2.6-2.6-1.1.3-2.8L1.8 12l1.7-2.3-.3-2.8 2.6-1.1 1.1-2.6 2.8.3z"
@@ -71,6 +74,9 @@ export function useTopGuilds() {
 export function ServerMarquee() {
   const guilds = useTopGuilds()
 
+  const m = useMessages(homeMessages)
+  const format = useLocale() === "es" ? "es-MX" : "en-US"
+
   if (!guilds.length) return <div className="h-[104px]" />
 
   // Con pocos servidores se repiten para que la cinta llene la pantalla.
@@ -87,7 +93,7 @@ export function ServerMarquee() {
                 <span className="max-w-[220px] truncate">{g.name}</span>
                 {g.badge && <Badge type={g.badge} />}
               </p>
-              <p className="mt-1 text-[14px] text-white/55">{g.members.toLocaleString("en-US")} members</p>
+              <p className="mt-1 text-[14px] text-white/55">{m("members", { count: g.members.toLocaleString(format) })}</p>
             </div>
           </div>
         ))}

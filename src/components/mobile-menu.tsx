@@ -4,6 +4,8 @@ import React, { useState } from "react"
 import Link from "next/link"
 import { Menu, X } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
+import { useMessages } from "@/components/site/locale"
+import { widgetMessages } from "@/lib/i18n/areas/widgets"
 
 interface MobileMenuProps {
   items: {
@@ -15,6 +17,7 @@ interface MobileMenuProps {
 
 export function MobileMenu({ items }: MobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false)
+  const m = useMessages(widgetMessages)
 
   const toggleMenu = () => {
     setIsOpen(!isOpen)
@@ -25,7 +28,7 @@ export function MobileMenu({ items }: MobileMenuProps) {
       <button
         onClick={toggleMenu}
         className="p-2 rounded-md bg-white/5 hover:bg-white/10 transition-colors"
-        aria-label={isOpen ? "Close menu" : "Open menu"}
+        aria-label={isOpen ? m("menu.close") : m("menu.open")}
       >
         {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
@@ -57,7 +60,7 @@ export function MobileMenu({ items }: MobileMenuProps) {
                 className="px-4 py-3 bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors"
                 onClick={toggleMenu}
               >
-                Add to Discord
+                {m("menu.add")}
               </Link>
             </nav>
           </motion.div>

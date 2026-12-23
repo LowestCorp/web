@@ -7,6 +7,8 @@ import { Music2, SkipForward } from "lucide-react"
 import { siSpotify } from "simple-icons"
 import { SectionHeading } from "@/components/site/reveal"
 import { Card, CardText, MorePill } from "./bits"
+import { useMessages } from "@/components/site/locale"
+import { homeMessages } from "@/lib/i18n/areas/home"
 
 /** Puntitos que flotan dentro de las tarjetas. */
 function Particles({ count = 14, color = "rgba(196,181,253,0.55)" }: { count?: number; color?: string }) {
@@ -31,6 +33,7 @@ const FILTERS = ["8D", "NIGHTCORE", "BASSBOOST", "VAPORWAVE", "KARAOKE"]
 
 /** Onda de audio con el cabezal del filtro en el medio. */
 function PresetWave() {
+  const m = useMessages(homeMessages)
   const [f, setF] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
   const running = useActive(ref)
@@ -81,7 +84,7 @@ function PresetWave() {
           </motion.span>
         </AnimatePresence>
       </div>
-      <span className="absolute bottom-[5%] left-1/2 -translate-x-1/2 text-[15px] font-medium text-white/45">ON</span>
+      <span className="absolute bottom-[5%] left-1/2 -translate-x-1/2 text-[15px] font-medium text-white/45">{m("music.on")}</span>
     </div>
   )
 }
@@ -183,28 +186,29 @@ function SpotifyRings() {
 }
 
 export function MusicSection() {
+  const m = useMessages(homeMessages)
   return (
     <section className="mx-auto max-w-5xl px-5 py-24">
       <SectionHeading
         icon={<Music2 className="h-5 w-5" />}
-        title="*Music* features built *For Everyone*"
-        subtitle="Premium audio quality and commands for a superior music experience."
+        title={m("music.title")}
+        subtitle={m("music.subtitle")}
       />
       <div className="mt-16 grid gap-5 md:grid-cols-2">
         <Card className="md:row-span-2">
           <CardText
-            title="Preset Filters"
-            text="On-the-fly generation to transform any music into an immersive listening experience."
+            title={m("music.presets.title")}
+            text={m("music.presets.text")}
             className="md:px-12 md:pt-12"
           />
           <PresetWave />
         </Card>
         <Card delay={0.1}>
-          <CardText title="Queue" text="Listen to song after song, uninterrupted, all day." />
+          <CardText title={m("music.queue.title")} text={m("music.queue.text")} />
           <QueueStack />
         </Card>
         <Card delay={0.15}>
-          <CardText title="Spotify" text="Fully integrated with Spotify." />
+          <CardText title="Spotify" text={m("music.spotify.text")} />
           <SpotifyRings />
         </Card>
       </div>

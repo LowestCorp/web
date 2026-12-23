@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import { useMessages } from "@/components/site/locale";
+import { widgetMessages } from "@/lib/i18n/areas/widgets";
 
 interface StatusImageProps {
   className?: string;
@@ -15,6 +17,7 @@ export function StatusImage({
   const [timestamp, setTimestamp] = useState(Date.now());
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const m = useMessages(widgetMessages);
   const imgRef = useRef<HTMLImageElement>(null);
   
   // Format the API URL properly
@@ -52,19 +55,19 @@ export function StatusImage({
     <div className={`relative ${className}`}>
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-sm rounded-lg">
-          <div className="animate-pulse text-white/70">Loading status...</div>
+          <div className="animate-pulse text-white/70">{m("statusImage.loading")}</div>
         </div>
       )}
       
       {hasError && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-sm rounded-lg">
           <div className="text-red-400 text-center p-4">
-            <p>Failed to load status image</p>
+            <p>{m("statusImage.error")}</p>
             <button 
               onClick={reloadImage}
               className="mt-2 px-3 py-1 bg-red-500/20 hover:bg-red-500/30 rounded-md text-sm transition-colors"
             >
-              Retry
+              {m("statusImage.retry")}
             </button>
           </div>
         </div>
@@ -74,7 +77,7 @@ export function StatusImage({
         ref={imgRef}
         key={timestamp}
         src={imageUrl}
-        alt="Current System Status"
+        alt={m("statusImage.alt")}
         className="w-full h-auto rounded-lg shadow-lg"
         style={{ maxHeight: '400px', objectFit: 'contain' }}
         initial={{ opacity: 0.7 }}
@@ -90,7 +93,7 @@ export function StatusImage({
       />
       
       <div className="absolute bottom-2 right-2 bg-black/70 text-xs text-white/70 px-2 py-1 rounded">
-        Auto-refreshes every {refreshInterval / 1000}s
+        {m("statusImage.refresh", { seconds: refreshInterval / 1000 })}
       </div>
     </div>
   );

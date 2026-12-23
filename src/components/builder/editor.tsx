@@ -39,56 +39,57 @@ import { BUTTON_STYLES } from "./preview"
 import { AutoText, ColorPicker, ImagePicker, Input, Popover, RichText, Tool, ToolSep, Toolbar } from "./ui"
 import { BotAvatar, useSite } from "@/components/site/settings"
 import { cloneWithIds, create, findPart, locate, newButton, useEditor } from "./state"
+import { useLocale, useMessages } from "@/components/site/locale"
+import { builderMessages, type BuilderKey } from "@/lib/i18n/areas/builder"
 
 /* ───────────── catálogo para "Add" ───────────── */
 
 type Kind = PartType | ChildType
 interface KindInfo {
   type: Kind
-  label: string
-  group: string
-  sub?: string
+  group: "Message" | "Components v2"
+  sub?: "Content" | "Layout" | "Buttons and menus"
   icon: typeof Type
-  description: string
 }
 
 export const KINDS: KindInfo[] = [
-  { type: "embed", label: "Embed", group: "Message", icon: LayoutPanelLeft, description: "A box with a colored edge for a title, text, fields and pictures" },
-  { type: "button", label: "Button", group: "Message", icon: MousePointerClick, description: "A button under the message that replies or opens a link" },
-  { type: "text", label: "Text", group: "Components v2", sub: "Content", icon: Type, description: "A paragraph, with markdown" },
-  { type: "section", label: "Section", group: "Components v2", sub: "Content", icon: Columns2, description: "Text with a picture or a button beside it" },
-  { type: "gallery", label: "Gallery", group: "Components v2", sub: "Content", icon: LayoutGrid, description: "Up to 10 pictures in a grid" },
-  { type: "container", label: "Container", group: "Components v2", sub: "Layout", icon: SquareDashed, description: "A box that groups parts, with an optional accent color" },
-  { type: "separator", label: "Separator", group: "Components v2", sub: "Layout", icon: Minus, description: "A line or some space between parts" },
-  { type: "buttons", label: "Row of buttons", group: "Components v2", sub: "Buttons and menus", icon: RectangleHorizontal, description: "Up to 5 buttons side by side" },
-  { type: "select", label: "Select", group: "Components v2", sub: "Buttons and menus", icon: ChevronsUpDown, description: "A dropdown where people pick an option" },
+  { type: "embed", group: "Message", icon: LayoutPanelLeft },
+  { type: "button", group: "Message", icon: MousePointerClick },
+  { type: "text", group: "Components v2", sub: "Content", icon: Type },
+  { type: "section", group: "Components v2", sub: "Content", icon: Columns2 },
+  { type: "gallery", group: "Components v2", sub: "Content", icon: LayoutGrid },
+  { type: "container", group: "Components v2", sub: "Layout", icon: SquareDashed },
+  { type: "separator", group: "Components v2", sub: "Layout", icon: Minus },
+  { type: "buttons", group: "Components v2", sub: "Buttons and menus", icon: RectangleHorizontal },
+  { type: "select", group: "Components v2", sub: "Buttons and menus", icon: ChevronsUpDown },
 ]
 export const kindInfo = (t: string) => KINDS.find(k => k.type === t)!
 
 /** Qué se puede añadir y por qué no. */
-function availability(msg: Message, inContainer: boolean, k: KindInfo): string | null {
+function availability(msg: Message, inContainer: boolean, k: KindInfo): BuilderKey | null {
   if (inContainer) {
-    if (k.group === "Message" || k.type === "container") return "Not inside a container"
+    if (k.group === "Message" || k.type === "container") return "add.notInContainer"
     return null
   }
   if (k.group === "Message") {
-    if (isV2(msg)) return "Only on a message with no components v2 parts"
-    if (k.type === "embed" && msg.parts.filter(p => p.type === "embed").length >= 10) return "Up to 10 embeds"
-    if (k.type === "button" && msg.parts.filter(p => p.type === "button").length >= 25) return "Up to 25 buttons"
+    if (isV2(msg)) return "add.noV2"
+    if (k.type === "embed" && msg.parts.filter(p => p.type === "embed").length >= 10) return "add.maxEmbeds"
+    if (k.type === "button" && msg.parts.filter(p => p.type === "button").length >= 25) return "add.maxButtons"
     return null
   }
-  if (isClassic(msg)) return "Only on a message with no embed or button"
+  if (isClassic(msg)) return "add.noClassic"
   return null
 }
 
-export function AddMenu({ containerId, className, label = "Add", variant = "pill" }: { containerId?: string; className?: string; label?: string; variant?: "pill" | "row" }) {
+export function AddMenu({ containerId, className, label, variant = "pill" }: { containerId?: string; className?: string; label?: string; variant?: "pill" | "row" }) {
   const { msg, edit, select } = useEditor()
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState("")
   const [hover, setHover] = useState<Kind | null>(null)
+  const tr = useMessages(builderMessages)
   const inContainer = Boolean(containerId)
 
-  const list = KINDS.filter(k => !(inContainer && (k.group === "Message" || k.type === "container")) && k.label.toLowerCase().includes(q.toLowerCase()))
+  const list = KINDS.filter(k => !(inContainer && (k.group === "Message" || k.type === "container")) && tr(`kind.${k.type}`).toLowerCase().includes(q.toLowerCase()))
   const shown = KINDS.find(k => k.type === (hover ?? list.find(k => !availability(msg, inContainer, k))?.type ?? list[0]?.type))
 
   const pick = (k: KindInfo) => {
@@ -112,7 +113,7 @@ export function AddMenu({ containerId, className, label = "Add", variant = "pill
     setQ("")
   }
 
-  const groups: { title: string; items: KindInfo[] }[] = []
+  const groups: { title: NonNullable<KindInfo["sub"]> | KindInfo["group"]; items: KindInfo[] }[] = []
   for (const k of list) {
     const title = k.sub ?? k.group
     const g = groups.find(x => x.title === title) ?? (groups.push({ title, items: [] }), groups[groups.length - 1])
@@ -124,18 +125,18 @@ export function AddMenu({ containerId, className, label = "Add", variant = "pill
     <div className={cn("relative", className)}>
       {variant === "pill" ? (
         <button
-          aria-label={containerId ? "Add to the container" : "Add to the message"}
+          aria-label={containerId ? tr("add.toContainer") : tr("add.toMessage")}
           onClick={e => (e.stopPropagation(), setOpen(o => !o))}
           className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.04] py-1 pl-1 pr-3 text-[12.5px] font-medium text-white/80 transition hover:bg-white/[0.08]"
         >
           <span className="grid h-5 w-5 place-items-center rounded-full bg-white/[0.08]">
             <Plus className="h-3 w-3" />
           </span>
-          {label}
+          {label ?? tr("add.label")}
         </button>
       ) : (
         <button onClick={e => (e.stopPropagation(), setOpen(o => !o))} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[12.5px] text-white/45 hover:bg-white/[0.04] hover:text-white/80">
-          <Plus className="h-3.5 w-3.5" /> {label}
+          <Plus className="h-3.5 w-3.5" /> {label ?? tr("add.label")}
         </button>
       )}
       <Popover open={open} onClose={() => setOpen(false)} className="left-0 top-full mt-1.5 flex w-[min(460px,86vw)] gap-1.5 p-1.5">
@@ -144,7 +145,7 @@ export function AddMenu({ containerId, className, label = "Add", variant = "pill
             <Search className="h-3.5 w-3.5 text-white/30" />
             <input
               role="combobox"
-              aria-label="Add to the message"
+              aria-label={tr("add.toMessage")}
               autoFocus
               value={q}
               onChange={e => setQ(e.target.value)}
@@ -154,14 +155,14 @@ export function AddMenu({ containerId, className, label = "Add", variant = "pill
                   if (k) pick(k)
                 }
               }}
-              placeholder="Find a part"
+              placeholder={tr("add.find")}
               className="h-8 flex-1 bg-transparent text-[13px] outline-none placeholder:text-white/30"
             />
           </label>
           <div role="listbox" className="mt-1 max-h-[320px] overflow-y-auto">
             {groups.map(g => (
-              <div key={g.title} role="group" aria-label={g.title} className="pt-1.5">
-                <p className="px-2 pb-1 text-[10.5px] font-medium uppercase tracking-wide text-white/30">{g.title}</p>
+              <div key={g.title} role="group" aria-label={tr(`group.${g.title}`)} className="pt-1.5">
+                <p className="px-2 pb-1 text-[10.5px] font-medium uppercase tracking-wide text-white/30">{tr(`group.${g.title}`)}</p>
                 {g.items.map(k => {
                   const off = availability(msg, inContainer, k)
                   const Icon = k.icon
@@ -175,21 +176,21 @@ export function AddMenu({ containerId, className, label = "Add", variant = "pill
                       className={cn("flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px]", off ? "cursor-not-allowed text-white/25" : "text-white/85 hover:bg-white/[0.06]")}
                     >
                       <Icon className="h-4 w-4 shrink-0 opacity-70" />
-                      {k.label}
+                      {tr(`kind.${k.type}`)}
                     </button>
                   )
                 })}
               </div>
             ))}
-            {!list.length && <p className="px-2 py-4 text-center text-xs text-white/35">Nothing matches</p>}
+            {!list.length && <p className="px-2 py-4 text-center text-xs text-white/35">{tr("add.nothing")}</p>}
           </div>
-          {disabledNote && <p className="border-t border-white/[0.06] px-2 pt-1.5 text-[11px] text-white/35">{disabledNote}</p>}
+          {disabledNote && <p className="border-t border-white/[0.06] px-2 pt-1.5 text-[11px] text-white/35">{tr(disabledNote)}</p>}
         </div>
         {shown && (
           <div className="hidden w-[170px] shrink-0 flex-col rounded-lg border border-white/[0.05] bg-black/25 p-2.5 sm:flex">
             <PartIllustration type={shown.type} />
-            <p className="mt-2.5 text-[13px] font-medium">{shown.label}</p>
-            <p className="mt-0.5 text-[11.5px] leading-snug text-white/45">{shown.description}</p>
+            <p className="mt-2.5 text-[13px] font-medium">{tr(`kind.${shown.type}`)}</p>
+            <p className="mt-0.5 text-[11.5px] leading-snug text-white/45">{tr(`kind.${shown.type}.d`)}</p>
           </div>
         )}
       </Popover>
@@ -199,6 +200,7 @@ export function AddMenu({ containerId, className, label = "Add", variant = "pill
 
 /** Dibujito de cada parte en el menú Add. */
 function PartIllustration({ type }: { type: Kind }) {
+  const tr = useMessages(builderMessages)
   const bar = (w: string, o = "bg-white/15") => <span className={cn("block h-1.5 rounded-full", o)} style={{ width: w }} />
   const box = "rounded-md border border-white/10 bg-white/[0.03] p-2"
   return (
@@ -210,7 +212,7 @@ function PartIllustration({ type }: { type: Kind }) {
           {bar("70%")}
         </div>
       )}
-      {type === "button" && <span className="rounded bg-[#248046] px-3 py-1 text-[10px] font-medium">Button</span>}
+      {type === "button" && <span className="rounded bg-[#248046] px-3 py-1 text-[10px] font-medium">{tr("btn.button")}</span>}
       {type === "text" && <div className="w-full space-y-1">{[bar("90%"), bar("75%"), bar("55%")]}</div>}
       {type === "section" && (
         <div className="flex w-full items-center gap-2">
@@ -243,13 +245,13 @@ function PartIllustration({ type }: { type: Kind }) {
       )}
       {type === "buttons" && (
         <div className="flex gap-1">
-          <span className="rounded bg-[#5865f2] px-2 py-1 text-[9px]">One</span>
-          <span className="rounded bg-[#4e5058] px-2 py-1 text-[9px]">Two</span>
+          <span className="rounded bg-[#5865f2] px-2 py-1 text-[9px]">{tr("ill.one")}</span>
+          <span className="rounded bg-[#4e5058] px-2 py-1 text-[9px]">{tr("ill.two")}</span>
         </div>
       )}
       {type === "select" && (
         <div className="flex w-full items-center justify-between rounded border border-black/30 bg-black/20 px-2 py-1 text-[9px] text-white/40">
-          Make a selection <ChevronDown className="h-3 w-3" />
+          {tr("select.make")} <ChevronDown className="h-3 w-3" />
         </div>
       )}
     </div>
@@ -261,6 +263,7 @@ function PartIllustration({ type }: { type: Kind }) {
 function PartShell({ id, tools, children, className, inline = false }: { id: string; tools?: ReactNode; children: ReactNode; className?: string; inline?: boolean }) {
   const { msg, edit, selected, select, problems, dragging, setDragging } = useEditor()
   const [over, setOver] = useState<"before" | "after" | null>(null)
+  const tr = useMessages(builderMessages)
   const at = locate(msg, id)
   const isSel = selected === id
   const bad = problems.has(id)
@@ -321,7 +324,7 @@ function PartShell({ id, tools, children, className, inline = false }: { id: str
       {isSel && at && (
         <Toolbar>
           <Tool
-            label="Drag to move"
+            label={tr("tool.drag")}
             draggable
             onDragStart={e => {
               e.dataTransfer.effectAllowed = "move"
@@ -339,14 +342,14 @@ function PartShell({ id, tools, children, className, inline = false }: { id: str
             </>
           )}
           <ToolSep />
-          <Tool label="Move up" onClick={() => move(-1)} disabled={at.index === 0}>
+          <Tool label={tr("tool.up")} onClick={() => move(-1)} disabled={at.index === 0}>
             {inline ? <ArrowUp className="h-3.5 w-3.5 -rotate-90" /> : <ArrowUp className="h-3.5 w-3.5" />}
           </Tool>
-          <Tool label="Move down" onClick={() => move(1)} disabled={at.index === at.list.length - 1}>
+          <Tool label={tr("tool.down")} onClick={() => move(1)} disabled={at.index === at.list.length - 1}>
             {inline ? <ArrowDown className="h-3.5 w-3.5 -rotate-90" /> : <ArrowDown className="h-3.5 w-3.5" />}
           </Tool>
           <Tool
-            label="Duplicate"
+            label={tr("tool.duplicate")}
             onClick={() =>
               edit(m => {
                 const a = locate(m, id)
@@ -357,7 +360,7 @@ function PartShell({ id, tools, children, className, inline = false }: { id: str
             <Copy className="h-3.5 w-3.5" />
           </Tool>
           <Tool
-            label="Delete"
+            label={tr("tool.delete")}
             danger
             onClick={() => {
               edit(m => {
@@ -390,16 +393,17 @@ function usePatch<T extends Part | Child>(id: string) {
 
 /* ───────────── botones ───────────── */
 
-const STYLE_DOTS: { style: Btn["style"]; label: string; color: string }[] = [
-  { style: "blurple", label: "Blurple", color: "#5865f2" },
-  { style: "gray", label: "Gray", color: "#4e5058" },
-  { style: "green", label: "Green", color: "#248046" },
-  { style: "red", label: "Red", color: "#da373c" },
+const STYLE_DOTS: { style: Btn["style"]; color: string }[] = [
+  { style: "blurple", color: "#5865f2" },
+  { style: "gray", color: "#4e5058" },
+  { style: "green", color: "#248046" },
+  { style: "red", color: "#da373c" },
 ]
 
 /** Botón editable: la etiqueta se escribe encima, el resto va en la barra. */
 function ButtonEditor({ b, onChange, selected }: { b: Btn; onChange: (fn: (b: Btn) => void) => void; selected: boolean }) {
-  const width = Math.max(4, (b.label || "Button").length + 1)
+  const tr = useMessages(builderMessages)
+  const width = Math.max(4, (b.label || tr("btn.button")).length + 1)
   return (
     <span className={cn("inline-flex h-8 items-center gap-1.5 rounded-[8px] px-3 text-[14px] font-medium", BUTTON_STYLES[b.style], b.disabled && "opacity-50")}>
       {b.emoji && <span>{b.emoji}</span>}
@@ -407,14 +411,14 @@ function ButtonEditor({ b, onChange, selected }: { b: Btn; onChange: (fn: (b: Bt
         <input
           autoFocus
           value={b.label}
-          placeholder="Button"
+          placeholder={tr("btn.button")}
           maxLength={80}
           onChange={e => onChange(x => void (x.label = e.target.value))}
           style={{ width: `${width}ch` }}
           className="bg-transparent text-center outline-none placeholder:text-white/40"
         />
       ) : (
-        <span className={cn(!b.label && "text-white/40")}>{b.label ? preview(b.label) : b.emoji ? "" : "Button"}</span>
+        <span className={cn(!b.label && "text-white/40")}>{b.label ? preview(b.label) : b.emoji ? "" : tr("btn.button")}</span>
       )}
       {b.style === "link" && <ExternalLink className="h-3.5 w-3.5 opacity-80" />}
     </span>
@@ -424,23 +428,24 @@ function ButtonEditor({ b, onChange, selected }: { b: Btn; onChange: (fn: (b: Bt
 /** Herramientas de un botón (estilo, emoji, enlace, respuesta). */
 function ButtonTools({ b, onChange }: { b: Btn; onChange: (fn: (b: Btn) => void) => void }) {
   const [open, setOpen] = useState<"emoji" | "link" | "reply" | null>(null)
+  const tr = useMessages(builderMessages)
   return (
     <>
       <span className="relative">
-        <Tool label="Emoji" active={open === "emoji"} onClick={() => setOpen(open === "emoji" ? null : "emoji")}>
+        <Tool label={tr("select.emoji")} active={open === "emoji"} onClick={() => setOpen(open === "emoji" ? null : "emoji")}>
           <Smile className="h-3.5 w-3.5" />
         </Tool>
         <Popover open={open === "emoji"} onClose={() => setOpen(null)} className="left-0 top-full mt-2 w-[240px]">
-          <Input autoFocus value={b.emoji} onChange={v => onChange(x => void (x.emoji = v || undefined))} placeholder="An emoji, like 👋 or <:name:id>" onEnter={() => setOpen(null)} />
+          <Input autoFocus value={b.emoji} onChange={v => onChange(x => void (x.emoji = v || undefined))} placeholder={tr("btn.emojiPlaceholder")} onEnter={() => setOpen(null)} />
         </Popover>
       </span>
       {STYLE_DOTS.map(s => (
-        <Tool key={s.style} label={s.label} onClick={() => onChange(x => void ((x.style = s.style), delete x.url))} active={b.style === s.style}>
+        <Tool key={s.style} label={tr(`style.${s.style}`)} onClick={() => onChange(x => void ((x.style = s.style), delete x.url))} active={b.style === s.style}>
           <span className={cn("h-3.5 w-3.5 rounded-full", b.style === s.style && "ring-2 ring-white/70 ring-offset-1 ring-offset-[#151517]")} style={{ background: s.color }} />
         </Tool>
       ))}
       <span className="relative">
-        <Tool label="Open a link" active={b.style === "link"} onClick={() => setOpen(open === "link" ? null : "link")}>
+        <Tool label={tr("btn.openLink")} active={b.style === "link"} onClick={() => setOpen(open === "link" ? null : "link")}>
           <Link2 className="h-3.5 w-3.5" />
         </Tool>
         <Popover open={open === "link"} onClose={() => setOpen(null)} className="left-0 top-full mt-2 w-[260px]">
@@ -455,7 +460,7 @@ function ButtonTools({ b, onChange }: { b: Btn; onChange: (fn: (b: Btn) => void)
         </Popover>
       </span>
       <span className="relative">
-        <Tool label="What the bot says when it is pressed" active={Boolean(b.reply)} onClick={() => setOpen(open === "reply" ? null : "reply")}>
+        <Tool label={tr("btn.reply")} active={Boolean(b.reply)} onClick={() => setOpen(open === "reply" ? null : "reply")}>
           <MessageSquare className="h-3.5 w-3.5" />
         </Tool>
         <Popover open={open === "reply"} onClose={() => setOpen(null)} className="left-0 top-full mt-2 w-[280px]">
@@ -463,14 +468,14 @@ function ButtonTools({ b, onChange }: { b: Btn; onChange: (fn: (b: Btn) => void)
             autoFocus
             value={b.reply}
             onChange={v => onChange(x => void ((x.reply = v || undefined), x.style === "link" && ((x.style = "gray"), delete x.url)))}
-            placeholder="What the bot says when it is pressed"
+            placeholder={tr("btn.reply")}
             icon={<MessageSquare className="h-3.5 w-3.5" />}
             onEnter={() => setOpen(null)}
           />
-          <p className="px-1 pt-1.5 text-[11px] text-white/35">Variables work here. Paste a script to reply with a full message.</p>
+          <p className="px-1 pt-1.5 text-[11px] text-white/35">{tr("btn.replyHint")}</p>
         </Popover>
       </span>
-      <Tool label={b.disabled ? "Enable" : "Disable"} active={b.disabled} onClick={() => onChange(x => void (x.disabled = !x.disabled))}>
+      <Tool label={b.disabled ? tr("btn.enable") : tr("btn.disable")} active={b.disabled} onClick={() => onChange(x => void (x.disabled = !x.disabled))}>
         <Ban className="h-3.5 w-3.5" />
       </Tool>
     </>
@@ -499,16 +504,17 @@ function TextPart({ c }: { c: Extract<Child, { type: "text" | "section" }> }) {
   const [pick, setPick] = useState(false)
   const [btnSel, setBtnSel] = useState(false)
   const isSection = c.type === "section"
+  const tr = useMessages(builderMessages)
 
   const tools = (
     <>
       <span className="relative">
-        <Tool label={isSection && !c.button ? "Change the picture" : "Picture beside it"} active={isSection && !c.button} onClick={() => setPick(true)}>
+        <Tool label={isSection && !c.button ? tr("part.changePicture") : tr("part.pictureBeside")} active={isSection && !c.button} onClick={() => setPick(true)}>
           <ImagePlus className="h-3.5 w-3.5" />
         </Tool>
       </span>
       <Tool
-        label={isSection && c.button ? "Remove the button" : "Button beside it"}
+        label={isSection && c.button ? tr("part.removeButton") : tr("part.buttonBeside")}
         active={isSection && Boolean(c.button)}
         onClick={() =>
           patch(p => {
@@ -520,7 +526,7 @@ function TextPart({ c }: { c: Extract<Child, { type: "text" | "section" }> }) {
         <RectangleHorizontal className="h-3.5 w-3.5" />
       </Tool>
       {isSection && (
-        <Tool label="Just text" onClick={() => patch(p => void Object.assign(p, { type: "text", button: undefined, thumbnail: undefined }), false)}>
+        <Tool label={tr("part.justText")} onClick={() => patch(p => void Object.assign(p, { type: "text", button: undefined, thumbnail: undefined }), false)}>
           <Type className="h-3.5 w-3.5" />
         </Tool>
       )}
@@ -530,7 +536,7 @@ function TextPart({ c }: { c: Extract<Child, { type: "text" | "section" }> }) {
   return (
     <PartShell id={c.id} tools={tools} className="-mx-1 px-1 py-0.5">
       <div className="flex items-start gap-3">
-        <RichText value={c.content} autoFocus={selected === c.id && !c.content} onChange={v => patch(p => void (p.content = v))} placeholder={isSection ? "Text 1" : "Text"} className="min-w-0 flex-1" />
+        <RichText value={c.content} autoFocus={selected === c.id && !c.content} onChange={v => patch(p => void (p.content = v))} placeholder={isSection ? tr("part.text1") : tr("part.text")} className="min-w-0 flex-1" />
         {isSection && c.button && (
           <span onClick={e => (e.stopPropagation(), setBtnSel(true))}>
             <ButtonEditor b={c.button} selected={selected === c.id && btnSel} onChange={fn => patch(p => p.type === "section" && p.button && fn(p.button))} />
@@ -560,9 +566,10 @@ function TextPart({ c }: { c: Extract<Child, { type: "text" | "section" }> }) {
 function GalleryPart({ c }: { c: Extract<Child, { type: "gallery" }> }) {
   const patch = usePatch<typeof c>(c.id)
   const [pick, setPick] = useState<string | null>(null)
+  const tr = useMessages(builderMessages)
   const items = c.items
   const tools = (
-    <Tool label="Add a picture" disabled={items.length >= 10} onClick={() => patch(p => void p.items.push({ id: uid(), url: "" }), false)}>
+    <Tool label={tr("gallery.add")} disabled={items.length >= 10} onClick={() => patch(p => void p.items.push({ id: uid(), url: "" }), false)}>
       <ImagePlus className="h-3.5 w-3.5" />
     </Tool>
   )
@@ -586,7 +593,7 @@ function GalleryPart({ c }: { c: Extract<Child, { type: "gallery" }> }) {
               </button>
               {items.length > 1 && (
                 <button
-                  aria-label="Remove picture"
+                  aria-label={tr("gallery.remove")}
                   onClick={e => (e.stopPropagation(), patch(p => void (p.items = p.items.filter(x => x.id !== it.id)), false))}
                   className="absolute right-1 top-1 hidden rounded-md bg-black/70 p-0.5 text-white/70 hover:text-white group-hover/img:block"
                 >
@@ -609,13 +616,14 @@ function GalleryPart({ c }: { c: Extract<Child, { type: "gallery" }> }) {
 }
 
 function SeparatorPart({ c }: { c: Extract<Child, { type: "separator" }> }) {
+  const tr = useMessages(builderMessages)
   const patch = usePatch<typeof c>(c.id)
   const tools = (
     <>
-      <Tool label={c.divider ? "Hide the line" : "Show the line"} active={c.divider} onClick={() => patch(p => void (p.divider = !p.divider), false)}>
+      <Tool label={c.divider ? tr("sep.hide") : tr("sep.show")} active={c.divider} onClick={() => patch(p => void (p.divider = !p.divider), false)}>
         <Minus className="h-3.5 w-3.5" />
       </Tool>
-      <Tool label={c.spacing === "large" ? "Small space" : "Large space"} active={c.spacing === "large"} onClick={() => patch(p => void (p.spacing = p.spacing === "large" ? "small" : "large"), false)}>
+      <Tool label={c.spacing === "large" ? tr("sep.small") : tr("sep.large")} active={c.spacing === "large"} onClick={() => patch(p => void (p.spacing = p.spacing === "large" ? "small" : "large"), false)}>
         <ChevronsUpDown className="h-3.5 w-3.5" />
       </Tool>
     </>
@@ -630,6 +638,7 @@ function SeparatorPart({ c }: { c: Extract<Child, { type: "separator" }> }) {
 function ButtonsPart({ c }: { c: Extract<Child, { type: "buttons" }> }) {
   const patch = usePatch<typeof c>(c.id)
   const { selected, select } = useEditor()
+  const tr = useMessages(builderMessages)
   const [active, setActive] = useState(c.buttons[0]?.id)
   const isSel = selected === c.id
   const cur = c.buttons.find(b => b.id === active) ?? c.buttons[0]
@@ -642,7 +651,7 @@ function ButtonsPart({ c }: { c: Extract<Child, { type: "buttons" }> }) {
     <>
       <ButtonTools b={cur} onChange={change(cur.id)} />
       <ToolSep />
-      <Tool label="Add a button" disabled={c.buttons.length >= 5} onClick={() => {
+      <Tool label={tr("buttons.add")} disabled={c.buttons.length >= 5} onClick={() => {
         const b = newButton()
         patch(p => void p.buttons.push(b), false)
         setActive(b.id)
@@ -650,7 +659,7 @@ function ButtonsPart({ c }: { c: Extract<Child, { type: "buttons" }> }) {
         <Plus className="h-3.5 w-3.5" />
       </Tool>
       {c.buttons.length > 1 && (
-        <Tool label="Remove this button" danger onClick={() => patch(p => void (p.buttons = p.buttons.filter(b => b.id !== cur.id)), false)}>
+        <Tool label={tr("buttons.remove")} danger onClick={() => patch(p => void (p.buttons = p.buttons.filter(b => b.id !== cur.id)), false)}>
           <X className="h-3.5 w-3.5" />
         </Tool>
       )}
@@ -674,22 +683,23 @@ function SelectPart({ c }: { c: Extract<Child, { type: "select" }> }) {
   const { selected } = useEditor()
   const isSel = selected === c.id
   const [openOpt, setOpenOpt] = useState<string | null>(null)
+  const tr = useMessages(builderMessages)
   const noReply = !c.options.some(o => o.reply)
   return (
     <PartShell id={c.id} className="max-w-[440px]">
       <div className="flex h-10 items-center justify-between rounded-[8px] border border-black/30 bg-[#1e1f22]/70 px-3 text-[14px] text-[#949ba4]">
-        {c.placeholder ? preview(c.placeholder) : "Make a selection"}
+        {c.placeholder ? preview(c.placeholder) : tr("select.make")}
         <ChevronDown className="h-4 w-4" />
       </div>
       {isSel && (
         <div onClick={e => e.stopPropagation()} className="relative z-40 mt-2 w-[min(400px,100%)] rounded-xl border border-white/[0.08] bg-[#151517] shadow-2xl shadow-black/60">
           <div className="space-y-2 border-b border-white/[0.06] p-2.5">
             <div className="flex items-center gap-2">
-              <span className="w-[86px] text-[11.5px] text-white/45">Placeholder</span>
-              <Input autoFocus value={c.placeholder} onChange={v => patch(p => void (p.placeholder = v))} placeholder="Make a selection" className="flex-1" />
+              <span className="w-[86px] text-[11.5px] text-white/45">{tr("select.placeholder")}</span>
+              <Input autoFocus value={c.placeholder} onChange={v => patch(p => void (p.placeholder = v))} placeholder={tr("select.make")} className="flex-1" />
             </div>
             <div className="flex items-center gap-2 text-[11.5px] text-white/45">
-              <span className="w-[86px]">People can pick</span>
+              <span className="w-[86px]">{tr("select.canPick")}</span>
               <input
                 type="number"
                 min={1}
@@ -698,9 +708,9 @@ function SelectPart({ c }: { c: Extract<Child, { type: "select" }> }) {
                 onChange={e => patch(p => void ((p.max = Math.min(Math.max(1, Number(e.target.value) || 1), Math.max(1, p.options.length))), (p.min = Math.min(p.min, p.max))))}
                 className="w-10 rounded-md border border-white/[0.08] bg-black/30 px-1 py-0.5 text-center text-white/85 outline-none"
               />
-              <span>{c.max === 1 ? "with one option" : "options"}</span>
+              <span>{c.max === 1 ? tr("select.withOne") : tr("select.options")}</span>
               <label className="ml-auto flex items-center gap-1.5">
-                Disabled
+                {tr("select.disabled")}
                 <button
                   role="switch"
                   aria-checked={c.disabled}
@@ -711,7 +721,7 @@ function SelectPart({ c }: { c: Extract<Child, { type: "select" }> }) {
                 </button>
               </label>
             </div>
-            {noReply && <p className="text-[11px] text-white/35">No option has a reply yet, so picking one does nothing.</p>}
+            {noReply && <p className="text-[11px] text-white/35">{tr("select.noReply")}</p>}
           </div>
           <div className="max-h-[260px] overflow-y-auto p-1.5">
             {c.options.map(o => (
@@ -719,20 +729,20 @@ function SelectPart({ c }: { c: Extract<Child, { type: "select" }> }) {
                 <button onClick={() => setOpenOpt(openOpt === o.id ? null : o.id)} className="flex w-full items-center gap-2.5 px-2 py-1.5 text-left">
                   <span className="grid h-6 w-6 place-items-center rounded-md bg-white/[0.05] text-[13px]">{o.emoji || <Smile className="h-3.5 w-3.5 text-white/30" />}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-medium">{o.label || "Option"}</span>
-                    <span className="block truncate text-[11px] text-white/35">{o.description || "Description"}</span>
+                    <span className="block truncate text-[13px] font-medium">{o.label || tr("select.option")}</span>
+                    <span className="block truncate text-[11px] text-white/35">{o.description || tr("select.description")}</span>
                   </span>
                   {o.reply && <MessageSquare className="h-3.5 w-3.5 text-brand-300" />}
                 </button>
                 {openOpt === o.id && (
                   <div className="grid gap-1.5 px-2 pb-2">
-                    <Input value={o.label} onChange={v => patch(p => void (p.options.find(x => x.id === o.id)!.label = v))} placeholder="Label" />
-                    <Input value={o.description} onChange={v => patch(p => void (p.options.find(x => x.id === o.id)!.description = v || undefined))} placeholder="Description" />
-                    <Input value={o.emoji} onChange={v => patch(p => void (p.options.find(x => x.id === o.id)!.emoji = v || undefined))} placeholder="Emoji" />
-                    <Input value={o.reply} onChange={v => patch(p => void (p.options.find(x => x.id === o.id)!.reply = v || undefined))} placeholder="What the bot says when it is picked" icon={<MessageSquare className="h-3.5 w-3.5" />} />
+                    <Input value={o.label} onChange={v => patch(p => void (p.options.find(x => x.id === o.id)!.label = v))} placeholder={tr("select.label")} />
+                    <Input value={o.description} onChange={v => patch(p => void (p.options.find(x => x.id === o.id)!.description = v || undefined))} placeholder={tr("select.description")} />
+                    <Input value={o.emoji} onChange={v => patch(p => void (p.options.find(x => x.id === o.id)!.emoji = v || undefined))} placeholder={tr("select.emoji")} />
+                    <Input value={o.reply} onChange={v => patch(p => void (p.options.find(x => x.id === o.id)!.reply = v || undefined))} placeholder={tr("select.reply")} icon={<MessageSquare className="h-3.5 w-3.5" />} />
                     {c.options.length > 1 && (
                       <button onClick={() => patch(p => void (p.options = p.options.filter(x => x.id !== o.id)), false)} className="w-fit rounded-md px-1.5 py-0.5 text-[11.5px] text-red-300/80 hover:bg-red-500/10">
-                        Remove option
+                        {tr("select.removeOption")}
                       </button>
                     )}
                   </div>
@@ -750,9 +760,9 @@ function SelectPart({ c }: { c: Extract<Child, { type: "select" }> }) {
               }}
               className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[12px] hover:bg-white/[0.08] disabled:opacity-40"
             >
-              <Plus className="h-3 w-3" /> Add option
+              <Plus className="h-3 w-3" /> {tr("select.addOption")}
             </button>
-            <span className="text-[11px] text-white/35">{c.options.length} of 25</span>
+            <span className="text-[11px] text-white/35">{tr("select.of", { count: c.options.length })}</span>
           </div>
         </div>
       )}
@@ -764,16 +774,17 @@ function ContainerPart({ c }: { c: Container }) {
   const patch = usePatch<Container>(c.id)
   const { selected } = useEditor()
   const [color, setColor] = useState(false)
+  const tr = useMessages(builderMessages)
   const inside = selected === c.id || c.children.some(x => x.id === selected)
   const tools = (
     <>
       <span className="relative">
-        <Tool label="Accent color" active={color} onClick={() => setColor(o => !o)}>
+        <Tool label={tr("container.accent")} active={color} onClick={() => setColor(o => !o)}>
           <span className="h-3.5 w-3.5 rounded-full border border-white/20" style={{ background: c.color || "transparent" }} />
         </Tool>
         <ColorPicker open={color} onClose={() => setColor(false)} value={c.color} onChange={v => patch(p => void (p.color = v))} className="left-0 top-full mt-2" />
       </span>
-      <Tool label={c.spoiler ? "Not a spoiler" : "Hide as spoiler"} active={c.spoiler} onClick={() => patch(p => void (p.spoiler = !p.spoiler), false)}>
+      <Tool label={c.spoiler ? tr("container.notSpoiler") : tr("container.spoiler")} active={c.spoiler} onClick={() => patch(p => void (p.spoiler = !p.spoiler), false)}>
         <EyeOff className="h-3.5 w-3.5" />
       </Tool>
     </>
@@ -784,8 +795,8 @@ function ContainerPart({ c }: { c: Container }) {
         {c.children.map(x => (
           <ChildPart key={x.id} c={x} />
         ))}
-        {!c.children.length && <p className="text-[13px] text-white/30">Empty container</p>}
-        {inside && <AddMenu containerId={c.id} label="Add to the container" />}
+        {!c.children.length && <p className="text-[13px] text-white/30">{tr("container.empty")}</p>}
+        {inside && <AddMenu containerId={c.id} label={tr("add.toContainer")} />}
       </div>
     </PartShell>
   )
@@ -813,6 +824,7 @@ function EmbedPart({ e }: { e: Embed }) {
   const patch = usePatch<Embed>(e.id)
   const [pick, setPick] = useState<"author" | "thumbnail" | "image" | "footer" | null>(null)
   const [color, setColor] = useState(false)
+  const tr = useMessages(builderMessages)
   const img = (u?: string) => {
     const s = u ? preview(u) : ""
     return /^https?:|^\//.test(s) ? s : ""
@@ -820,25 +832,25 @@ function EmbedPart({ e }: { e: Embed }) {
   const tools = (
     <>
       <span className="relative">
-        <Tool label="Color" active={color} onClick={() => setColor(o => !o)}>
+        <Tool label={tr("embed.color")} active={color} onClick={() => setColor(o => !o)}>
           <Palette className="h-3.5 w-3.5" />
         </Tool>
         <ColorPicker open={color} onClose={() => setColor(false)} value={e.color} onChange={v => patch(p => void (p.color = v))} className="left-0 top-full mt-2" />
       </span>
-      <Tool label="Add a field" disabled={e.fields.length >= 25} onClick={() => patch(p => void p.fields.push({ id: uid(), name: "", value: "", inline: true }), false)}>
+      <Tool label={tr("embed.addField")} disabled={e.fields.length >= 25} onClick={() => patch(p => void p.fields.push({ id: uid(), name: "", value: "", inline: true }), false)}>
         <ListPlus className="h-3.5 w-3.5" />
       </Tool>
       <span className="relative">
-        <Tool label="Thumbnail" active={Boolean(e.thumbnail)} onClick={() => setPick("thumbnail")}>
+        <Tool label={tr("embed.thumbnail")} active={Boolean(e.thumbnail)} onClick={() => setPick("thumbnail")}>
           <ImagePlus className="h-3.5 w-3.5" />
         </Tool>
       </span>
       <span className="relative">
-        <Tool label="Big picture" active={Boolean(e.image)} onClick={() => setPick("image")}>
+        <Tool label={tr("embed.bigPicture")} active={Boolean(e.image)} onClick={() => setPick("image")}>
           <ImageIcon className="h-3.5 w-3.5" />
         </Tool>
       </span>
-      <Tool label={e.timestamp ? "Hide the time" : "Show the time"} active={e.timestamp} onClick={() => patch(p => void (p.timestamp = !p.timestamp), false)}>
+      <Tool label={e.timestamp ? tr("embed.hideTime") : tr("embed.showTime")} active={e.timestamp} onClick={() => patch(p => void (p.timestamp = !p.timestamp), false)}>
         <Clock className="h-3.5 w-3.5" />
       </Tool>
     </>
@@ -849,7 +861,7 @@ function EmbedPart({ e }: { e: Embed }) {
       <div className="grid grid-cols-[1fr_auto] gap-x-3 rounded-[4px] border-l-4 bg-[#2b2d31] p-3 pr-4" style={{ borderLeftColor: e.color || "#1e1f22" }}>
         <div className="min-w-0 space-y-1.5">
           <div className="flex items-center gap-2">
-            <button onClick={ev => (ev.stopPropagation(), setPick("author"))} className="grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-full bg-white/[0.06] text-white/30 hover:bg-white/10" aria-label="Author picture">
+            <button onClick={ev => (ev.stopPropagation(), setPick("author"))} className="grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-full bg-white/[0.06] text-white/30 hover:bg-white/10" aria-label={tr("embed.authorPicture")}>
               {img(e.author?.icon) ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={img(e.author?.icon)} alt="" className="h-full w-full object-cover" />
@@ -857,21 +869,21 @@ function EmbedPart({ e }: { e: Embed }) {
                 <ImageIcon className="h-3 w-3" />
               )}
             </button>
-            <AutoText single value={e.author?.name ?? ""} onChange={v => patch(p => void (p.author = { ...(p.author ?? {}), name: v }))} placeholder="Author" className="text-[13px] font-semibold" />
+            <AutoText single value={e.author?.name ?? ""} onChange={v => patch(p => void (p.author = { ...(p.author ?? {}), name: v }))} placeholder={tr("embed.author")} className="text-[13px] font-semibold" />
           </div>
-          <AutoText single value={e.title ?? ""} onChange={v => patch(p => void (p.title = v))} placeholder="Title" className={cn("text-[15px] font-semibold", e.url ? "text-[#00a8fc]" : "text-white")} maxLength={256} />
-          <RichText value={e.description ?? ""} onChange={v => patch(p => void (p.description = v))} placeholder="Description" className="text-[14px]" />
+          <AutoText single value={e.title ?? ""} onChange={v => patch(p => void (p.title = v))} placeholder={tr("embed.title")} className={cn("text-[15px] font-semibold", e.url ? "text-[#00a8fc]" : "text-white")} maxLength={256} />
+          <RichText value={e.description ?? ""} onChange={v => patch(p => void (p.description = v))} placeholder={tr("embed.description")} className="text-[14px]" />
           {e.fields.length > 0 && (
             <div className="grid grid-cols-3 gap-2 pt-1">
               {e.fields.map(f => (
                 <div key={f.id} className={cn("group/field relative rounded-md hover:bg-black/10", f.inline ? "col-span-1" : "col-span-3")}>
-                  <AutoText single value={f.name} onChange={v => patch(p => void (p.fields.find(x => x.id === f.id)!.name = v))} placeholder="Name" className="text-[13px] font-semibold" />
-                  <AutoText value={f.value} onChange={v => patch(p => void (p.fields.find(x => x.id === f.id)!.value = v))} placeholder="Value" className="text-[13.5px]" />
+                  <AutoText single value={f.name} onChange={v => patch(p => void (p.fields.find(x => x.id === f.id)!.name = v))} placeholder={tr("embed.name")} className="text-[13px] font-semibold" />
+                  <AutoText value={f.value} onChange={v => patch(p => void (p.fields.find(x => x.id === f.id)!.value = v))} placeholder={tr("embed.value")} className="text-[13.5px]" />
                   <span className="absolute -top-2 right-0 hidden gap-0.5 rounded-md border border-white/[0.08] bg-[#151517] p-0.5 group-hover/field:flex">
-                    <button onClick={() => patch(p => void (p.fields.find(x => x.id === f.id)!.inline = !f.inline), false)} className="rounded px-1 text-[10px] text-white/60 hover:bg-white/10" title="Inline">
-                      {f.inline ? "inline" : "full"}
+                    <button onClick={() => patch(p => void (p.fields.find(x => x.id === f.id)!.inline = !f.inline), false)} className="rounded px-1 text-[10px] text-white/60 hover:bg-white/10" title={tr("embed.inlineTitle")}>
+                      {f.inline ? tr("embed.inline") : tr("embed.full")}
                     </button>
-                    <button onClick={() => patch(p => void (p.fields = p.fields.filter(x => x.id !== f.id)), false)} className="rounded px-0.5 text-white/50 hover:bg-red-500/20 hover:text-red-200" aria-label="Remove field">
+                    <button onClick={() => patch(p => void (p.fields = p.fields.filter(x => x.id !== f.id)), false)} className="rounded px-0.5 text-white/50 hover:bg-red-500/20 hover:text-red-200" aria-label={tr("embed.removeField")}>
                       <X className="h-3 w-3" />
                     </button>
                   </span>
@@ -890,7 +902,7 @@ function EmbedPart({ e }: { e: Embed }) {
             </button>
           )}
           <div className="flex items-center gap-2 pt-1 text-[12px] text-[#b5bac1]">
-            <button onClick={ev => (ev.stopPropagation(), setPick("footer"))} className="grid h-5 w-5 shrink-0 place-items-center overflow-hidden rounded-full bg-white/[0.06] text-white/30 hover:bg-white/10" aria-label="Footer picture">
+            <button onClick={ev => (ev.stopPropagation(), setPick("footer"))} className="grid h-5 w-5 shrink-0 place-items-center overflow-hidden rounded-full bg-white/[0.06] text-white/30 hover:bg-white/10" aria-label={tr("embed.footerPicture")}>
               {img(e.footer?.icon) ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={img(e.footer?.icon)} alt="" className="h-full w-full object-cover" />
@@ -898,8 +910,8 @@ function EmbedPart({ e }: { e: Embed }) {
                 <ImageIcon className="h-2.5 w-2.5" />
               )}
             </button>
-            <AutoText single value={e.footer?.text ?? ""} onChange={v => patch(p => void (p.footer = { ...(p.footer ?? {}), text: v }))} placeholder="Footer" className="w-auto flex-1 text-[12px]" />
-            {e.timestamp && <span className="shrink-0">• Today at 10:31 AM</span>}
+            <AutoText single value={e.footer?.text ?? ""} onChange={v => patch(p => void (p.footer = { ...(p.footer ?? {}), text: v }))} placeholder={tr("embed.footer")} className="w-auto flex-1 text-[12px]" />
+            {e.timestamp && <span className="shrink-0">• {tr("embed.today", { time: "10:31 AM" })}</span>}
           </div>
         </div>
         {e.thumbnail ? (
@@ -956,9 +968,11 @@ function ClassicButton({ id, b }: { id: string; b: Btn }) {
 export function MessageCanvas() {
   const { msg, edit, select } = useEditor()
   const site = useSite()
+  const tr = useMessages(builderMessages)
+  const lang = useLocale()
   const v2 = isV2(msg)
   const buttons = msg.parts.filter((p): p is Extract<Part, { type: "button" }> => p.type === "button")
-  const time = useMemo(() => new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }), [])
+  const time = useMemo(() => new Date().toLocaleTimeString(lang === "es" ? "es-419" : "en-US", { hour: "numeric", minute: "2-digit" }), [lang])
   const ref = useRef<HTMLDivElement>(null)
 
   return (
@@ -972,7 +986,7 @@ export function MessageCanvas() {
         </div>
         {!v2 && (
           <div onClick={e => e.stopPropagation()} className="-mx-1 rounded-md px-1 hover:bg-white/[0.02]">
-            <RichText value={msg.content} onChange={v => edit(d => void (d.content = v), { merge: "content" })} placeholder="Message" />
+            <RichText value={msg.content} onChange={v => edit(d => void (d.content = v), { merge: "content" })} placeholder={tr("edit.message")} />
           </div>
         )}
         {msg.parts

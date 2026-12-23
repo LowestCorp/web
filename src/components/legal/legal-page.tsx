@@ -5,6 +5,8 @@ import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
 import { Scale } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useMessages } from "@/components/site/locale"
+import { legalMessages } from "@/lib/i18n/areas/legal"
 
 export interface LegalSection {
   title: string
@@ -17,12 +19,13 @@ export interface LegalSection {
 }
 
 const TABS = [
-  { href: "/terms", label: "Terms" },
-  { href: "/privacy", label: "Privacy" },
-]
+  { href: "/terms", label: "legal.terms" },
+  { href: "/privacy", label: "legal.privacy" },
+] as const
 
 /** Página legal como la de bleed: índice numerado fijo a la izquierda y secciones numeradas. */
 export function LegalPage({ title, effective, current, sections }: { title: string; effective: string; current: string; sections: LegalSection[] }) {
+  const msg = useMessages(legalMessages)
   const [active, setActive] = useState(0)
 
   useEffect(() => {
@@ -46,12 +49,12 @@ export function LegalPage({ title, effective, current, sections }: { title: stri
             <Scale className="h-5 w-5" />
           </span>
           <h1 className="mt-6 font-display text-[34px] font-semibold tracking-tight">{title}</h1>
-          <p className="mt-2 text-[14px] text-white/50">Effective {effective}</p>
+          <p className="mt-2 text-[14px] text-white/50">{msg("legal.effective", { date: effective })}</p>
         </div>
         <div className="flex gap-0.5 rounded-xl border border-white/[0.07] bg-white/[0.02] p-1">
           {TABS.map(t => (
             <Link key={t.href} href={t.href} className={cn("rounded-lg px-3 py-1.5 text-[13.5px] transition", current === t.href ? "bg-white/[0.08] text-white" : "text-white/55 hover:text-white")}>
-              {t.label}
+              {msg(t.label)}
             </Link>
           ))}
         </div>
@@ -61,7 +64,7 @@ export function LegalPage({ title, effective, current, sections }: { title: stri
         <nav className="hidden md:block">
           <ol className="sticky top-24 space-y-0.5">
             {sections.map((s, i) => (
-              <li key={s.title}>
+              <li key={i}>
                 <a
                   href={`#section-${i + 1}`}
                   className={cn(
@@ -80,7 +83,7 @@ export function LegalPage({ title, effective, current, sections }: { title: stri
         <div className="space-y-10">
           {sections.map((s, i) => (
             <motion.section
-              key={s.title}
+              key={i}
               id={`section-${i + 1}`}
               initial={{ opacity: 0, y: 8 }}
               whileInView={{ opacity: 1, y: 0 }}

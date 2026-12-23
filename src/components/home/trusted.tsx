@@ -5,6 +5,8 @@ import { useActive } from "./motion"
 import { AnimatePresence, motion } from "framer-motion"
 import { Heart } from "lucide-react"
 import { SectionHeading } from "@/components/site/reveal"
+import { useLocale, useMessages } from "@/components/site/locale"
+import { homeMessages } from "@/lib/i18n/areas/home"
 import { site } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { Badge, GuildAvatar, useTopGuilds } from "./servers"
@@ -45,6 +47,7 @@ function groups<T>(items: T[], size = 3) {
 }
 
 function Card({ t, big }: { t: Testimonial; big?: boolean }) {
+  const m = useMessages(homeMessages)
   return (
     <div
       className={cn(
@@ -60,7 +63,7 @@ function Card({ t, big }: { t: Testimonial; big?: boolean }) {
             <span className="truncate">{t.name}</span>
             {t.badge && <Badge type={t.badge} />}
           </p>
-          <p className="mt-1 text-sm text-white/50">{compact(t.members)} members</p>
+          <p className="mt-1 text-sm text-white/50">{m("members", { count: compact(t.members) })}</p>
         </div>
       </div>
       <p className={cn("relative mt-6 text-white/85", big ? "my-auto py-8 text-[21px] leading-[1.75] sm:text-[23px]" : "text-[16px] leading-[1.8]")}>
@@ -81,6 +84,7 @@ function Card({ t, big }: { t: Testimonial; big?: boolean }) {
 }
 
 function Testimonials({ list }: { list: Testimonial[] }) {
+  const m = useMessages(homeMessages)
   const pages = groups(list)
   const [page, setPage] = useState(0)
 
@@ -121,7 +125,7 @@ function Testimonials({ list }: { list: Testimonial[] }) {
             <button
               key={i}
               onClick={() => setPage(i)}
-              aria-label={`Testimonials ${i + 1}`}
+              aria-label={m("trusted.page", { n: i + 1 })}
               className={cn("h-1.5 rounded-full transition-all duration-300", i === page ? "w-7 bg-brand-300" : "w-1.5 bg-white/20 hover:bg-white/40")}
             />
           ))}
@@ -133,6 +137,8 @@ function Testimonials({ list }: { list: Testimonial[] }) {
 
 /** Sección "Loved and Trusted" de bleed: testimonios reales (/testimonial) o, si no hay, los servidores. */
 export function TrustedSection() {
+  const m = useMessages(homeMessages)
+  const format = useLocale() === "es" ? "es-MX" : "en-US"
   const testimonials = useTestimonials()
   const guilds = useTopGuilds().slice(0, 6)
   if (testimonials === null) return null
@@ -142,8 +148,8 @@ export function TrustedSection() {
     <section className="relative px-5 py-24">
       <SectionHeading
         icon={<Heart className="h-6 w-6" />}
-        title="*Loved* and *Trusted* by growing *Communities*"
-        subtitle={testimonials.length ? undefined : "Some of the servers that run lowest every day."}
+        title={m("trusted.title")}
+        subtitle={testimonials.length ? undefined : m("trusted.subtitle")}
       />
 
       {testimonials.length ? (
@@ -166,7 +172,7 @@ export function TrustedSection() {
                     <span className="truncate">{g.name}</span>
                     {g.badge && <Badge type={g.badge} />}
                   </p>
-                  <p className="mt-1 text-sm text-white/50">{g.members.toLocaleString("en-US")} members</p>
+                  <p className="mt-1 text-sm text-white/50">{m("members", { count: g.members.toLocaleString(format) })}</p>
                 </div>
               </div>
             </motion.div>

@@ -7,6 +7,8 @@ import { Check, Eye, EyeOff, Gavel, Headphones, Lock, LockOpen, Mic, Minus, Moni
 import { SectionHeading } from "@/components/site/reveal"
 import { cn } from "@/lib/utils"
 import { site } from "@/lib/site"
+import { useMessages } from "@/components/site/locale"
+import { homeMessages } from "@/lib/i18n/areas/home"
 import { Card, CardText, MorePill } from "./bits"
 
 const buttons = [Lock, LockOpen, Eye, EyeOff, Mic, Gavel, MonitorSmartphone, ScrollText, Plus, Minus]
@@ -49,7 +51,8 @@ function ButtonGrid() {
 }
 
 function SetupSteps() {
-  const steps = ["Configured server", "Configured channels", "Voicemaster setup complete"]
+  const m = useMessages(homeMessages)
+  const steps = [m("voice.step.server"), m("voice.step.channels"), m("voice.step.done")]
   // Starts complete: that is what stays on screen with reduced motion.
   const [done, setDone] = useState(steps.length)
   const ref = useRef<HTMLDivElement>(null)
@@ -94,6 +97,7 @@ const PEOPLE = [
 ]
 
 function Channels() {
+  const m = useMessages(homeMessages)
   const [count, setCount] = useState(PEOPLE.length)
   const ref = useRef<HTMLDivElement>(null)
   const running = useActive(ref)
@@ -111,7 +115,7 @@ function Channels() {
   }, [])
   return (
     <div ref={ref} className="px-7 pb-8 pt-6 text-sm md:px-9">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-white/35">⌄ voice channels</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-white/35">{m("voice.channels")}</p>
       <p className="mt-3 flex items-center gap-2 text-white/45">
         <Volume2 className="h-4 w-4" /> Join to Create
       </p>
@@ -144,31 +148,32 @@ function Channels() {
 }
 
 export function VoicemasterSection() {
+  const m = useMessages(homeMessages)
   return (
     <section className="mx-auto max-w-5xl px-5 py-24">
       <SectionHeading
         icon={<Headphones className="h-5 w-5" />}
-        title="*Personal* channels with *Voicemaster*"
-        subtitle="Temporary voice channels that members own and control."
+        title={m("voice.title")}
+        subtitle={m("voice.subtitle")}
       />
       <div className="mt-16 grid gap-5 md:grid-cols-2">
         <Card className="md:col-span-2">
           <div className="flex flex-col items-start justify-between gap-8 p-7 md:flex-row md:items-center md:p-10">
             <div>
-              <h3 className="font-display text-xl font-medium text-brand-200">Voicemaster Interface</h3>
+              <h3 className="font-display text-xl font-medium text-brand-200">{m("voice.interface.title")}</h3>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/50">
-                Lock, hide, rename, set limits and kick from a built-in panel in the channel chat.
+                {m("voice.interface.text")}
               </p>
             </div>
             <ButtonGrid />
           </div>
         </Card>
         <Card>
-          <CardText title="Quick setup" text="Spend seconds, not hours. One command and it's ready." />
+          <CardText title={m("voice.setup.title")} text={m("voice.setup.text")} />
           <SetupSteps />
         </Card>
         <Card delay={0.1}>
-          <CardText title="Your own channel" text="Join to create, invite friends and it disappears when everyone leaves." />
+          <CardText title={m("voice.own.title")} text={m("voice.own.text")} />
           <Channels />
         </Card>
       </div>

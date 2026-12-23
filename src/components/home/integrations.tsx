@@ -4,18 +4,20 @@ import { Plug } from "lucide-react"
 import { siGenius, siLastdotfm, siRoblox, siSoundcloud, siSpotify, siYoutube } from "simple-icons"
 import { SectionHeading } from "@/components/site/reveal"
 import { Marquee } from "./marquee"
+import { useMessages } from "@/components/site/locale"
+import { homeMessages } from "@/lib/i18n/areas/home"
 
 type Icon = { path: string; title: string }
 
 /** Texto con *partes* resaltadas en el color de la plataforma. */
-const items: { icon: Icon; name: string; color: string; glow: string; tile: string; text: string }[] = [
+const items: { icon: Icon; name: string; color: string; glow: string; tile: string; text: Extract<keyof typeof homeMessages.en, `integrations.${string}`> }[] = [
   {
     icon: siLastdotfm,
     name: "Last.fm",
     color: "#ff4b3e",
     glow: "#d51007",
     tile: "#d51007",
-    text: "View your *current track* and *recent tracks.* Search *artists* and *profiles.* Track leaderboards and *15+* more.",
+    text: "integrations.lastfm",
   },
   {
     icon: siSpotify,
@@ -23,7 +25,7 @@ const items: { icon: Icon; name: string; color: string; glow: string; tile: stri
     color: "#1ed760",
     glow: "#1db954",
     tile: "#1db954",
-    text: "See what anyone is *listening to.* Play *Spotify links* in any *Voice Channel.*",
+    text: "integrations.spotify",
   },
   {
     icon: siYoutube,
@@ -31,7 +33,7 @@ const items: { icon: Icon; name: string; color: string; glow: string; tile: stri
     color: "#ff4e45",
     glow: "#ff0000",
     tile: "#ff0000",
-    text: "Search and play *Songs,* *Playlists* and *Live streams.* Autoplay similar tracks.",
+    text: "integrations.youtube",
   },
   {
     icon: siSoundcloud,
@@ -39,7 +41,7 @@ const items: { icon: Icon; name: string; color: string; glow: string; tile: stri
     color: "#ff7a2e",
     glow: "#ff5500",
     tile: "#ff5500",
-    text: "Search *Songs.* Play *Tracks* and *Sets* in any voice channel.",
+    text: "integrations.soundcloud",
   },
   {
     icon: siRoblox,
@@ -47,7 +49,7 @@ const items: { icon: Icon; name: string; color: string; glow: string; tile: stri
     color: "#c9c2ff",
     glow: "#7c5cbf",
     tile: "#ffffff",
-    text: "Search *Profiles.* View *Avatars,* *Badges* and *Previous names.*",
+    text: "integrations.roblox",
   },
   {
     icon: siGenius,
@@ -55,7 +57,7 @@ const items: { icon: Icon; name: string; color: string; glow: string; tile: stri
     color: "#fff36b",
     glow: "#ffff64",
     tile: "#ffff64",
-    text: "Find the *lyrics* of any song or the *one playing* right now.",
+    text: "integrations.lyrics",
   },
 ]
 
@@ -76,13 +78,14 @@ function Brand({ icon, tile }: { icon: Icon; tile: string }) {
 }
 
 export function IntegrationsSection() {
+  const m = useMessages(homeMessages)
   return (
     <section className="py-24">
       <div className="px-5">
         <SectionHeading
           icon={<Plug className="h-5 w-5" />}
-          title="*Integrations* with your favorite *Platforms*"
-          subtitle="Effortlessly look up, track, search and play from the platforms your community already uses."
+          title={m("integrations.title")}
+          subtitle={m("integrations.subtitle")}
         />
       </div>
       <Marquee speed={110} className="mt-14">
@@ -96,10 +99,10 @@ export function IntegrationsSection() {
           >
             <div className="flex items-center gap-4">
               <Brand icon={it.icon} tile={it.tile} />
-              <span className="text-[19px] font-medium">{it.name}</span>
+              <span className="text-[19px] font-medium">{it.name === "Lyrics" ? m("integrations.lyricsName") : it.name}</span>
             </div>
             <p className="mt-8 text-[15.5px] leading-[1.7] text-white/85">
-              {it.text.split(/(\*[^*]+\*)/g).map((part, i) =>
+              {m(it.text).split(/(\*[^*]+\*)/g).map((part, i) =>
                 part.startsWith("*") ? (
                   <span key={i} style={{ color: it.color }}>
                     {part.slice(1, -1)}

@@ -2,75 +2,79 @@
 
 import { LegalPage } from "@/components/legal/legal-page"
 import { useSite } from "@/components/site/settings"
+import { useMessages } from "@/components/site/locale"
+import { privacyMessages } from "@/lib/i18n/areas/privacy"
+import { rich } from "@/lib/i18n/areas/rich"
 
 export default function PrivacyPage() {
   const site = useSite()
+  const t = useMessages(privacyMessages)
   const support = (
     <a href={site.links.support} target="_blank" rel="noreferrer" className="text-brand-200 underline-offset-2 hover:underline">
-      Support Server
+      {t("privacy.supportServer")}
     </a>
   )
   const B = ({ children }: { children: React.ReactNode }) => <span className="font-medium text-white">{children}</span>
   return (
     <LegalPage
-      title="Privacy Policy"
-      effective="March 7, 2025"
+      title={t("privacy.title")}
+      effective={t("privacy.date")}
       current="/privacy"
       sections={[
         {
-          title: "Introduction",
+          title: t("privacy.intro.title"),
           body: [
-            "Thank you for using our bot! We are committed to protecting your privacy and ensuring that your experience with our services is safe and secure. This Privacy Policy outlines how we collect, use, and protect your information.",
+            t("privacy.intro.body"),
           ],
         },
         {
-          title: "Information We Collect",
+          title: t("privacy.collect.title"),
           bullets: [
             <>
-              <B>Personal Information:</B> When you interact with our bot, we may ask for personal details such as your name, email address, or any other information you provide voluntarily.
+              <B>{t("privacy.collect.personal.label")}</B> {t("privacy.collect.personal")}
             </>,
             <>
-              <B>Usage Data:</B> We collect information about your interactions with the bot, including timestamps, queries, and your preferences.
+              <B>{t("privacy.collect.usage.label")}</B> {t("privacy.collect.usage")}
             </>,
             <>
-              <B>Cookies and Tracking Technologies:</B> Our bot may use cookies to improve your experience, such as remembering your settings or preferences. You can disable cookies in your browser settings.
+              <B>{t("privacy.collect.cookies.label")}</B> {t("privacy.collect.cookies")}
             </>,
           ],
         },
         {
-          title: "How We Use Your Information",
+          title: t("privacy.use.title"),
           bullets: [
-            "Improve the functionality and performance of the bot.",
-            "Provide you with personalized responses and better services.",
-            "Enhance user experience by analyzing usage patterns and preferences.",
+            t("privacy.use.0"),
+            t("privacy.use.1"),
+            t("privacy.use.2"),
           ],
         },
         {
-          title: "Data Security",
+          title: t("privacy.security.title"),
           body: [
-            "We take appropriate measures to protect your data from unauthorized access, alteration, or disclosure. However, please note that no method of electronic transmission is completely secure, and we cannot guarantee the absolute security of your information.",
+            t("privacy.security.body"),
           ],
         },
         {
-          title: "Data Sharing",
+          title: t("privacy.sharing.title"),
           body: [
-            "We do not sell, trade, or otherwise transfer your personal information to outside parties. This does not include trusted third parties who assist us in operating our bot, conducting our business, or servicing you, so long as those parties agree to keep this information confidential.",
+            t("privacy.sharing.body"),
           ],
         },
         {
-          title: "Your Rights",
-          body: ["You have the right to:"],
+          title: t("privacy.rights.title"),
+          body: [t("privacy.rights.body")],
           bullets: [
-            "Access your personal information",
-            "Request correction of your personal information",
-            "Request deletion of your personal information",
-            "Object to processing of your personal information",
-            "Request restriction of processing your personal information",
+            t("privacy.rights.0"),
+            t("privacy.rights.1"),
+            t("privacy.rights.2"),
+            t("privacy.rights.3"),
+            t("privacy.rights.4"),
           ],
         },
         {
-          title: "Contact Us",
-          body: [<>If you have any questions or concerns about our Privacy Policy, please contact us in our {support}.</>],
+          title: t("privacy.contact.title"),
+          body: [rich(t("privacy.contact.body"), { support })],
         },
       ]}
     />

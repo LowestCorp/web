@@ -7,109 +7,59 @@ import { ChevronRight, HelpCircle } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useSite } from "@/components/site/settings"
 import { DiscordIcon } from "@/components/site/discord-icon"
+import { useMessages } from "@/components/site/locale"
+import { faqMessages } from "@/lib/i18n/areas/faq"
+import { rich } from "@/lib/i18n/areas/rich"
 
-type QA = { q: string; a: React.ReactNode }
+type QA = { id: string; q: string; a: React.ReactNode }
 
 const Code = ({ children }: { children: React.ReactNode }) => <code className="rounded-md bg-white/[0.07] px-1.5 py-0.5 font-mono text-[12.5px] text-brand-100">{children}</code>
 
-function useSections(support: string, invite: string): { title: string; items: QA[] }[] {
-  const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
+function useSections(support: string, invite: string): { id: string; title: string; items: QA[] }[] {
+  const t = useMessages(faqMessages)
+  const a = (href: string, label: string) => (
     <a href={href} target="_blank" rel="noreferrer" className="text-brand-200 underline-offset-2 hover:underline">
-      {children}
+      {label}
     </a>
   )
+  const code = (text: string) => <Code>{text}</Code>
+  const qa = (id: "what" | "free" | "add" | "prefix" | "protect" | "welcome" | "voice" | "silent" | "role" | "help" | "bug", nodes?: Record<string, React.ReactNode>): QA => ({
+    id,
+    q: t(`faq.${id}.q`),
+    a: nodes ? rich(t(`faq.${id}.a`), nodes) : t(`faq.${id}.a`),
+  })
   return [
     {
-      title: "General",
+      id: "general",
+      title: t("faq.section.general"),
       items: [
-        {
-          q: "What is lowest?",
-          a: "lowest is an all-in-one Discord bot: moderation and security (antinuke, antiraid, fake permissions), VoiceMaster, music, Last.fm, levels, giveaways, starboard, logging and much more, with both prefix and slash commands.",
-        },
-        {
-          q: "Is lowest free to use?",
-          a: "Yes. Every feature of lowest is free. We may add optional extras in the future to support development, but the core tools will always stay free.",
-        },
-        {
-          q: "How do I add lowest to my server?",
-          a: (
-            <>
-              Use the <A href={invite}>invite link</A>, pick your server and keep the requested permissions. You need the <Code>Manage Server</Code> permission in that server.
-            </>
-          ),
-        },
-        {
-          q: "What is the prefix?",
-          a: (
-            <>
-              The default prefix is <Code>,</Code> and you can change it with <Code>,prefix set (symbol)</Code>. Most commands also work as slash commands, just type <Code>/</Code>.
-            </>
-          ),
-        },
+        qa("what"),
+        qa("free"),
+        qa("add", { link: a(invite, t("faq.add.link")), perm: code(t("faq.add.perm")) }),
+        qa("prefix", { prefix: code(","), set: code(",prefix set (symbol)"), slash: code("/") }),
       ],
     },
     {
-      title: "Setup",
+      id: "setup",
+      title: t("faq.section.setup"),
       items: [
-        {
-          q: "How do I protect my server?",
-          a: (
-            <>
-              Run <Code>,antinuke</Code> to open the antinuke panel and turn on the modules you want, then <Code>,antiraid</Code> for mass joins and new accounts. Only the server owner and antinuke admins can change these settings.
-            </>
-          ),
-        },
-        {
-          q: "How do I set up welcome messages?",
-          a: (
-            <>
-              Build the message in the <Link href="/builder" className="text-brand-200 underline-offset-2 hover:underline">Builder</Link>, copy the script and run <Code>,welcome add #channel (script)</Code>. Goodbye and boost messages work the same way.
-            </>
-          ),
-        },
-        {
-          q: "How do I set up VoiceMaster?",
-          a: (
-            <>
-              Run <Code>,voicemaster setup</Code>. lowest creates the Join to Create channel and the interface panel. Members get their own voice channel when they join it.
-            </>
-          ),
-        },
+        qa("protect", { antinuke: code(",antinuke"), antiraid: code(",antiraid") }),
+        qa("welcome", {
+          builder: <Link href="/builder" className="text-brand-200 underline-offset-2 hover:underline">{t("faq.welcome.builder")}</Link>,
+          command: code(",welcome add #channel (script)"),
+        }),
+        qa("voice", { command: code(",voicemaster setup") }),
       ],
     },
     {
-      title: "Permissions",
-      items: [
-        {
-          q: "Why isn't lowest responding?",
-          a: "Make sure lowest can view the channel, send messages and embed links there, and that you're using the right prefix. If a command was disabled by the server staff, it won't run.",
-        },
-        {
-          q: "Why can't lowest give or remove a role?",
-          a: "Discord only lets bots manage roles that are below their own highest role. Move the lowest role above the roles you want it to manage and make sure it has Manage Roles.",
-        },
-      ],
+      id: "permissions",
+      title: t("faq.section.permissions"),
+      items: [qa("silent"), qa("role")],
     },
     {
-      title: "Support",
-      items: [
-        {
-          q: "Where can I get help if I'm confused or have any questions?",
-          a: (
-            <>
-              Join our <A href={support}>Support Server</A>. You can ask in the support channel or open a ticket for anything more serious.
-            </>
-          ),
-        },
-        {
-          q: "How do I report a bug or suggest a feature?",
-          a: (
-            <>
-              Open a ticket in the <A href={support}>Support Server</A> with what happened and the command you used. Screenshots help a lot.
-            </>
-          ),
-        },
-      ],
+      id: "support",
+      title: t("faq.section.support"),
+      items: [qa("help", { link: a(support, t("faq.supportServer")) }), qa("bug", { link: a(support, t("faq.supportServer")) })],
     },
   ]
 }
@@ -134,6 +84,7 @@ function Item({ qa, open, onToggle, first }: { qa: QA; open: boolean; onToggle: 
 
 export default function FaqPage() {
   const site = useSite()
+  const t = useMessages(faqMessages)
   const sections = useSections(site.links.support, site.links.invite)
   const [open, setOpen] = useState<string | null>(null)
 
@@ -144,8 +95,8 @@ export default function FaqPage() {
           <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-brand-200">
             <HelpCircle className="h-5 w-5" />
           </span>
-          <h1 className="mt-6 font-display text-[34px] font-semibold tracking-tight">FAQ</h1>
-          <p className="mt-2 text-[15px] text-white/50">Find answers to common questions about {site.name}.</p>
+          <h1 className="mt-6 font-display text-[34px] font-semibold tracking-tight">{t("faq.title")}</h1>
+          <p className="mt-2 text-[15px] text-white/50">{t("faq.lead", { name: site.name })}</p>
         </div>
         <a
           href={site.links.support}
@@ -153,14 +104,14 @@ export default function FaqPage() {
           rel="noreferrer"
           className="inline-flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-[13.5px] font-medium transition hover:bg-white/[0.07]"
         >
-          <DiscordIcon className="h-4 w-4" /> Make a Ticket
+          <DiscordIcon className="h-4 w-4" /> {t("faq.ticket")}
         </a>
       </div>
 
       <div className="mt-8 space-y-8">
         {sections.map((s, si) => (
           <motion.section
-            key={s.title}
+            key={s.id}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: si * 0.06, duration: 0.4 }}
@@ -169,7 +120,7 @@ export default function FaqPage() {
             <h2 className="pt-4 text-lg font-semibold">{s.title}</h2>
             <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02]">
               {s.items.map((qa, i) => (
-                <Item key={qa.q} qa={qa} first={i === 0} open={open === qa.q} onToggle={() => setOpen(o => (o === qa.q ? null : qa.q))} />
+                <Item key={qa.id} qa={qa} first={i === 0} open={open === qa.id} onToggle={() => setOpen(o => (o === qa.id ? null : qa.id))} />
               ))}
             </div>
           </motion.section>

@@ -4,6 +4,8 @@ import { useState } from "react"
 import * as Popover from "@radix-ui/react-popover"
 import { Command } from "cmdk"
 import { Check, ChevronDown, Search, X } from "lucide-react"
+import { useMessages } from "@/components/site/locale"
+import { dashMessages } from "@/lib/i18n/areas/dashcore"
 
 export type Option = { id: string; name: string; color?: string; disabled?: boolean }
 
@@ -28,9 +30,10 @@ function Name({ option }: { option: Option }) {
 }
 
 export function Picker({ options, value, onChange, max, placeholder, empty, disabled, required, single, users }: Props) {
+  const t = useMessages(dashMessages)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
-  const selected = value.map(id => options.find(o => o.id === id) ?? { id, name: users ? `@${id}` : `Unavailable (${id})` })
+  const selected = value.map(id => options.find(o => o.id === id) ?? { id, name: users ? `@${id}` : t("pick.unavailable", { id }) })
   const choices = [...selected.filter(o => !options.some(a => a.id === o.id)), ...options]
   const userId = query.trim().match(/^(?:<@!?)?(\d{17,20})>?$/)?.[1]
   if (users && userId && !choices.some(o => o.id === userId)) choices.unshift({ id: userId, name: `@${userId}` })
@@ -54,12 +57,12 @@ export function Picker({ options, value, onChange, max, placeholder, empty, disa
           [id, ...(keywords ?? [])].join(" ").toLowerCase().includes(search.toLowerCase().trim().replace(/[<>!@]/g, "")) ? 1 : 0}>
           <div className="flex items-center gap-2 border-b border-white/10 px-2">
             <Search size={15} className="text-white/40" />
-            <Command.Input placeholder={users ? "Search or paste a user ID" : "Search"} value={query} onValueChange={setQuery} className="w-full bg-transparent py-2.5 outline-none" />
+            <Command.Input placeholder={t(users ? "pick.searchUsers" : "pick.search")} value={query} onValueChange={setQuery} className="w-full bg-transparent py-2.5 outline-none" />
           </div>
           <Command.List className="max-h-[min(16rem,calc(var(--radix-popover-content-available-height)-4rem))] overflow-auto pt-1">
-            <Command.Empty className="p-3 text-white/50">{users ? "Enter a Discord user ID or mention." : choices.length ? "No matches" : empty || "No options available"}</Command.Empty>
+            <Command.Empty className="p-3 text-white/50">{users ? t("pick.enterUser") : choices.length ? t("pick.noMatches") : empty || t("pick.noOptions")}</Command.Empty>
             {value.length > 0 && !query && <Command.Item value="clear" className="flex cursor-pointer items-center gap-2 rounded-lg p-2 text-white/60 data-[selected=true]:bg-white/10" onSelect={() => { onChange([]); setOpen(false) }}>
-              <X size={14} />Clear selection
+              <X size={14} />{t("pick.clear")}
             </Command.Item>}
             {choices.map(o => {
               const checked = value.includes(o.id)
@@ -67,7 +70,7 @@ export function Picker({ options, value, onChange, max, placeholder, empty, disa
                 disabled={!checked && (o.disabled || (!single && value.length >= max))}
                 className="flex cursor-pointer items-center gap-2 rounded-lg p-2 data-[disabled=true]:cursor-default data-[disabled=true]:opacity-40 data-[selected=true]:bg-brand-500/25">
                 <Name option={o} />
-                {checked && <><span className="sr-only">Selected</span><Check size={15} className="ml-auto shrink-0 text-brand-200" /></>}
+                {checked && <><span className="sr-only">{t("pick.selected")}</span><Check size={15} className="ml-auto shrink-0 text-brand-200" /></>}
               </Command.Item>
             })}
           </Command.List>

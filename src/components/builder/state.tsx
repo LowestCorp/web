@@ -73,15 +73,3 @@ export function cloneWithIds<T extends Part | Child>(p: T): T {
   if (c.type === "button") c.button = { ...c.button, id: uid() }
   return c as T
 }
-
-export const PART_LABEL: Record<string, string> = {
-  text: "Text",
-  section: "Section",
-  gallery: "Gallery",
-  separator: "Separator",
-  buttons: "Row of buttons",
-  select: "Select",
-  container: "Container",
-  embed: "Embed",
-  button: "Button",
-}

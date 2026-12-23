@@ -4,16 +4,19 @@ import { motion } from "framer-motion"
 import { AtSign, EyeOff, KeyRound, Link2, Lock, Mail, UserRound } from "lucide-react"
 import { SectionHeading } from "@/components/site/reveal"
 import { cn } from "@/lib/utils"
+import { useMessages } from "@/components/site/locale"
+import { homeMessages } from "@/lib/i18n/areas/home"
 import { Card, CardText, MorePill } from "./bits"
 
 /** Filtros: nodos conectados por líneas que se dibujan. */
 function FilterGraph() {
+  const m = useMessages(homeMessages)
   const nodes = [
-    { label: "Links", icon: Link2, x: 70, y: 40 },
-    { label: "Mass Mentions", icon: AtSign, x: 230, y: 22 },
-    { label: "Spoilers", icon: EyeOff, x: 30, y: 160 },
-    { label: "Invites", icon: Mail, x: 210, y: 165 },
-  ]
+    { label: "security.node.links", icon: Link2, x: 70, y: 40 },
+    { label: "security.node.mentions", icon: AtSign, x: 230, y: 22 },
+    { label: "security.node.spoilers", icon: EyeOff, x: 30, y: 160 },
+    { label: "security.node.invites", icon: Mail, x: 210, y: 165 },
+  ] as const
   return (
     <div className="relative mx-auto h-[220px] w-[340px]">
       <svg viewBox="0 0 340 220" className="absolute inset-0 h-full w-full">
@@ -46,7 +49,7 @@ function FilterGraph() {
           style={{ left: n.x, top: n.y }}
           className="absolute flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-[#14121b] px-2.5 py-1 text-[12px] text-white/75"
         >
-          <n.icon className="h-3 w-3 text-brand-300" /> {n.label}
+          <n.icon className="h-3 w-3 text-brand-300" /> {m(n.label)}
         </motion.div>
       ))}
     </div>
@@ -110,28 +113,29 @@ function RaidScan() {
 }
 
 export function SecuritySection({ more }: { more: string }) {
+  const m = useMessages(homeMessages)
   return (
     <section className="mx-auto max-w-5xl px-5 py-24">
       <SectionHeading
         icon={<Lock className="h-5 w-5" />}
-        title="Serious *Moderation* and *Security*"
-        subtitle="Everything you need to keep your community clean, safe and under control."
+        title={m("security.title")}
+        subtitle={m("security.subtitle")}
       />
       <div className="mt-16 grid gap-5 md:grid-cols-2">
         <Card>
-          <CardText title="Filters" text="Block links, invites, spoilers, mass mentions and custom words automatically." />
+          <CardText title={m("security.filters.title")} text={m("security.filters.text")} />
           <FilterGraph />
         </Card>
         <Card delay={0.1}>
           <Shield />
-          <CardText title="Fake Permissions" text="Give staff the power to use commands without granting dangerous Discord permissions." />
+          <CardText title={m("security.perms.title")} text={m("security.perms.text")} />
         </Card>
         <Card>
           <Radar />
-          <CardText title="Anti-Nuke" text="Stop mass bans, kicks, channel and role deletes before they wreck your server, with thresholds you choose." />
+          <CardText title={m("security.nuke.title")} text={m("security.nuke.text")} />
         </Card>
         <Card delay={0.1}>
-          <CardText title="Anti-Raid" text="Catch raids with mass-join detection, new account age and default avatar checks." />
+          <CardText title={m("security.raid.title")} text={m("security.raid.text")} />
           <RaidScan />
         </Card>
       </div>

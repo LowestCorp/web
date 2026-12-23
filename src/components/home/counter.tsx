@@ -2,6 +2,7 @@
 
 import { animate, useInView, useMotionValue, useReducedMotion, useTransform, motion } from "framer-motion"
 import { useEffect, useRef } from "react"
+import { useLocale } from "@/components/site/locale"
 
 /** Número que sube animado hasta `value` y se actualiza en vivo. */
 export function Counter({ value, className }: { value: number; className?: string }) {
@@ -9,7 +10,8 @@ export function Counter({ value, className }: { value: number; className?: strin
   const inView = useInView(ref, { once: true })
   const mv = useMotionValue(0)
   const reduced = useReducedMotion()
-  const text = useTransform(mv, v => Math.round(v).toLocaleString("en-US"))
+  const format = useLocale() === "es" ? "es-MX" : "en-US"
+  const text = useTransform(mv, v => Math.round(v).toLocaleString(format))
 
   useEffect(() => {
     if (!inView) return

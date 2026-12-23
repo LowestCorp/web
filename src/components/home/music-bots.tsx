@@ -2,6 +2,8 @@
 
 import { ExternalLink, Headphones } from "lucide-react"
 import { Reveal, SectionHeading } from "@/components/site/reveal"
+import { useMessages, useT } from "@/components/site/locale"
+import { musicBotsMessages } from "@/lib/i18n/areas/music-bots"
 
 const INVITE = (id: string) => `https://discord.com/oauth2/authorize?client_id=${id}&permissions=281474979857408&scope=bot`
 
@@ -19,6 +21,7 @@ const banner = (b: { id: string; banner: string }) =>
   `https://cdn.discordapp.com/banners/${b.id}/${b.banner}.${b.banner.startsWith("a_") ? "gif" : "png"}?size=480`
 
 export function MusicBotsGrid() {
+  const t = useT()
   return (
     <div className="grid gap-5 md:grid-cols-3">
       {MUSIC_BOTS.map((b, i) => (
@@ -54,7 +57,7 @@ export function MusicBotsGrid() {
             rel="noopener noreferrer"
             className="shine mt-5 inline-flex items-center gap-2 rounded-full border border-brand-300/25 bg-brand-500/25 px-5 py-2 text-sm font-medium transition hover:bg-brand-500/40"
           >
-            Invite
+            {t("common.invite")}
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </Reveal>
@@ -63,14 +66,11 @@ export function MusicBotsGrid() {
   )
 }
 
-export const MUSIC_BOTS_TITLE = "*More music*, more channels"
-export const MUSIC_BOTS_SUBTITLE =
-  "Each extra bot plays in a different voice channel of the same server. Control them from lowest with /play, /music config and /customize. They have no commands of their own."
-
 export function MusicBotsSection() {
+  const m = useMessages(musicBotsMessages)
   return (
     <section className="mx-auto max-w-5xl px-5 py-24">
-      <SectionHeading icon={<Headphones className="h-5 w-5" />} title={MUSIC_BOTS_TITLE} subtitle={MUSIC_BOTS_SUBTITLE} />
+      <SectionHeading icon={<Headphones className="h-5 w-5" />} title={m("bots.title")} subtitle={m("bots.subtitle")} />
       <div className="mt-14">
         <MusicBotsGrid />
       </div>

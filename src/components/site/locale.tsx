@@ -1,7 +1,7 @@
 "use client"
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react"
-import { DEFAULT_LOCALE, LOCALES, LOCALE_COOKIE, translate } from "@/lib/i18n"
+import { DEFAULT_LOCALE, LOCALES, LOCALE_COOKIE, format, translate, type Messages } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 const Ctx = createContext<{ locale: string; setLocale: (id: string) => void }>({ locale: DEFAULT_LOCALE, setLocale: () => {} })
@@ -33,17 +33,35 @@ export function useT() {
   return useCallback((key: string, vars?: Record<string, string | number>) => translate(locale, key, vars), [locale])
 }
 
+/** Current language id ("en" | "es"), e.g. for toLocaleDateString. */
+export function useLocale() {
+  return useContext(Ctx).locale
+}
+
+/** Like useT, for an area dictionary: keys are type-checked and English is the fallback. */
+export function useMessages<K extends string>(messages: Messages<K>) {
+  const { locale } = useContext(Ctx)
+  return useCallback((key: K, vars?: Record<string, string | number>) =>
+    format((locale === "es" ? messages.es : messages.en)[key] ?? key, vars), [locale, messages])
+}
+
 export function LanguageSelect({ className }: { className?: string }) {
   const { locale, setLocale } = useContext(Ctx)
   const t = useT()
   return (
-    <select
-      aria-label={t("language.label")}
-      value={locale}
-      onChange={e => setLocale(e.target.value)}
-      className={cn("block w-fit rounded-full border border-white/10 bg-[#0f0d14] px-3 py-1.5 text-[13px] text-white/70", className)}
-    >
-      {Object.entries(LOCALES).map(([id, dict]) => <option key={id} value={id}>{dict["language.name"]}</option>)}
-    </select>
+    <div role="group" aria-label={t("language.label")} className={cn("flex w-fit gap-0.5 rounded-full border border-white/10 bg-white/[.03] p-0.5", className)}>
+      {Object.entries(LOCALES).map(([id, dict]) => (
+        <button
+          key={id}
+          type="button"
+          onClick={() => setLocale(id)}
+          aria-pressed={locale === id}
+          title={dict["language.name"]}
+          className={cn("rounded-full px-3 py-1 text-[12px] font-medium uppercase transition-colors", locale === id ? "bg-brand-500/30 text-white" : "text-white/50 hover:text-white")}
+        >
+          {id}
+        </button>
+      ))}
+    </div>
   )
 }

@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "framer-motion"
 import { Link2, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Markdown } from "./markdown"
+import { useMessages } from "@/components/site/locale"
+import { builderMessages } from "@/lib/i18n/areas/builder"
 
 /* ───────────── dónde se inserta una variable ───────────── */
 
@@ -177,6 +179,7 @@ export function Popover({ open, onClose, children, className }: { open: boolean;
 }
 
 export function Modal({ open, onClose, title, icon, children, className }: { open: boolean; onClose: () => void; title: string; icon?: ReactNode; children: ReactNode; className?: string }) {
+  const tr = useMessages(builderMessages)
   useEffect(() => {
     if (!open) return
     const key = (e: KeyboardEvent) => e.key === "Escape" && onClose()
@@ -201,7 +204,7 @@ export function Modal({ open, onClose, title, icon, children, className }: { ope
             <div className="mb-3 flex items-center gap-2.5">
               {icon && <span className="grid h-8 w-8 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-brand-200">{icon}</span>}
               <h3 className="flex-1 font-display text-[15px] font-semibold">{title}</h3>
-              <button aria-label="Close" onClick={onClose} className="rounded-md p-1 text-white/40 hover:bg-white/[0.06] hover:text-white">
+              <button aria-label={tr("modal.close")} onClick={onClose} className="rounded-md p-1 text-white/40 hover:bg-white/[0.06] hover:text-white">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -285,15 +288,16 @@ export const ToolSep = () => <span className="mx-0.5 h-4 w-px bg-white/[0.08]" /
 /* ───────────── selector de imagen ───────────── */
 
 export const IMAGE_PRESETS = [
-  { label: "Member's avatar as shown", value: "{user.display_avatar}", color: "bg-emerald-500" },
-  { label: "Member's server avatar", value: "{user.guild_avatar}", color: "bg-emerald-500" },
-  { label: "Member's avatar", value: "{user.avatar}", color: "bg-emerald-500" },
-  { label: "Server's icon", value: "{guild.icon}", color: "bg-rose-500" },
-  { label: "Server's banner", value: "{guild.banner}", color: "bg-pink-500" },
-  { label: "Server's invite picture", value: "{guild.splash}", color: "bg-pink-500" },
-]
+  { label: "image.userDisplay", value: "{user.display_avatar}", color: "bg-emerald-500" },
+  { label: "image.userGuild", value: "{user.guild_avatar}", color: "bg-emerald-500" },
+  { label: "image.userAvatar", value: "{user.avatar}", color: "bg-emerald-500" },
+  { label: "image.guildIcon", value: "{guild.icon}", color: "bg-rose-500" },
+  { label: "image.guildBanner", value: "{guild.banner}", color: "bg-pink-500" },
+  { label: "image.guildSplash", value: "{guild.splash}", color: "bg-pink-500" },
+] as const
 
 export function ImagePicker({ value, onChange, onClose, open, className, onRemove }: { value?: string; onChange: (v: string) => void; onClose: () => void; open: boolean; className?: string; onRemove?: () => void }) {
+  const tr = useMessages(builderMessages)
   const [draft, setDraft] = useState(value ?? "")
   useEffect(() => setDraft(value ?? ""), [value, open])
   const commit = (v: string) => {
@@ -302,8 +306,8 @@ export function ImagePicker({ value, onChange, onClose, open, className, onRemov
   }
   return (
     <Popover open={open} onClose={onClose} className={cn("w-[300px]", className)}>
-      <Input autoFocus value={draft} onChange={setDraft} onEnter={() => commit(draft.trim())} placeholder="Paste a picture's link" icon={<Link2 className="h-3.5 w-3.5" />} />
-      <p className="px-2 pb-1 pt-2.5 text-[11px] text-white/35">From the member or the server</p>
+      <Input autoFocus value={draft} onChange={setDraft} onEnter={() => commit(draft.trim())} placeholder={tr("image.paste")} icon={<Link2 className="h-3.5 w-3.5" />} />
+      <p className="px-2 pb-1 pt-2.5 text-[11px] text-white/35">{tr("image.from")}</p>
       {IMAGE_PRESETS.map(p => (
         <button
           key={p.value}
@@ -311,13 +315,13 @@ export function ImagePicker({ value, onChange, onClose, open, className, onRemov
           className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12.5px] hover:bg-white/[0.05]", value === p.value && "bg-white/[0.05]")}
         >
           <span className={cn("h-3.5 w-3.5 rounded-full", p.color)} />
-          <span className="flex-1 text-white/85">{p.label}</span>
+          <span className="flex-1 text-white/85">{tr(p.label)}</span>
           <span className="font-mono text-[10.5px] text-white/35">{p.value}</span>
         </button>
       ))}
       {onRemove && value && (
         <button onClick={() => (onRemove(), onClose())} className="mt-1 w-full rounded-lg px-2 py-1.5 text-left text-[12.5px] text-red-300/80 hover:bg-red-500/10">
-          Remove picture
+          {tr("gallery.remove")}
         </button>
       )}
     </Popover>
@@ -327,6 +331,7 @@ export function ImagePicker({ value, onChange, onClose, open, className, onRemov
 /** Paleta de colores rápida + selector nativo. */
 export const COLORS = ["#7c5cbf", "#5865f2", "#57f287", "#fee75c", "#eb459e", "#ed4245", "#f47fff", "#2b2d31"]
 export function ColorPicker({ value, onChange, onClose, open, className, allowNone = true }: { value?: string; onChange: (v?: string) => void; onClose: () => void; open: boolean; className?: string; allowNone?: boolean }) {
+  const tr = useMessages(builderMessages)
   return (
     <Popover open={open} onClose={onClose} className={cn("w-[212px] p-2.5", className)}>
       <div className="grid grid-cols-8 gap-1.5">
@@ -342,7 +347,7 @@ export function ColorPicker({ value, onChange, onClose, open, className, allowNo
       </div>
       {allowNone && (
         <button onClick={() => (onChange(undefined), onClose())} className="mt-2 w-full rounded-lg px-2 py-1 text-left text-[12px] text-white/50 hover:bg-white/[0.05]">
-          No color
+          {tr("color.none")}
         </button>
       )}
     </Popover>

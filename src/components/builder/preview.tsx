@@ -6,6 +6,8 @@ import { preview } from "@/lib/builder/variables"
 import { Markdown } from "./markdown"
 import { cn } from "@/lib/utils"
 import { BotAvatar, useSite } from "@/components/site/settings"
+import { useMessages } from "@/components/site/locale"
+import { builderMessages } from "@/lib/i18n/areas/builder"
 
 const img = (url?: string) => (url ? preview(url) : "")
 
@@ -28,6 +30,7 @@ export function ButtonView({ b }: { b: Btn }) {
 }
 
 export function ChildView({ c }: { c: Child }) {
+  const tr = useMessages(builderMessages)
   switch (c.type) {
     case "text":
       return <Markdown text={c.content || " "} />
@@ -67,7 +70,7 @@ export function ChildView({ c }: { c: Child }) {
     case "select":
       return (
         <div className="flex h-10 max-w-[400px] items-center justify-between rounded-[8px] border border-[#1e1f22] bg-[#1e1f22]/60 px-3 text-[14px] text-[#949ba4]">
-          {c.placeholder ? preview(c.placeholder) : "Make a selection"}
+          {c.placeholder ? preview(c.placeholder) : tr("select.make")}
           <ChevronDown className="h-4 w-4" />
         </div>
       )
@@ -75,6 +78,7 @@ export function ChildView({ c }: { c: Child }) {
 }
 
 export function PartView({ p }: { p: Part }) {
+  const tr = useMessages(builderMessages)
   if (p.type === "container") {
     return (
       <div className="max-w-[520px] space-y-2 rounded-lg border border-[#3f4147]/60 bg-[#393a41] p-4" style={{ borderLeft: p.color ? `4px solid ${p.color}` : undefined }}>
@@ -116,7 +120,7 @@ export function PartView({ p }: { p: Part }) {
               {p.footer?.icon && <img src={img(p.footer.icon)} alt="" className="h-5 w-5 rounded-full" />}
               {p.footer?.text && preview(p.footer.text)}
               {p.footer?.text && p.timestamp && " • "}
-              {p.timestamp && "Today at 12:00 PM"}
+              {p.timestamp && tr("embed.today", { time: "12:00 PM" })}
             </div>
           )}
         </div>
@@ -131,6 +135,7 @@ export function PartView({ p }: { p: Part }) {
 /** Mensaje de Discord completo (avatar, nombre, APP) para vistas previas de solo lectura. */
 export function MessagePreview({ msg, className }: { msg: Message; className?: string }) {
   const site = useSite()
+  const tr = useMessages(builderMessages)
   const buttons = msg.parts.filter(p => p.type === "button")
   return (
     <div className={cn("flex gap-3 font-sans text-[15px] leading-[1.375] text-[#dbdee1]", className)}>
@@ -139,7 +144,7 @@ export function MessagePreview({ msg, className }: { msg: Message; className?: s
         <div className="flex items-center gap-1.5">
           <span className="font-medium text-white">{site.name}</span>
           <span className="rounded bg-[#5865f2] px-1 text-[10px] font-semibold leading-[15px] text-white">APP</span>
-          <span className="text-xs text-[#949ba4]">Today at 12:00 PM</span>
+          <span className="text-xs text-[#949ba4]">{tr("embed.today", { time: "12:00 PM" })}</span>
         </div>
         {msg.content && <Markdown text={msg.content} />}
         {msg.parts

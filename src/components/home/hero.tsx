@@ -1,6 +1,8 @@
 "use client"
 
-import { useT } from "@/components/site/locale"
+import { useMessages, useT } from "@/components/site/locale"
+import { homeMessages } from "@/lib/i18n/areas/home"
+import { DEFAULT_SETTINGS } from "@/lib/site-settings"
 import Link from "next/link"
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
@@ -11,16 +13,16 @@ import { useLive } from "@/lib/api/live"
 import { Counter } from "./counter"
 import { PREFIX_NOTICE_ENABLED, PrefixPill } from "@/components/site/prefix-notice"
 
-const chips = [
+const chips: { icon: typeof Eye; label: string; key?: keyof typeof homeMessages.en }[] = [
   { icon: ShieldCheck, label: "antinuke" },
   { icon: Headphones, label: "voicemaster" },
   { icon: Music2, label: "last.fm" },
-  { icon: Ticket, label: "tickets" },
+  { icon: Ticket, label: "tickets", key: "chips.tickets" },
   { icon: Star, label: "starboard" },
-  { icon: Gift, label: "giveaways" },
-  { icon: BarChart3, label: "levels" },
-  { icon: SmilePlus, label: "reaction roles" },
-  { icon: ScrollText, label: "logging" },
+  { icon: Gift, label: "giveaways", key: "chips.giveaways" },
+  { icon: BarChart3, label: "levels", key: "chips.levels" },
+  { icon: SmilePlus, label: "reaction roles", key: "chips.reactionRoles" },
+  { icon: ScrollText, label: "logging", key: "chips.logging" },
   { icon: Eye, label: "snipe" },
 ]
 const X = [-70, 60, -40, 80, -80, 30]
@@ -51,6 +53,7 @@ function HeroTitle({ text }: { text: string }) {
 
 /** Columna de comandos que va subiendo en zigzag, como la de bleed. */
 function ChipColumn() {
+  const m = useMessages(homeMessages)
   const [tick, setTick] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
   const active = useActive(ref)
@@ -86,7 +89,7 @@ function ChipColumn() {
             <span className="grid h-6 w-6 place-items-center rounded-md bg-brand-500/20 text-brand-200 ring-1 ring-inset ring-brand-300/20">
               <c.icon className="h-3.5 w-3.5" />
             </span>
-            {c.label}
+            {c.key ? m(c.key) : c.label}
             </span>
           </motion.div>
         )
@@ -99,6 +102,8 @@ export function Hero({ fallbackCommands }: { fallbackCommands: number }) {
   const { data } = useLive()
   const site = useSite()
   const t = useT()
+  const m = useMessages(homeMessages)
+  const { title, subtitle } = site.hero
   const { scrollY } = useScroll()
   const lift = useTransform(scrollY, [0, 600], [0, -110])
   const fade = useTransform(scrollY, [0, 500], [1, 0.25])
@@ -115,10 +120,10 @@ export function Hero({ fallbackCommands }: { fallbackCommands: number }) {
           </Link>}
         </div>
         <h1 className="font-display text-[44px] font-semibold leading-[1.08] tracking-tight md:text-[60px]">
-          <HeroTitle text={site.hero.title} />
+          <HeroTitle text={title === DEFAULT_SETTINGS.hero.title ? m("default.hero.title") : title} />
         </h1>
         <p className="rise mt-6 max-w-md text-[15px] leading-relaxed text-white/55" style={delay(0.55)}>
-          {site.hero.subtitle}
+          {subtitle === DEFAULT_SETTINGS.hero.subtitle ? m("default.hero.subtitle") : subtitle}
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3 md:justify-start">
           <a

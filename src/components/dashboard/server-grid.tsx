@@ -1,6 +1,7 @@
 "use client"
 
-import { useT } from "@/components/site/locale"
+import { useMessages, useT } from "@/components/site/locale"
+import { dashMessages } from "@/lib/i18n/areas/dashcore"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight, Loader2, Search } from "lucide-react"
@@ -77,6 +78,7 @@ export function ServerGrid({ guilds, installed, pending = false }: { guilds: Gui
   const [filter, setFilter] = useState<Filter>("all")
   const site = useSite()
   const t = useT()
+  const d = useMessages(dashMessages)
   const active = new Set(installed)
   const search = query.trim().toLowerCase()
 
@@ -130,7 +132,7 @@ export function ServerGrid({ guilds, installed, pending = false }: { guilds: Gui
           >
             <Avatar guild={g} />
             <h2 className="mt-4 w-full truncate text-[15px] font-semibold" title={g.name}>{g.name}</h2>
-            <p className="mt-0.5 text-xs text-white/45">{g.role ?? "Manager"}</p>
+            <p className="mt-0.5 text-xs text-white/45">{d(`servers.role.${g.role ?? "Manager"}`)}</p>
             <div className="mt-5 w-full">
               <Action href={invite ? inviteFor(g.id, site.links.invite) : `/dashboard/${g.id}`} invite={invite} installed={!!installed} />
             </div>

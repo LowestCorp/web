@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react"
 import { motion, useAnimationControls } from "framer-motion"
+import { useLocale } from "@/components/site/locale"
 
 interface SlotMachineCounterProps {
   value: number
@@ -10,6 +11,7 @@ interface SlotMachineCounterProps {
 
 export function SlotMachineCounter({ value, className = "" }: SlotMachineCounterProps) {
   const prevValue = useRef(value);
+  const format = useLocale() === "es" ? "es-MX" : "en-US";
   const isIncreasing = value > prevValue.current;
   const controls = useAnimationControls();
   const [displayValue, setDisplayValue] = useState(value);
@@ -66,7 +68,7 @@ export function SlotMachineCounter({ value, className = "" }: SlotMachineCounter
         transformOrigin: "center"
       }}
     >
-      {displayValue.toLocaleString("en-US")}
+      {displayValue.toLocaleString(format)}
     </motion.span>
   );
 } 

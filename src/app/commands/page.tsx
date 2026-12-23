@@ -38,40 +38,47 @@ import { BotCommand, Catalog, fetchCatalog, prettyPermission } from "@/lib/api/c
 import staticCatalog from "@/data/commands.json"
 import { useSite } from "@/components/site/settings"
 import { PREFIX_NOTICE_ENABLED, PrefixWarning } from "@/components/site/prefix-notice"
+import { useLocale, useMessages } from "@/components/site/locale"
+import { CATEGORY_ES, commandsMessages, PERMISSION_ES } from "@/lib/i18n/areas/commands"
 
 type Mode = "slash" | "prefix"
 const PREFIX = ","
 
-/* ── Módulos: icono, descripción y grupo del menú (como bleed) ── */
-const META: Record<string, { icon: LucideIcon; text: string; group: string }> = {
-  config: { icon: Settings2, text: "Useful and essential commands for server management.", group: "Server Management" },
-  roles: { icon: Users, text: "Autoroles, reaction roles and booster roles.", group: "Server Management" },
-  community: { icon: Sparkles, text: "Tools to keep your community active.", group: "Server Management" },
-  levels: { icon: BarChart3, text: "Leveling system to reward your members.", group: "Server Management" },
-  giveaways: { icon: Gift, text: "Host giveaways fast and easily for your members.", group: "Server Management" },
-  moderation: { icon: Hammer, text: "Easily moderate and manage your server.", group: "Moderation & Security" },
-  security: { icon: ShieldCheck, text: "Antinuke, antiraid and more to keep your server safe.", group: "Moderation & Security" },
-  music: { icon: Music2, text: "Play music from many platforms with filters and a queue.", group: "Music" },
-  lastfm: { icon: Music2, text: "Everything from Last.fm, right in your server.", group: "Music" },
-  socials: { icon: AtSign, text: "Look up and follow your favorite platforms.", group: "Integrations" },
-  voice: { icon: Mic, text: "Manage your own temporary voice channel.", group: "Server Management" },
-  tickets: { icon: Ticket, text: "Support ticket topics and priorities.", group: "Server Management" },
-  emoji: { icon: Smile, text: "Add, copy and manage server emojis.", group: "Server Management" },
-  sticker: { icon: StickyNote, text: "Add, list and copy server stickers.", group: "Server Management" },
-  feeds: { icon: Rss, text: "Announce new posts from public accounts.", group: "Integrations" },
-  lookup: { icon: Search, text: "Search packages, anime, weather, scripture, crypto and more.", group: "Fun & Utility" },
-  media: { icon: ImageIcon, text: "Image effects and filters.", group: "Fun & Utility" },
-  games: { icon: Gamepad2, text: "Play games with the server.", group: "Fun & Utility" },
-  economy: { icon: Coins, text: "Coins, shop, casino and pets.", group: "Fun & Utility" },
-  misc: { icon: Command, text: "Small everyday commands.", group: "Fun & Utility" },
-  utility: { icon: Wrench, text: "Handy tools for everyday use.", group: "Fun & Utility" },
-  information: { icon: Info, text: "Information about the bot, servers and users.", group: "Fun & Utility" },
-  fun: { icon: Smile, text: "Games and fun commands to play with friends.", group: "Fun & Utility" },
+/* ── Módulos: icono y grupo del menú (como bleed) ── */
+const META: Record<string, { icon: LucideIcon; group: string }> = {
+  config: { icon: Settings2, group: "Server Management" },
+  roles: { icon: Users, group: "Server Management" },
+  community: { icon: Sparkles, group: "Server Management" },
+  levels: { icon: BarChart3, group: "Server Management" },
+  giveaways: { icon: Gift, group: "Server Management" },
+  moderation: { icon: Hammer, group: "Moderation & Security" },
+  security: { icon: ShieldCheck, group: "Moderation & Security" },
+  music: { icon: Music2, group: "Music" },
+  lastfm: { icon: Music2, group: "Music" },
+  socials: { icon: AtSign, group: "Integrations" },
+  voice: { icon: Mic, group: "Server Management" },
+  tickets: { icon: Ticket, group: "Server Management" },
+  emoji: { icon: Smile, group: "Server Management" },
+  sticker: { icon: StickyNote, group: "Server Management" },
+  feeds: { icon: Rss, group: "Integrations" },
+  lookup: { icon: Search, group: "Fun & Utility" },
+  media: { icon: ImageIcon, group: "Fun & Utility" },
+  games: { icon: Gamepad2, group: "Fun & Utility" },
+  economy: { icon: Coins, group: "Fun & Utility" },
+  misc: { icon: Command, group: "Fun & Utility" },
+  utility: { icon: Wrench, group: "Fun & Utility" },
+  information: { icon: Info, group: "Fun & Utility" },
+  fun: { icon: Smile, group: "Fun & Utility" },
 }
 const GROUPS = ["Server Management", "Moderation & Security", "Music", "Integrations", "Fun & Utility"]
-const meta = (id: string) => META[id] ?? { icon: Command, text: "", group: "Fun & Utility" }
+const meta = (id: string) => META[id] ?? { icon: Command, group: "Fun & Utility" }
 
 /* ── Utilidades ── */
+function usePermissionLabel() {
+  const locale = useLocale()
+  return (p: string) => (locale === "es" && PERMISSION_ES[p]) || prettyPermission(p)
+}
+
 function Highlight({ text, q }: { text: string; q: string }) {
   if (!q) return <>{text}</>
   const i = text.toLowerCase().indexOf(q)
@@ -106,6 +113,7 @@ function CopyButton({ value, icon: Icon = Copy, label }: { value: string; icon?:
 
 /** Sintaxis con los parámetros en cajitas: ,ban [member] [reason] */
 function Syntax({ usage, sign }: { usage: string; sign: string }) {
+  const t = useMessages(commandsMessages)
   const clean = usage.replace(/^[,./!?$]/, "")
   const parts = clean.split(/(<[^>]+>|\[[^\]]+\])/g).filter(p => p.trim())
   return (
@@ -118,7 +126,7 @@ function Syntax({ usage, sign }: { usage: string; sign: string }) {
               "rounded-md px-1.5 py-0.5 text-[12px] ring-1 ring-inset",
               p.startsWith("<") ? "bg-white/[0.07] text-white/85 ring-white/10" : "bg-white/[0.03] text-white/50 ring-white/[0.06]",
             )}
-            title={p.startsWith("<") ? "required" : "optional"}
+            title={t(p.startsWith("<") ? "cmd.required" : "cmd.optional")}
           >
             {p.slice(1, -1)}
           </span>
@@ -134,6 +142,8 @@ function Syntax({ usage, sign }: { usage: string; sign: string }) {
 }
 
 function Detail({ cmd, usage, sign, description }: { cmd: BotCommand; usage: string; sign: string; description: string }) {
+  const t = useMessages(commandsMessages)
+  const permissionLabel = usePermissionLabel()
   const name = usage.split(/\s+[<[]/)[0]
   return (
     <motion.div
@@ -149,17 +159,17 @@ function Detail({ cmd, usage, sign, description }: { cmd: BotCommand; usage: str
           <div className="min-w-0 flex-1 rounded-lg border border-white/[0.07] bg-black/30 px-3.5 py-2.5 font-mono text-[13px]">
             <Syntax usage={usage} sign={sign} />
           </div>
-          <CopyButton value={`${sign}${usage.replace(/^[,./!?$]/, "")}`} label="Copy syntax" />
-          <CopyButton value={`${typeof window !== "undefined" ? window.location.origin : ""}/commands?q=${encodeURIComponent(name)}`} icon={Link2} label="Copy link" />
+          <CopyButton value={`${sign}${usage.replace(/^[,./!?$]/, "")}`} label={t("cmd.copySyntax")} />
+          <CopyButton value={`${typeof window !== "undefined" ? window.location.origin : ""}/commands?q=${encodeURIComponent(name)}`} icon={Link2} label={t("cmd.copyLink")} />
         </div>
         <dl className="grid gap-x-6 gap-y-2 text-[12.5px] sm:grid-cols-[110px_1fr]">
           {cmd.permissions.length > 0 && (
             <>
-              <dt className="text-white/35">Permission</dt>
+              <dt className="text-white/35">{t("cmd.permission")}</dt>
               <dd className="flex flex-wrap gap-1.5">
                 {cmd.permissions.map(p => (
                   <span key={p} className="rounded-md bg-amber-400/10 px-2 py-0.5 text-[11.5px] text-amber-200 ring-1 ring-inset ring-amber-300/25">
-                    {prettyPermission(p)}
+                    {permissionLabel(p)}
                   </span>
                 ))}
               </dd>
@@ -167,13 +177,13 @@ function Detail({ cmd, usage, sign, description }: { cmd: BotCommand; usage: str
           )}
           {cmd.aliases.length > 0 && (
             <>
-              <dt className="text-white/35">Aliases</dt>
+              <dt className="text-white/35">{t("cmd.aliases")}</dt>
               <dd className="font-mono text-white/70">{cmd.aliases.join(", ")}</dd>
             </>
           )}
           {cmd.example && (
             <>
-              <dt className="text-white/35">Example</dt>
+              <dt className="text-white/35">{t("cmd.example")}</dt>
               <dd className="font-mono text-brand-200">
                 {sign}
                 {cmd.example.replace(/^[,./!?$]/, "")}
@@ -187,6 +197,7 @@ function Detail({ cmd, usage, sign, description }: { cmd: BotCommand; usage: str
 }
 
 function CommandRow({ cmd, sign, q, open, onToggle }: { cmd: BotCommand; sign: string; q: string; open: boolean; onToggle: () => void }) {
+  const t = useMessages(commandsMessages)
   const [sub, setSub] = useState<string | null>(null)
   const path = (sign === "/" ? cmd.slashPath : cmd.prefixPath)?.replace(/^\//, "") || cmd.name
   const usage = path === cmd.name ? cmd.usage : path + (cmd.usage.match(/\s+[<[].*$/)?.[0] ?? "")
@@ -213,7 +224,7 @@ function CommandRow({ cmd, sign, q, open, onToggle }: { cmd: BotCommand; sign: s
         <span className="ml-auto flex shrink-0 items-center gap-3">
           {subs.length > 0 && (
             <span className="text-[12px] text-white/35">
-              {subs.length} subcommand{subs.length === 1 ? "" : "s"}
+              {t(subs.length === 1 ? "cmd.subcommand" : "cmd.subcommands", { n: subs.length })}
             </span>
           )}
           {expanded ? <ChevronDown className="h-4 w-4 text-white/40" /> : <ChevronRight className="h-4 w-4 text-white/40" />}
@@ -268,6 +279,8 @@ function CommandRow({ cmd, sign, q, open, onToggle }: { cmd: BotCommand; sign: s
 /* ── Filtro de permisos ── */
 const NONE = "__none__"
 function PermissionsFilter({ all, value, onChange }: { all: string[]; value: string[]; onChange: (v: string[]) => void }) {
+  const t = useMessages(commandsMessages)
+  const permissionLabel = usePermissionLabel()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -296,7 +309,7 @@ function PermissionsFilter({ all, value, onChange }: { all: string[]; value: str
         )}
       >
         <Shield className="h-3.5 w-3.5" />
-        Permissions{value.length ? ` (${value.length})` : ""}
+        {t("cmd.permissions")}{value.length ? ` (${value.length})` : ""}
         <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} />
       </button>
       <AnimatePresence>
@@ -310,25 +323,25 @@ function PermissionsFilter({ all, value, onChange }: { all: string[]; value: str
           >
             <button onClick={() => toggle(NONE)} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] hover:bg-white/[0.04]">
               <Box on={value.includes(NONE)} />
-              <span className="text-white/85">No Permissions</span>
-              <span className="ml-auto text-[11.5px] text-white/35">Commands anyone can use</span>
+              <span className="text-white/85">{t("cmd.noPermissions")}</span>
+              <span className="ml-auto text-[11.5px] text-white/35">{t("cmd.anyone")}</span>
             </button>
             <div className="mx-3 my-1.5 h-px bg-white/[0.06]" />
-            <p className="px-3 pb-1 pt-1 text-[11px] text-white/35">Discord Permissions</p>
+            <p className="px-3 pb-1 pt-1 text-[11px] text-white/35">{t("cmd.discordPermissions")}</p>
             <div className="grid grid-cols-2">
               {all.map(p => (
                 <button key={p} onClick={() => toggle(p)} className="flex items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] text-white/75 hover:bg-white/[0.04]">
                   <Box on={value.includes(p)} />
-                  {prettyPermission(p)}
+                  {permissionLabel(p)}
                 </button>
               ))}
             </div>
             <div className="mt-1.5 flex items-center justify-between border-t border-white/[0.06] px-3 pt-2 text-[11.5px] text-white/35">
               <button onClick={() => onChange([])} className="hover:text-white">
-                Clear All
+                {t("cmd.clearAll")}
               </button>
               <span>
-                <kbd className="rounded border border-white/10 px-1">Esc</kbd> Close
+                <kbd className="rounded border border-white/10 px-1">Esc</kbd> {t("cmd.close")}
               </span>
             </div>
           </motion.div>
@@ -341,6 +354,9 @@ function PermissionsFilter({ all, value, onChange }: { all: string[]; value: str
 /* ── Página ── */
 export default function CommandsPage() {
   const site = useSite()
+  const t = useMessages(commandsMessages)
+  const locale = useLocale()
+  const categoryLabel = (c: { id: string; label: string }) => (locale === "es" && CATEGORY_ES[c.id]) || c.label
   const [catalog, setCatalog] = useState<Catalog>(staticCatalog as Catalog)
   const [mode, setMode] = useState<Mode>("slash")
   const [active, setActive] = useState<string>("")
@@ -430,8 +446,8 @@ export default function CommandsPage() {
             <div className="grid h-[54px] w-[54px] place-items-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-brand-200">
               <Command className="h-6 w-6" />
             </div>
-            <h1 className="mt-7 font-display text-[38px] font-semibold tracking-tight">Commands</h1>
-            <p className="mt-1 text-[15px] text-white/55">View and search all of {site.name}&apos;s commands.</p>
+            <h1 className="mt-7 font-display text-[38px] font-semibold tracking-tight">{t("cmd.title")}</h1>
+            <p className="mt-1 text-[15px] text-white/55">{t("cmd.lead", { name: site.name })}</p>
           </div>
 
           <div className="relative flex h-[46px] w-full items-stretch rounded-xl border border-white/[0.08] bg-white/[0.025] transition focus-within:border-brand-400/40 md:w-[510px]">
@@ -444,15 +460,15 @@ export default function CommandsPage() {
                   setQuery(e.target.value)
                   setOpen(null)
                 }}
-                placeholder={`Search ${total} ${mode} commands`}
+                placeholder={t(`cmd.search.${mode}`, { total })}
                 className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-white/30"
               />
               {query ? (
                 <>
                   <span className="shrink-0 text-[12px] text-white/35">
-                    {found} result{found === 1 ? "" : "s"}
+                    {t(found === 1 ? "cmd.result" : "cmd.results", { n: found })}
                   </span>
-                  <button onClick={() => setQuery("")} className="text-white/40 hover:text-white" aria-label="Clear">
+                  <button onClick={() => setQuery("")} className="text-white/40 hover:text-white" aria-label={t("cmd.clear")}>
                     <X className="h-4 w-4" />
                   </button>
                 </>
@@ -482,7 +498,7 @@ export default function CommandsPage() {
                   {mode === m && (
                     <motion.span layoutId="mode-pill" className="absolute inset-0 rounded-lg bg-white/[0.08] ring-1 ring-inset ring-white/10" transition={{ type: "spring", stiffness: 400, damping: 34 }} />
                   )}
-                  <span className="relative">{m}</span>
+                  <span className="relative">{t(`cmd.mode.${m}`)}</span>
                 </button>
               ))}
             </div>
@@ -490,7 +506,7 @@ export default function CommandsPage() {
             <nav className="-mx-5 mt-5 flex gap-1.5 overflow-x-auto px-5 pb-2 scrollbar-hide md:mx-0 md:block md:overflow-visible md:px-0">
               {ordered.map(({ group, cats }) => (
                 <Fragment key={group}>
-                  <p className="mb-1.5 mt-4 hidden px-1.5 text-[12px] text-white/35 first:mt-0 md:block">{group}</p>
+                  <p className="mb-1.5 mt-4 hidden px-1.5 text-[12px] text-white/35 first:mt-0 md:block">{t(`group.${group}` as keyof typeof commandsMessages.en)}</p>
                   {cats.map(c => {
                     const M = meta(c.id)
                     const selected = !searching && c.id === current
@@ -518,7 +534,7 @@ export default function CommandsPage() {
                         <span className={cn("relative grid h-7 w-7 shrink-0 place-items-center rounded-lg", selected ? "bg-brand-500/25 text-brand-100" : "bg-white/[0.05] text-white/50")}>
                           <M.icon className="h-3.5 w-3.5" />
                         </span>
-                        <span className="relative whitespace-nowrap">{c.label}</span>
+                        <span className="relative whitespace-nowrap">{categoryLabel(c)}</span>
                         <span className="relative ml-auto hidden pl-2 font-mono text-[12px] text-white/35 md:inline">{c.commands.length}</span>
                       </button>
                     )
@@ -547,8 +563,8 @@ export default function CommandsPage() {
                       <M.icon className="h-5 w-5" />
                     </div>
                     <div>
-                      <h2 className="font-display text-[20px] font-medium leading-tight">{cat.label}</h2>
-                      <p className="text-[13px] text-white/45">{M.text}</p>
+                      <h2 className="font-display text-[20px] font-medium leading-tight">{categoryLabel(cat)}</h2>
+                      <p className="text-[13px] text-white/45">{META[cat.id] && t(`mod.${cat.id}` as keyof typeof commandsMessages.en)}</p>
                     </div>
                   </div>
                   <motion.div key={`${mode}-${cat.id}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="flex flex-col gap-2.5">
@@ -569,7 +585,7 @@ export default function CommandsPage() {
 
             {found === 0 && (
               <div className="rounded-xl border border-dashed border-white/10 py-16 text-center text-sm text-white/40">
-                No commands match that search.
+                {t("cmd.noMatch")}
               </div>
             )}
           </section>

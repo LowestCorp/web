@@ -1,10 +1,11 @@
 import Link from "next/link"
 import { AccountPage } from "@/components/dashboard/account-page"
+import { Msg } from "@/components/dashboard/msg"
 
 export default function WhiteLabel() {
-  return <AccountPage title="White Label">
-    <p>Give lowest a server-specific profile. For <code>/customize</code> options, open <code>/config customize</code> in Discord to change the avatar, banner or bio.</p>
-    <p>Invite lowest 2, 3 and 4 to play music in separate voice channels. Assign each bot a 24/7 channel under Music.</p>
-    <Link href="/music-bots">Explore music bots</Link>
+  return <AccountPage title={<Msg k="page.whiteLabel" />}>
+    <p><Msg k="page.wlProfileA" /> <code>/customize</code> <Msg k="page.wlProfileB" /> <code>/config customize</code> <Msg k="page.wlProfileC" /></p>
+    <p><Msg k="page.wlMusic" /></p>
+    <Link href="/music-bots"><Msg k="page.wlLink" /></Link>
   </AccountPage>
 }

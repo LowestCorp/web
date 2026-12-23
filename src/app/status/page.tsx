@@ -6,16 +6,17 @@ import { Activity, Gauge, Info, Server, ShieldAlert, SignalHigh, TriangleAlert, 
 import { cn } from "@/lib/utils"
 import { compact, ShardInfo, useStatus } from "@/lib/api/live"
 import { Counter } from "@/components/home/counter"
-import { useT } from "@/components/site/locale"
+import { useMessages, useT } from "@/components/site/locale"
+import { statusMessages } from "@/lib/i18n/areas/status"
 
-function ago(ms: number) {
+function ago(ms: number, msg: ReturnType<typeof useMessages<keyof typeof statusMessages.en>>) {
   const s = Math.max(0, Math.round((Date.now() - ms) / 1000))
-  if (s < 60) return `${s}s ago`
+  if (s < 60) return msg("status.ago.seconds", { n: s })
   const m = Math.round(s / 60)
-  if (m < 60) return `${m} minute${m === 1 ? "" : "s"} ago`
+  if (m < 60) return msg(m === 1 ? "status.ago.minute" : "status.ago.minutes", { n: m })
   const h = Math.round(m / 60)
-  if (h < 48) return `${h} hour${h === 1 ? "" : "s"} ago`
-  return `${Math.round(h / 24)} days ago`
+  if (h < 48) return msg(h === 1 ? "status.ago.hour" : "status.ago.hours", { n: h })
+  return msg("status.ago.days", { n: Math.round(h / 24) })
 }
 
 function useNow(every = 1000) {
@@ -58,6 +59,7 @@ function Stat({ icon: Icon, label, value, sub, delay }: { icon: typeof Activity;
 }
 
 function ShardCard({ shard, highlight }: { shard: ShardInfo; highlight: boolean }) {
+  const t = useMessages(statusMessages)
   return (
     <motion.div
       layout
@@ -76,7 +78,7 @@ function ShardCard({ shard, highlight }: { shard: ShardInfo; highlight: boolean 
       </div>
       <div className="mt-2 flex items-center gap-3 text-xs text-white/60">
         <span className={cn("flex items-center gap-1", shard.online ? "text-emerald-300" : "text-rose-300")}>
-          <SignalHigh className="h-3.5 w-3.5" /> {shard.online ? `${shard.latency}ms` : "offline"}
+          <SignalHigh className="h-3.5 w-3.5" /> {shard.online ? `${shard.latency}ms` : t("status.offline")}
         </span>
         <span className="ml-auto flex items-center gap-1">
           <Server className="h-3 w-3 text-white/35" /> {compact(shard.servers)}
@@ -92,6 +94,7 @@ function ShardCard({ shard, highlight }: { shard: ShardInfo; highlight: boolean 
 export default function StatusPage() {
   const { data, error, updated } = useStatus()
   const t = useT()
+  const tr = useMessages(statusMessages)
   const [guildId, setGuildId] = useState("")
   const [hover, setHover] = useState<number | null>(null)
   useNow(1000)
@@ -115,15 +118,15 @@ export default function StatusPage() {
           <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-brand-200">
             <Activity className="h-5 w-5" />
           </span>
-          <h1 className="mt-5 font-display text-4xl font-semibold tracking-tight">Status</h1>
-          <p className="mt-2 text-sm text-white/50">Check lowest&apos;s status and find your server&apos;s shard.</p>
+          <h1 className="mt-5 font-display text-4xl font-semibold tracking-tight">{t("nav.status")}</h1>
+          <p className="mt-2 text-sm text-white/50">{tr("status.lead")}</p>
         </div>
         <label className="relative block w-full md:w-[400px]">
           <span aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-mono text-[12px] font-semibold text-white/35">ID</span>
           <input
             value={guildId}
             onChange={e => setGuildId(e.target.value.replace(/\D/g, ""))}
-            placeholder="Paste your server ID"
+            placeholder={tr("status.placeholder")}
             aria-label={t("status.serverId")}
             inputMode="numeric"
             className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] h-[46px] pl-11 pr-28 text-sm outline-none transition placeholder:text-white/30 focus:border-brand-400/50"
@@ -158,19 +161,19 @@ export default function StatusPage() {
           <p className="flex items-center gap-2 font-display text-lg font-semibold md:text-[22px]">
             {error && !data ? (
               <>
-                <ShieldAlert className="h-5 w-5 text-rose-300" /> Status is unavailable right now
+                <ShieldAlert className="h-5 w-5 text-rose-300" /> {tr("status.unavailable")}
               </>
             ) : !data ? (
-              "Checking status…"
+              tr("status.checking")
             ) : incident ? (
               <>
-                <TriangleAlert className="h-5 w-5 text-amber-300" /> lowest is partially degraded
+                <TriangleAlert className="h-5 w-5 text-amber-300" /> {t("status.partial")}
               </>
             ) : (
-              "lowest is fully operational"
+              t("status.ok")
             )}
           </p>
-          <p className="shrink-0 text-xs text-white/35">{updated ? `Updated ${ago(updated)}` : ""}</p>
+          <p className="shrink-0 text-xs text-white/35">{updated ? tr("status.updated", { time: ago(updated, tr) }) : ""}</p>
         </div>
         <div className="mt-3 flex gap-0.5" onMouseLeave={() => setHover(null)}>
           {(shards.length ? shards : Array.from({ length: 16 }, (_, id) => ({ id, online: true }) as ShardInfo)).map((s, i) => (
@@ -207,8 +210,8 @@ export default function StatusPage() {
                     <p className="font-semibold text-white">Shard {s.id}</p>
                     <p className="mt-0.5 flex items-center gap-1.5 text-white/55">
                       <span className={cn("h-1.5 w-1.5 rounded-full", s.online ? "bg-emerald-400" : "bg-rose-500")} />
-                      {s.online ? `${s.latency ?? "-"}ms` : "offline"}
-                      {typeof s.servers === "number" && <span>· {s.servers} servers</span>}
+                      {s.online ? `${s.latency ?? "-"}ms` : tr("status.offline")}
+                      {typeof s.servers === "number" && <span>· {tr("status.shardServers", { n: s.servers })}</span>}
                     </p>
                   </motion.div>
                 )}
@@ -226,11 +229,11 @@ export default function StatusPage() {
 
       {/* Números */}
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat icon={Server} label="Servers" value={data ? <Counter value={data.servers} /> : "—"} sub={`across ${data?.totalShards ?? "—"} shards`} delay={0.05} />
-        <Stat icon={Users} label="Members" value={data ? compact(data.users) : "—"} sub="across all servers" delay={0.1} />
+        <Stat icon={Server} label={tr("status.servers")} value={data ? <Counter value={data.servers} /> : "—"} sub={tr("status.acrossShards", { n: data?.totalShards ?? "—" })} delay={0.05} />
+        <Stat icon={Users} label={tr("status.members")} value={data ? compact(data.users) : "—"} sub={tr("status.acrossServers")} delay={0.1} />
         <Stat
           icon={Activity}
-          label="Shards online"
+          label={tr("status.shardsOnline")}
           value={
             data ? (
               <>
@@ -240,10 +243,10 @@ export default function StatusPage() {
               "—"
             )
           }
-          sub={data && data.lastRestart > 1e12 ? `last restart ${ago(data.lastRestart)}` : "—"}
+          sub={data && data.lastRestart > 1e12 ? tr("status.lastRestart", { time: ago(data.lastRestart, tr) }) : "—"}
           delay={0.15}
         />
-        <Stat icon={Gauge} label="Latency" value={data ? `${data.latency}ms` : "—"} sub={data ? `${data.fastest}ms fastest, ${data.slowest}ms slowest` : "—"} delay={0.2} />
+        <Stat icon={Gauge} label={tr("status.latency")} value={data ? `${data.latency}ms` : "—"} sub={data ? tr("status.speed", { fastest: data.fastest, slowest: data.slowest }) : "—"} delay={0.2} />
       </div>
 
       {/* Shards */}
