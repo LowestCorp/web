@@ -60,8 +60,8 @@ function InvokeEditor({ data, save }: { data: Data; save: SaveFn }) {
     <div className="space-y-4">
       {data.invokeActions.map(a => <div key={a} className="grid gap-3 rounded-xl border border-white/[.06] p-4 sm:grid-cols-2">
         <p className="text-sm font-medium sm:col-span-2">{a}</p>
-        <Field label="DM"><Text area value={s.draft[a]?.dm ?? ""} max={1000} onChange={v => set(a, "dm", v)} /></Field>
-        <Field label="Channel"><Text area value={s.draft[a]?.channel ?? ""} max={1000} onChange={v => set(a, "channel", v)} /></Field>
+        <Field label="DM"><Text area value={s.draft[a]?.dm ?? ""} max={1500} onChange={v => set(a, "dm", v)} /></Field>
+        <Field label="Channel"><Text area value={s.draft[a]?.channel ?? ""} max={1500} onChange={v => set(a, "channel", v)} /></Field>
       </div>)}
     </div>
   </Form>
