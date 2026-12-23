@@ -3,12 +3,12 @@ import type { Modules, Settings } from "@/components/dashboard/settings-panel"
 /**
  * Asistente del dashboard: entiende frases en inglés o español y las convierte en
  * cambios concretos que el usuario aprueba antes de aplicarse (se guardan con la
- * misma validación que los formularios). No envía nada a servicios externos.
+ * misma validación que los formularios). Las reglas corren en el navegador; solo lo que no entienden va a la IA del bot (ai-action.ts).
  */
 
 type Key = keyof Modules
 export type Change = { id: string; key: Key | "prefix"; title: string; lines: string[]; value: unknown }
-export type Reply = { text: string; changes?: Change[]; pending?: Pending }
+export type Reply = { text: string; changes?: Change[]; pending?: Pending; unknown?: boolean }
 export type Pending = { key: "welcome" | "goodbye" | "boost" | "levels" | "starboard"; patch: Record<string, unknown>; enabling: boolean }
 export type Context = Pick<Settings, "channels" | "roles"> & { prefix: string; modules: Modules }
 
@@ -240,7 +240,7 @@ export function reply(input: string, ctx: Context, pending: Pending | null): Rep
 
   if (!changes.length) {
     if (notes.length) return { text: notes.join(" ") }
-    return { text: "I didn't catch a change in that. Try “enable welcome in #general”, “set the prefix to !” or say “help” to see what I can do." }
+    return { unknown: true, text: "I didn't catch a change in that. Try “enable welcome in #general”, “set the prefix to !” or say “help” to see what I can do." }
   }
   return { text: `${changes.length === 1 ? "Here is the change" : "Here are the changes"} I'd make. Approve to apply${changes.length === 1 ? " it" : ""}:${notes.length ? `\n${notes.join(" ")}` : ""}`, changes }
 }

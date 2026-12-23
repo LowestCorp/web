@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { ArrowUp, Check, Loader2, Sparkles, X } from "lucide-react"
 import { saveSettings } from "@/app/dashboard/actions"
+import { askAssistant } from "@/app/dashboard/ai-action"
 import { reply, SUGGESTIONS, type Change, type Pending } from "@/lib/dashboard/assistant"
 import { cn } from "@/lib/utils"
 import type { Guild } from "./account"
@@ -43,11 +44,17 @@ export function Assistant({ guild, settings, onSaved }: {
     setMessages(m => [...m, userMessage])
     setThinking(true)
     // Una pausa corta para que se lea como una conversación.
-    setTimeout(() => {
+    setTimeout(async () => {
       const r = reply(input, { channels: settings.channels, roles: settings.roles, prefix, modules }, pending.current)
       pending.current = r.pending ?? null
+      // Lo que las reglas no entienden va a la IA; si falla, queda la respuesta de siempre.
+      let answer = r.text
+      if (r.unknown) {
+        const ai = await askAssistant(guild.id, input).catch(() => ({ answer: undefined, issue: "AI is not available right now." }))
+        answer = ai.answer ?? `${ai.issue} ${r.text}`
+      }
       setMessages(m => [...m, {
-        id: next.current++, role: "assistant", text: r.text,
+        id: next.current++, role: "assistant", text: answer,
         items: r.changes?.map(change => ({ change, status: "pending" as Status })),
       }])
       setThinking(false)
@@ -78,7 +85,7 @@ export function Assistant({ guild, settings, onSaved }: {
     <div className="mx-auto flex h-[calc(100svh-10rem)] min-h-[460px] max-w-3xl flex-col">
       <div className="mb-5">
         <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><Sparkles size={20} className="text-brand-200" />Assistant</h1>
-        <p className="mt-1 text-sm text-white/45">Describe what you want and approve the change. Settings are saved with the same checks as the rest of the dashboard.</p>
+        <p className="mt-1 text-sm text-white/45">Describe what you want and approve the change. Settings are saved with the same checks as the rest of the dashboard. Other questions are answered by AI, so don&apos;t include private information.</p>
       </div>
 
       <div className="flex-1 space-y-4 overflow-y-auto rounded-2xl border border-white/[.06] bg-[#111014] p-4 sm:p-6" aria-live="polite">
