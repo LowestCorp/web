@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react"
 import { site } from "@/lib/site"
-import type { BannerTheme } from "@/lib/banner"
 
 export interface LiveStats {
   operational: boolean
@@ -41,7 +40,9 @@ export interface Announcement {
   kind: "incident" | "announcement" | "maintenance" | "update"
   banner: boolean
   link: string | null
-  theme?: BannerTheme
+  /** May hold a legacy value: read it through normalizeTheme. */
+  theme?: string
+  bannerText?: string | null
   highlight?: string | null
   deadline?: string | null
   buttonText?: string | null

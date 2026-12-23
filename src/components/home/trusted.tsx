@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { useActive } from "./motion"
 import { AnimatePresence, motion } from "framer-motion"
 import { Heart } from "lucide-react"
 import { SectionHeading } from "@/components/site/reveal"
@@ -47,11 +48,11 @@ function Card({ t, big }: { t: Testimonial; big?: boolean }) {
   return (
     <div
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-[28px] border border-white/[0.07] p-7",
+        "lift group flex h-full flex-col overflow-hidden rounded-[28px] border border-white/[0.07] p-7",
         big ? "bg-gradient-to-br from-brand-500/[0.12] via-[#100d16] to-[#0c0a10] sm:p-9" : "bg-[#0f0d14]",
       )}
     >
-      <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand-500/15 opacity-0 blur-[70px] transition-opacity duration-500 group-hover:opacity-100" />
+      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 bg-[radial-gradient(closest-side,rgba(124,92,191,0.25),transparent)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
       <div className="relative flex items-center gap-4">
         <GuildAvatar name={t.name} icon={t.icon} size={big ? 64 : 56} />
         <div className="min-w-0 leading-tight">
@@ -85,21 +86,23 @@ function Testimonials({ list }: { list: Testimonial[] }) {
 
   // Solo rota si hay más de un grupo; se para al pasar el ratón.
   const [paused, setPaused] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const running = useActive(ref)
   useEffect(() => {
-    if (pages.length < 2 || paused) return
+    if (pages.length < 2 || paused || !running) return
     const id = setInterval(() => setPage(p => (p + 1) % pages.length), ROTATE_MS)
     return () => clearInterval(id)
-  }, [pages.length, paused])
+  }, [pages.length, paused, running])
 
   const [first, ...rest] = pages[page] ?? []
   return (
-    <div className="relative mx-auto mt-14 max-w-[1200px]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <div ref={ref} className="relative mx-auto mt-14 max-w-[1200px]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <AnimatePresence mode="wait">
         <motion.div
           key={page}
-          initial={{ opacity: 0, y: 18, filter: "blur(6px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0, y: -12, filter: "blur(6px)" }}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className={cn("grid gap-5", rest.length && "lg:grid-cols-[1.1fr_1fr]")}
         >
@@ -150,12 +153,11 @@ export function TrustedSection() {
           {guilds.map((g, i) => (
             <motion.div
               key={g.id}
-              initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
-              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.7, delay: (i % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: -4 }}
-              className="group relative overflow-hidden rounded-[28px] border border-white/[0.07] bg-[#0f0d14] p-6"
+              className="lift group overflow-hidden rounded-[28px] border border-white/[0.07] bg-[#0f0d14] p-6"
             >
               <div className="relative flex items-center gap-4">
                 <GuildAvatar name={g.name} icon={g.icon} size={56} />

@@ -2,85 +2,46 @@
 
 import { useEffect, useRef } from "react"
 
-/** Fondo de estrellas que titilan y se mueven muy lento (canvas, barato). */
-export function Starfield({ density = 0.00012 }: { density?: number }) {
-  const ref = useRef<HTMLCanvasElement>(null)
+/**
+ * Stars that drift and twinkle. Each layer is painted once; the movement is CSS
+ * (transform/opacity), so no frames are drawn from JavaScript.
+ */
+export function Starfield({ density = 0.00006 }: { density?: number }) {
+  const ref = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
-    const canvas = ref.current!
-    const ctx = canvas.getContext("2d")!
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    let w = 0
-    let h = 0
-    let raf = 0
-    let visible = true
-    let stars: { x: number; y: number; r: number; a: number; s: number; v: number }[] = []
+    const layers = Array.from(ref.current!.querySelectorAll("canvas"))
+    let width = 0
 
     const paint = () => {
-      ctx.clearRect(0, 0, w, h)
-      for (const st of stars) {
-        const alpha = 0.2 + Math.abs(Math.sin(st.a)) * 0.5
-        ctx.beginPath()
-        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(214, 200, 255, ${alpha})`
-        ctx.fill()
-      }
-    }
-
-    const draw = () => {
-      for (const st of stars) {
-        st.a += st.s
-        st.y -= st.v
-        if (st.y < -2) {
-          st.y = h + 2
-          st.x = Math.random() * w
+      const { clientWidth: w, clientHeight: h } = layers[0]
+      // Mobile browsers fire "resize" while scrolling: only repaint when the width changes.
+      if (Math.abs(w - width) < 2) return
+      width = w
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      for (const canvas of layers) {
+        const ctx = canvas.getContext("2d")!
+        canvas.width = w * dpr
+        canvas.height = h * dpr
+        ctx.scale(dpr, dpr)
+        for (let i = Math.round(w * h * density); i > 0; i--) {
+          ctx.beginPath()
+          ctx.arc(Math.random() * w, Math.random() * h, Math.random() * 1.1 + 0.2, 0, Math.PI * 2)
+          ctx.fillStyle = `rgba(214, 200, 255, ${0.25 + Math.random() * 0.55})`
+          ctx.fill()
         }
       }
-      paint()
-      raf = requestAnimationFrame(draw)
     }
 
-    // Reduced motion: a single still frame. Offscreen: no frames at all.
-    const run = () => {
-      cancelAnimationFrame(raf)
-      if (reduce) paint()
-      else if (visible) draw()
-    }
-
-    const resize = () => {
-      // En móvil la barra del navegador dispara "resize" al hacer scroll: solo rehacer si cambia el ancho.
-      if (w && Math.abs(canvas.clientWidth - w) < 2 && Math.abs(canvas.clientHeight - h) < 160) return
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      w = canvas.clientWidth
-      h = canvas.clientHeight
-      canvas.width = w * dpr
-      canvas.height = h * dpr
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const count = Math.round(w * h * density)
-      stars = Array.from({ length: count }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: Math.random() * 1.1 + 0.2,
-        a: Math.random() * Math.PI,
-        s: Math.random() * 0.015 + 0.003,
-        v: Math.random() * 0.06 + 0.01,
-      }))
-      run()
-    }
-
-    resize()
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
-      run()
-    })
-    observer.observe(canvas)
-    window.addEventListener("resize", resize)
-    return () => {
-      cancelAnimationFrame(raf)
-      observer.disconnect()
-      window.removeEventListener("resize", resize)
-    }
+    paint()
+    window.addEventListener("resize", paint)
+    return () => window.removeEventListener("resize", paint)
   }, [density])
 
-  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
+  return (
+    <span ref={ref} aria-hidden className="pointer-events-none absolute inset-0">
+      <canvas className="stars stars-a" />
+      <canvas className="stars stars-b" />
+    </span>
+  )
 }

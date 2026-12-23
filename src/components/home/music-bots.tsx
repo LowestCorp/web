@@ -25,7 +25,7 @@ export function MusicBotsGrid() {
         <Reveal
           key={b.name}
           delay={i * 0.08}
-          className="relative flex flex-col items-center overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#0f0d14] px-6 pb-8 pt-24 text-center transition-colors hover:border-brand-300/25"
+          className="lift flex flex-col items-center overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#0f0d14] px-6 pb-8 pt-24 text-center transition-colors hover:border-brand-300/25"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -52,7 +52,7 @@ export function MusicBotsGrid() {
             href={b.invite}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-5 inline-flex items-center gap-2 rounded-full border border-brand-300/25 bg-brand-500/25 px-5 py-2 text-sm font-medium transition hover:bg-brand-500/40"
+            className="shine mt-5 inline-flex items-center gap-2 rounded-full border border-brand-300/25 bg-brand-500/25 px-5 py-2 text-sm font-medium transition hover:bg-brand-500/40"
           >
             Invite
             <ExternalLink className="h-3.5 w-3.5" />

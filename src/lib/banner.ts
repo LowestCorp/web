@@ -1,11 +1,19 @@
 export const BANNER_THEMES = [
-  { id: "default", label: "Normal" },
-  { id: "snow", label: "Holiday snow" },
-  { id: "stars", label: "Starry night" },
-  { id: "party", label: "Party" },
+  { id: "normal", label: "Normal" },
+  { id: "halloween", label: "Halloween" },
+  { id: "christmas", label: "Christmas" },
 ] as const
 
 export type BannerTheme = (typeof BANNER_THEMES)[number]["id"]
+
+/** Longest "Banner text": it has to fit in one line. */
+export const BANNER_TEXT_MAX = 80
+
+/** Stored themes, including the earlier ones (default, snow, stars, party). */
+export function normalizeTheme(value: unknown): BannerTheme {
+  if (value === "halloween") return "halloween"
+  return value === "christmas" || value === "snow" ? "christmas" : "normal"
+}
 
 /** Only https URLs or internal paths ("/commands"). Anything else returns null. */
 export function safeLink(value: string | null | undefined): string | null {

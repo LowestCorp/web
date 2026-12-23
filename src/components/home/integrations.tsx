@@ -89,7 +89,7 @@ export function IntegrationsSection() {
         {items.map(it => (
           <div
             key={it.name}
-            className="relative h-[216px] w-[400px] shrink-0 overflow-hidden rounded-[28px] border border-white/[0.07] bg-[#121016] p-7"
+            className="lift h-[216px] w-[400px] shrink-0 overflow-hidden rounded-[28px] border border-white/[0.07] bg-[#121016] p-7"
             style={{
               backgroundImage: `radial-gradient(260px circle at 85% 95%, ${it.glow}30, transparent 65%), radial-gradient(220px circle at 70% 10%, ${it.glow}14, transparent 70%)`,
             }}

@@ -21,6 +21,7 @@ import {
   Volume2,
 } from "lucide-react"
 import { Reveal } from "@/components/site/reveal"
+import { Counter } from "./counter"
 
 const features = [
   { icon: Globe, title: "features.0.title", text: "features.0.text" },
@@ -66,7 +67,7 @@ export function FeaturesSection() {
         <div className="relative h-[170px] w-full sm:h-[290px]">
           <div className="absolute left-1/2 top-0 h-[290px] w-[720px] origin-top -translate-x-1/2 scale-[0.5] sm:scale-100">
             {/* halo */}
-            <div className="absolute left-1/2 top-[40px] h-[240px] w-[520px] -translate-x-1/2 rounded-full bg-brand-500/20 blur-[80px]" />
+            <div className="absolute left-1/2 top-[-60px] h-[420px] w-[720px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(124,92,191,0.24),transparent)]" />
             {dots.map((p, i) => (
               <span
                 key={i}
@@ -106,9 +107,9 @@ export function FeaturesSection() {
           <Reveal
             key={f.title}
             delay={(i % 3) * 0.07}
-            className="group flex min-h-[200px] flex-col rounded-[28px] border border-white/[0.07] bg-[radial-gradient(120%_120%_at_50%_0%,rgba(255,255,255,0.05),rgba(255,255,255,0.01))] p-7 transition-colors hover:border-brand-300/25"
+            className="lift group flex min-h-[200px] flex-col rounded-[28px] border border-white/[0.07] bg-[radial-gradient(120%_120%_at_50%_0%,rgba(255,255,255,0.05),rgba(255,255,255,0.01))] p-7 transition-colors hover:border-brand-300/25"
           >
-            <span className="grid h-12 w-12 place-items-center rounded-xl border border-brand-300/20 bg-brand-500/15 text-brand-200 transition-colors group-hover:bg-brand-500/25">
+            <span className="grid h-12 w-12 place-items-center rounded-xl border border-brand-300/20 bg-brand-500/15 text-brand-200 transition-colors transition-transform duration-300 group-hover:scale-110 group-hover:bg-brand-500/25">
               <f.icon className="h-5 w-5" />
             </span>
             <p className="mt-6 font-display text-[19px] font-semibold tracking-tight">{t(f.title)}</p>
@@ -128,14 +129,17 @@ export function CommandsDivider({ total }: { total: string }) {
       <Reveal className="mx-auto flex max-w-4xl items-center gap-6">
         <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/15" />
         <p className="font-display text-2xl font-medium tracking-tight md:text-[28px]">
-          {t("features.over")} <span className="text-brand-200">{total}</span> {t("nav.commands")}
+          {t("features.over")}{" "}
+          <span className="tabular-nums text-brand-200">
+            <Counter value={parseInt(total, 10)} />+
+          </span> {t("nav.commands")}
         </p>
         <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/15" />
       </Reveal>
       <Reveal delay={0.1} className="mt-8 flex justify-center">
         <Link
           href="/commands"
-          className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-5 py-2.5 text-sm transition hover:border-brand-300/30 hover:bg-white/[0.06]"
+          className="shine group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-5 py-2.5 text-sm transition hover:border-brand-300/30 hover:bg-white/[0.06]"
         >
           <Terminal className="h-4 w-4 text-white/60" /> {t("features.all")}
           <ArrowRight className="h-4 w-4 text-white/60 transition group-hover:translate-x-0.5" />

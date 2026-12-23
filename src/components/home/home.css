@@ -1,0 +1,96 @@
+/* Home animations: transform and opacity only, so they stay on the compositor. */
+
+.scene[data-off] *,
+.scene[data-off] *::before,
+.scene[data-off] *::after { animation-play-state: paused !important; }
+.scene-lazy { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* Staggered entrance (starts with the first paint, no JavaScript needed). Delay in --d. */
+.rise { animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both; }
+.word { display: inline-block; }
+@keyframes rise { from { opacity: 0; transform: translateY(22px) scale(0.98); } }
+@keyframes rise-fade { from { opacity: 0; } }
+
+/* Light sweep across buttons. */
+.shine { position: relative; overflow: hidden; isolation: isolate; }
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-130%) skewX(-20deg);
+}
+.shine:hover::after { animation: shine 0.8s ease-out; }
+.shine-auto::after { animation: shine-loop 6s ease-in-out 1.6s infinite; }
+@keyframes shine { to { transform: translateX(330%) skewX(-20deg); } }
+@keyframes shine-loop { 0% { transform: translateX(-130%) skewX(-20deg); } 18%, 100% { transform: translateX(330%) skewX(-20deg); } }
+
+/* Cards lift and light up their border on hover. */
+.lift { position: relative; transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.lift::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(196, 181, 253, 0.35), inset 0 18px 40px -28px rgba(196, 181, 253, 0.55);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.lift:hover { translate: 0 -5px; }
+.lift:hover::before { opacity: 1; }
+
+.chip-float { animation: chip-float 5s ease-in-out infinite; }
+
+/* Security cards */
+.flow-a { animation: flow-a 2.2s ease-in-out infinite; }
+.flow-b { animation: flow-b 2.6s ease-in-out 0.8s infinite; }
+@keyframes flow-a { 0% { transform: translate(0, 0); } 55% { transform: translate(60px, 0); } 100% { transform: translate(60px, 48px); } }
+@keyframes flow-b { 0% { transform: translate(0, 0); } 27% { transform: translate(0, -46px); } 82% { transform: translate(-80px, -46px); } 100% { transform: translate(-80px, -76px); } }
+.pulse-soft { animation: pulse-soft 2.4s ease-in-out infinite; }
+@keyframes pulse-soft { 50% { transform: scale(1.08); } }
+.float-shield { animation: float-shield 5s ease-in-out infinite; }
+@keyframes float-shield { 50% { transform: translateY(-6px) rotate(1.5deg); } }
+.sweep-y { transform: translateY(-60px); animation: sweep-y 3.8s ease-in-out infinite; }
+@keyframes sweep-y { 0% { transform: translateY(-60px); } 74%, 100% { transform: translateY(150px); } }
+.spin { animation: spin-turn 4s linear infinite; }
+@keyframes spin-turn { to { transform: rotate(360deg); } }
+.blip { animation: blip 4s ease-in-out infinite both; }
+@keyframes blip { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+.scan { animation: scan 3s ease-in-out infinite; }
+@keyframes scan { 50% { transform: translateY(90px); } }
+
+/* Music cards */
+.particle { animation: particle ease-in-out infinite both; }
+@keyframes particle { 0%, 100% { opacity: 0.15; transform: translateY(0); } 50% { opacity: 0.8; transform: translateY(-14px); } }
+.bar { animation: bar ease-in-out infinite; }
+@keyframes bar { 50% { transform: scaleY(var(--low)); } }
+.ring-breathe { animation: ring-breathe 3s ease-in-out infinite; }
+@keyframes ring-breathe { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
+.ring-ping { animation: ring-ping 2.6s ease-out infinite; }
+@keyframes ring-ping { from { opacity: 0.6; transform: scale(1); } to { opacity: 0; transform: scale(1.8); } }
+.track-progress { transform-origin: left; animation: track-progress 6s linear forwards; }
+@keyframes track-progress { from { transform: scaleX(0.05); } to { transform: scaleX(1); } }
+
+/* Dotted ribbons between sections: the drawing slides one wave length. */
+.wave-drift { will-change: transform; animation: wave-drift 36s linear infinite; }
+@keyframes wave-drift { to { transform: translateX(-50%); } }
+
+/* Reduced motion: soft fades only, everything stays visible. */
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: rise-fade 0.6s ease var(--d, 0s) both; }
+  .shine::after { display: none; }
+  .lift, .lift:hover { translate: none; }
+  .chip-float, .flow-a, .flow-b, .pulse-soft, .float-shield, .sweep-y, .spin, .blip, .scan, .particle, .bar,
+  .ring-breathe, .ring-ping, .track-progress, .wave-drift { animation: none; }
+  .particle { opacity: 0.5; }
+  .ring-ping { opacity: 0; }
+  .track-progress { transform: scaleX(0.35); }
+  .marquee-track { animation: none !important; }
+  /* a still ribbon is scrolled by hand */
+  .marquee { overflow-x: auto; }
+  .marquee-track[aria-hidden="true"] { display: none; }
+}

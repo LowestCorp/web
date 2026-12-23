@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { useActive } from "./motion"
 import { AnimatePresence, motion } from "framer-motion"
 import { Music2, SkipForward } from "lucide-react"
 import { siSpotify } from "simple-icons"
@@ -15,12 +16,10 @@ function Particles({ count = 14, color = "rgba(196,181,253,0.55)" }: { count?: n
         const left = (i * 53) % 100
         const top = (i * 37) % 100
         return (
-          <motion.span
+          <span
             key={i}
-            className="absolute h-[3px] w-[3px] rounded-full"
-            style={{ left: `${left}%`, top: `${top}%`, background: color }}
-            animate={{ y: [0, -14, 0], opacity: [0.15, 0.8, 0.15] }}
-            transition={{ duration: 4 + (i % 5), repeat: Infinity, delay: (i % 7) * 0.5, ease: "easeInOut" }}
+            className="particle absolute h-[3px] w-[3px] rounded-full"
+            style={{ left: `${left}%`, top: `${top}%`, background: color, animationDuration: `${4 + (i % 5)}s`, animationDelay: `${(i % 7) * 0.5}s` }}
           />
         )
       })}
@@ -33,14 +32,17 @@ const FILTERS = ["8D", "NIGHTCORE", "BASSBOOST", "VAPORWAVE", "KARAOKE"]
 /** Onda de audio con el cabezal del filtro en el medio. */
 function PresetWave() {
   const [f, setF] = useState(0)
+  const ref = useRef<HTMLDivElement>(null)
+  const running = useActive(ref)
   useEffect(() => {
+    if (!running) return
     const t = setInterval(() => setF(v => (v + 1) % FILTERS.length), 2800)
     return () => clearInterval(t)
-  }, [])
+  }, [running])
   const bars = 44
   return (
-    <div className="relative mx-auto mt-6 h-[360px] w-full max-w-[440px]">
-      <div className="absolute left-[62%] top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-300/[0.10] blur-3xl" />
+    <div ref={ref} className="relative mx-auto mt-6 h-[360px] w-full max-w-[440px]">
+      <div className="absolute left-[62%] top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(196,181,253,0.13),transparent)]" />
       <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_60%_50%,black_30%,transparent_72%)]">
         <Particles count={18} />
       </div>
@@ -49,12 +51,16 @@ function PresetWave() {
           const after = i > bars / 2
           const base = after ? 70 + ((i * 41) % 110) : 20 + ((i * 29) % 90)
           return (
-            <motion.span
+            <span
               key={i}
-              className="w-[2px] rounded-full"
-              style={{ background: after ? "rgba(214,204,255,0.85)" : "rgba(167,139,250,0.45)" }}
-              animate={{ height: [base, base * (after ? 0.7 : 0.6), base] }}
-              transition={{ duration: 1.6 + (i % 6) * 0.2, repeat: Infinity, ease: "easeInOut", delay: (i % 9) * 0.12 }}
+              className="bar w-[2px] rounded-full"
+              style={{
+                height: base,
+                background: after ? "rgba(214,204,255,0.85)" : "rgba(167,139,250,0.45)",
+                animationDuration: `${1.6 + (i % 6) * 0.2}s`,
+                animationDelay: `${(i % 9) * 0.12}s`,
+                "--low": after ? 0.7 : 0.6,
+              } as CSSProperties}
             />
           )
         })}
@@ -65,9 +71,9 @@ function PresetWave() {
         <AnimatePresence mode="wait">
           <motion.span
             key={FILTERS[f]}
-            initial={{ opacity: 0, y: 6, filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: -6, filter: "blur(4px)" }}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.35 }}
             className="block whitespace-nowrap font-medium text-[15px] text-brand-100"
           >
@@ -102,19 +108,6 @@ function Art({ src, size }: { src: string; size: number }) {
 /** Cola: la tarjeta de arriba suena y las de atrás esperan su turno. */
 function QueueStack() {
   const [i, setI] = useState(0)
-  const [p, setP] = useState(0.15)
-  useEffect(() => {
-    const t = setInterval(() => {
-      setP(v => {
-        if (v >= 0.98) {
-          setI(n => n + 1)
-          return 0.05
-        }
-        return v + 0.012
-      })
-    }, 80)
-    return () => clearInterval(t)
-  }, [])
   const at = (k: number) => TRACKS[(i + k) % TRACKS.length]
   return (
     <div className="relative mx-auto mt-2 h-[200px] w-full max-w-[380px] [mask-image:linear-gradient(black_60%,transparent)]">
@@ -126,10 +119,10 @@ function QueueStack() {
               key={i + k}
               initial={{ opacity: 0, y: 140, scale: 0.8 }}
               animate={{ opacity: k === 0 ? 1 : 0.6 - k * 0.18, y: [0, 70, 108][k], scale: 1 - k * 0.07 }}
-              exit={{ opacity: 0, y: -30, scale: 1.04, filter: "blur(6px)" }}
+              exit={{ opacity: 0, y: -30, scale: 1.04 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
               style={{ zIndex: 10 - k }}
-              className="absolute inset-x-0 top-0 origin-top rounded-2xl border border-white/[0.09] bg-[#16131e]/95 px-5 py-4 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur"
+              className="absolute inset-x-0 top-0 origin-top rounded-2xl border border-white/[0.09] bg-[#16131e] px-5 py-4 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)]"
             >
               {k === 0 && (
                 <div className="mb-3 flex items-center justify-between text-[13px] text-white/50">
@@ -148,9 +141,7 @@ function QueueStack() {
                   <div className="mt-2.5 flex items-center gap-3">
                     <div className="relative h-[3px] flex-1 rounded-full bg-white/10">
                       {k === 0 && (
-                        <div className="absolute inset-y-0 left-0 rounded-full bg-brand-200" style={{ width: `${p * 100}%` }}>
-                          <span className="absolute -right-1 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-brand-100" />
-                        </div>
+                        <div className="track-progress absolute inset-0 rounded-full bg-brand-200" onAnimationEnd={() => setI(n => n + 1)} />
                       )}
                     </div>
                     <span className="font-mono text-[11px] text-white/45">{tr.d}</span>
@@ -174,20 +165,14 @@ function SpotifyRings() {
       </div>
       <div className="absolute top-1/2 h-px w-[85%] -translate-y-1/2 bg-gradient-to-r from-transparent via-[#1ed760]/70 to-transparent" />
       {[300, 230, 160].map((s, n) => (
-        <motion.span
+        <span
           key={s}
-          className="absolute rounded-full border border-[#1ed760]/[0.14]"
-          style={{ width: s, height: s }}
-          animate={{ scale: [1, 1.04, 1], opacity: [0.5, 1, 0.5] }}
-          transition={{ duration: 3, repeat: Infinity, delay: n * 0.4, ease: "easeInOut" }}
+          className="ring-breathe absolute rounded-full border border-[#1ed760]/[0.14]"
+          style={{ width: s, height: s, animationDelay: `${n * 0.4}s` }}
         />
       ))}
-      <motion.span
-        className="absolute h-24 w-24 rounded-full border border-[#1ed760]/40"
-        animate={{ scale: [1, 1.8], opacity: [0.6, 0] }}
-        transition={{ duration: 2.6, repeat: Infinity, ease: "easeOut" }}
-      />
-      <div className="absolute h-28 w-28 rounded-full bg-[#1ed760]/20 blur-2xl" />
+      <span className="ring-ping absolute h-24 w-24 rounded-full border border-[#1ed760]/40" />
+      <div className="absolute h-44 w-44 rounded-full bg-[radial-gradient(closest-side,rgba(30,215,96,0.28),transparent)]" />
       <div className="relative grid h-[92px] w-[92px] place-items-center rounded-full border border-[#1ed760]/30 bg-[#0b1a10]">
         <svg viewBox="0 0 24 24" className="h-[60px] w-[60px]" fill="#1ed760" aria-label="Spotify">
           <path d={siSpotify.path} />

@@ -214,9 +214,7 @@ export const en = {
   "prefix.label": "Prefix commands are ending",
   "banner.more": "Learn more",
   "banner.day": "{count} day left",
-  "banner.days": "{count} days left",
-  "banner.short": "{count}d left",
-  "banner.dismiss": "Dismiss announcement",
+  "banner.days": "{count} days left",  "banner.dismiss": "Dismiss announcement",
   "status.serverId": "Server ID",
   "status.serverIdHelp": "In Discord, enable Developer Mode, then right-click your server and choose Copy Server ID.",
 }
