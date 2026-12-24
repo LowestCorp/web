@@ -31,6 +31,7 @@ const columnsFor = (site: { links: { invite: string; support: string } }) => [
   {
     title: "footer.legal",
     links: [
+      { href: "/donator", label: "footer.donator" },
       { href: "/terms", label: "footer.terms" },
       { href: "/privacy", label: "footer.privacy" },
     ],

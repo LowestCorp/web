@@ -21,6 +21,7 @@ export const en = {
   "footer.docs": "Docs",
   "footer.faq": "FAQ",
   "footer.support": "Support",
+  "footer.donator": "Donator Role",
   "footer.terms": "Terms of Service",
   "footer.privacy": "Privacy Policy",
   "status.loading": "checking status…",

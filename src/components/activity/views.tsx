@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { ArrowDown, ArrowUp, Headphones, Sparkles, Trash2 } from "lucide-react"
 import type { ActivityApi } from "@/lib/activity/use-activity"
 import type { Track } from "@/lib/activity/types"
@@ -167,15 +167,24 @@ export function LyricsPanel({ api, onClose }: { api: ActivityApi; onClose: () =>
   const t = useMessages(activityMessages)
   const cur = api.state.current
   const [text, setText] = useState<string | null | undefined>(undefined)
-  const title = cur?.title, artist = cur?.artist
+  const [lines, setLines] = useState<{ at: number; text: string }[] | null>(null)
+  const title = cur?.title, artist = cur?.artist, length = cur?.length ?? 0
   useEffect(() => {
+    setLines(null)
     if (!title) { setText(null); return }
     let dead = false
     setText(undefined)
-    fetch(`/api/activity/lyrics?title=${encodeURIComponent(title)}&artist=${encodeURIComponent(artist ?? "")}`)
-      .then((r) => r.json()).then((j) => !dead && setText(j.lyrics ?? null)).catch(() => !dead && setText(null))
+    fetch(`/api/activity/lyrics?title=${encodeURIComponent(title)}&artist=${encodeURIComponent(artist ?? "")}&length=${length}`)
+      .then((r) => r.json())
+      .then((j) => { if (dead) return; setText(j.lyrics ?? null); setLines(j.lines?.length ? j.lines : null) })
+      .catch(() => !dead && setText(null))
     return () => { dead = true }
-  }, [title, artist])
+  }, [title, artist, length])
+
+  // Line being sung; it is kept in the middle of the panel.
+  const active = lines ? lines.findLastIndex((l) => l.at <= api.position + 300) : -1
+  const activeRef = useRef<HTMLParagraphElement>(null)
+  useEffect(() => { activeRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }) }, [active, lines])
   return (
     <div className="absolute inset-0 z-20 flex flex-col bg-black/70 backdrop-blur-xl">
       <div className="flex items-center justify-between px-5 py-3">
@@ -183,7 +192,13 @@ export function LyricsPanel({ api, onClose }: { api: ActivityApi; onClose: () =>
         <button onClick={onClose} className="rounded-full bg-white/10 px-3 py-1.5 text-sm hover:bg-white/20">{t("lyrics.close")}</button>
       </div>
       <div className="flex-1 overflow-y-auto px-5 pb-6 text-center text-lg leading-relaxed">
-        {text === undefined ? <p className="text-white/50">{t("common.loading")}</p> : text ? <p className="whitespace-pre-line">{text}</p> : <p className="text-white/50">{t("lyrics.none")}</p>}
+        {lines ? (
+          <div className="py-[30vh]">
+            {lines.map((l, i) => (
+              <p key={i} ref={i === active ? activeRef : undefined} className={`py-1 transition-colors ${i === active ? "text-2xl font-semibold text-white" : "text-white/35"}`}>{l.text || "\u266a"}</p>
+            ))}
+          </div>
+        ) : text === undefined ? <p className="text-white/50">{t("common.loading")}</p> : text ? <p className="whitespace-pre-line">{text}</p> : <p className="text-white/50">{t("lyrics.none")}</p>}
       </div>
     </div>
   )

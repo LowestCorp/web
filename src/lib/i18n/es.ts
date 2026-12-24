@@ -23,6 +23,7 @@ export const es: Dictionary = {
   "footer.docs": "Documentación",
   "footer.faq": "Preguntas",
   "footer.support": "Soporte",
+  "footer.donator": "Rol Donator",
   "footer.terms": "Términos del servicio",
   "footer.privacy": "Política de privacidad",
   "status.loading": "comprobando el estado…",
