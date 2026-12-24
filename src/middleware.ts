@@ -23,6 +23,8 @@ function limited(req: NextRequest, group: string, max: number, id?: string) {
 export function middleware(req: NextRequest) {
   const host = (req.headers.get("host") || "").toLowerCase()
   const path = req.nextUrl.pathname
+  // Old privacy address, still registered in places like the Discord portal.
+  if (path === "/policy") return NextResponse.redirect(new URL("/privacy", req.url), 308)
   // transcripts.lowest.pro opens the transcripts page.
   if (host.startsWith("transcripts.") && (path === "/" || path === "/dashboard")) {
     const url = req.nextUrl.clone()
