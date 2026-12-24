@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { ArrowLeft, ChevronRight, FileText, Loader2 } from "lucide-react"
 import { Logo } from "@/components/site/settings"
 import { LanguageSelect, useMessages } from "@/components/site/locale"
@@ -22,6 +22,7 @@ export function TranscriptsView({ user, servers, selected, failed }: { user: str
   const t = useMessages(transcriptsMessages)
   const server = servers?.find(s => s.id === selected)
   const [opening, setOpening] = useState<string>()
+  useEffect(() => setOpening(undefined), [selected, servers])
 
   if (!user) return <SignIn href="/auth/discord?next=transcripts" lead={t("transcripts.signin")} error={failed ? "discord" : undefined} home="https://lowest.pro" />
 
@@ -43,7 +44,7 @@ export function TranscriptsView({ user, servers, selected, failed }: { user: str
 
       {server ? (
         <>
-          <Link href="/transcripts" onClick={() => setOpening(undefined)} className="mt-6 inline-flex items-center gap-2 text-sm text-white/60 hover:text-white"><ArrowLeft size={15} />{t("transcripts.back")}</Link>
+          <Link href="/transcripts" className="mt-6 inline-flex items-center gap-2 text-sm text-white/60 hover:text-white"><ArrowLeft size={15} />{t("transcripts.back")}</Link>
           <ul className="mt-4 space-y-2.5">
             {server.transcripts.map(item => (
               <li key={item.id}>
@@ -67,7 +68,7 @@ export function TranscriptsView({ user, servers, selected, failed }: { user: str
         <ul className="mt-8 space-y-2.5">
           {servers.map(s => (
             <li key={s.id}>
-              <Link href={`/transcripts?server=${s.id}`} onClick={() => setOpening(s.id)} className={card}>
+              <Link href={`/transcripts?server=${s.id}`} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) setOpening(s.id) }} className={card}>
                 <GuildIcon guild={s} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{s.name}</span>
