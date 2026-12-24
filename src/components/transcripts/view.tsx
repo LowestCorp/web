@@ -1,10 +1,11 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowLeft, ChevronRight, FileText } from "lucide-react"
+import { useState } from "react"
+import { ArrowLeft, ChevronRight, FileText, Loader2 } from "lucide-react"
 import { Logo } from "@/components/site/settings"
 import { LanguageSelect, useMessages } from "@/components/site/locale"
-import { GuildIcon } from "@/components/dashboard/account"
+import { GuildIcon, SignIn } from "@/components/dashboard/account"
 import { transcriptsMessages } from "@/lib/i18n/areas/transcripts"
 
 export type TranscriptServer = {
@@ -20,33 +21,29 @@ const card = "flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-
 export function TranscriptsView({ user, servers, selected, failed }: { user: string | null; servers: TranscriptServer[] | null; selected?: string; failed?: boolean }) {
   const t = useMessages(transcriptsMessages)
   const server = servers?.find(s => s.id === selected)
+  const [opening, setOpening] = useState<string>()
+
+  if (!user) return <SignIn href="/auth/discord?next=transcripts" lead={t("transcripts.signin")} error={failed ? "discord" : undefined} home="https://lowest.pro" />
 
   return (
     <div className="mx-auto min-h-[100svh] max-w-[760px] px-5 pb-16">
       <header className="flex flex-wrap items-center justify-between gap-3 py-6">
         <Link href="https://lowest.pro" className="flex items-center gap-2 font-display text-xl font-semibold"><Logo size={32} />lowest</Link>
         <div className="flex items-center gap-4 text-[13px] text-white/55">
-          {user && <>
-            <span>{t("transcripts.signedIn")} <b className="font-medium text-white">{user}</b></span>
+          <span>{t("transcripts.signedIn")} <b className="font-medium text-white">{user}</b></span>
             <form action="/auth/logout?next=transcripts" method="post">
               <button className="text-brand-200 underline-offset-2 hover:underline">{t("transcripts.logout")}</button>
             </form>
-          </>}
           <LanguageSelect />
         </div>
       </header>
 
       <h1 className="mt-8 font-display text-4xl font-semibold tracking-tight">{server ? server.name : t("transcripts.title")}</h1>
-      <p className="mt-2 text-sm text-white/55">{server ? t("transcripts.count", { count: server.total }) : user ? t("transcripts.lead") : t("transcripts.signin")}</p>
+      <p className="mt-2 text-sm text-white/55">{server ? t("transcripts.count", { count: server.total }) : t("transcripts.lead")}</p>
 
-      {!user ? (
-        <div className="mt-8">
-          {failed && <p role="alert" className="mb-4 text-sm text-amber-100">{t("transcripts.failed")}</p>}
-          <a href="/auth/discord?next=transcripts" className="inline-block rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold transition hover:bg-brand-600">{t("transcripts.continue")}</a>
-        </div>
-      ) : server ? (
+      {server ? (
         <>
-          <Link href="/transcripts" className="mt-6 inline-flex items-center gap-2 text-sm text-white/60 hover:text-white"><ArrowLeft size={15} />{t("transcripts.back")}</Link>
+          <Link href="/transcripts" onClick={() => setOpening(undefined)} className="mt-6 inline-flex items-center gap-2 text-sm text-white/60 hover:text-white"><ArrowLeft size={15} />{t("transcripts.back")}</Link>
           <ul className="mt-4 space-y-2.5">
             {server.transcripts.map(item => (
               <li key={item.id}>
@@ -70,13 +67,15 @@ export function TranscriptsView({ user, servers, selected, failed }: { user: str
         <ul className="mt-8 space-y-2.5">
           {servers.map(s => (
             <li key={s.id}>
-              <Link href={`/transcripts?server=${s.id}`} className={card}>
+              <Link href={`/transcripts?server=${s.id}`} onClick={() => setOpening(s.id)} className={card}>
                 <GuildIcon guild={s} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{s.name}</span>
                   <span className="block text-[12.5px] text-white/50">{t("transcripts.count", { count: s.total })}</span>
                 </span>
-                <ChevronRight size={18} className="shrink-0 text-white/40" />
+                {opening === s.id && selected !== s.id
+                  ? <Loader2 size={18} className="shrink-0 animate-spin text-brand-200" />
+                  : <ChevronRight size={18} className="shrink-0 text-white/40" />}
               </Link>
             </li>
           ))}
