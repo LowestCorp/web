@@ -78,7 +78,7 @@ export const TEMPLATES: Template[] = [
     category: "Channels",
     icon: "reply",
     feature: "autoresponder",
-    script: "{content: Hey {user.mention}, here's the invite: **discord.gg/lowest** 💜}",
+    script: "{content: Hey {user.mention}, here's the invite: **discord.gg/4K24dquaGz** 💜}",
   }),
   t({
     id: "channel-info",

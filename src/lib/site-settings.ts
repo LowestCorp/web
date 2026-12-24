@@ -24,7 +24,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   cta: { title: "Get *lowest* in your server today.", subtitle: "Enhance your community's experience." },
   links: {
     invite: "https://discord.com/oauth2/authorize?client_id=1449779503546241197",
-    support: "https://discord.gg/n6A3GPABX9",
+    support: "https://discord.gg/4K24dquaGz",
   },
   footer: { note: "" },
   updatedAt: null,
