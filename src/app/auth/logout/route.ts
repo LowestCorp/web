@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
   if (site === "cross-site" || (origin !== request.nextUrl.origin && !sameOriginForm))
     return servers(request, "origin")
 
-  const response = servers(request)
+  const response = servers(request, undefined, request.nextUrl.searchParams.get("next"))
   clearCookie(response, SESSION)
   clearCookie(response, STATE)
   const token = readCookie(SESSION, request.cookies.get(SESSION)?.value)

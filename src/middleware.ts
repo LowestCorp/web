@@ -23,6 +23,12 @@ function limited(req: NextRequest, group: string, max: number, id?: string) {
 export function middleware(req: NextRequest) {
   const host = (req.headers.get("host") || "").toLowerCase()
   const path = req.nextUrl.pathname
+  // transcripts.lowest.pro opens the transcripts page.
+  if (host.startsWith("transcripts.") && (path === "/" || path === "/dashboard")) {
+    const url = req.nextUrl.clone()
+    url.pathname = "/transcripts"
+    return NextResponse.redirect(url)
+  }
   const token = !host.startsWith("api.") && /^\/api\/activity\/token\/?$/.test(path)
   const action = req.method === "POST" && !host.startsWith("api.") &&
     (req.headers.has("next-action") || /^\/(dashboard|admin)(\/|$)/.test(path))

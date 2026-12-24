@@ -19,8 +19,13 @@ export function redirect(url: URL) {
   })
 }
 
-export function servers(request: NextRequest, error?: "config" | "state" | "denied" | "discord" | "origin") {
-  const url = new URL("/dashboard", request.nextUrl.origin)
+export const NEXT = "lowest_next"
+
+/** The only pages a sign-in may return to. */
+export const returnPath = (name?: string | null) => (name === "transcripts" ? "/transcripts" : "/dashboard")
+
+export function servers(request: NextRequest, error?: "config" | "state" | "denied" | "discord" | "origin", next?: string | null) {
+  const url = new URL(returnPath(next), request.nextUrl.origin)
   if (error) url.searchParams.set("error", error)
   return redirect(url)
 }

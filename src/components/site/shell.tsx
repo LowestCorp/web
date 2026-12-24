@@ -13,7 +13,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // En Discord la Actividad se sirve reescrita en "/", asi que la URL no basta: manda el segmento renderizado.
   const segment = useSelectedLayoutSegment()
   if (segment === "activity") return <>{children}</>
-  const dashboard = pathname === "/servers" || pathname === "/dashboard" || pathname.startsWith("/dashboard/")
+  const dashboard = pathname === "/servers" || pathname === "/dashboard" || pathname.startsWith("/dashboard/") || pathname === "/transcripts"
 
   return (
     <>

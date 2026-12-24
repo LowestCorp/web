@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto"
 import type { NextRequest } from "next/server"
 import { STATE, writeCookie } from "@/lib/dashboard/cookies"
-import { callbackUrl, client, redirect, servers } from "@/lib/dashboard/oauth"
+import { callbackUrl, client, NEXT, redirect, servers } from "@/lib/dashboard/oauth"
 
 export function GET(request: NextRequest) {
   try {
@@ -16,6 +16,7 @@ export function GET(request: NextRequest) {
     }).toString()
     const response = redirect(url)
     writeCookie(response, STATE, state, 600)
+    response.cookies.set(NEXT, request.nextUrl.searchParams.get("next") === "transcripts" ? "transcripts" : "", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 600 })
     return response
   } catch {
     return servers(request, "config")

@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server"
 import { z } from "zod"
 import { clearCookie, readCookie, SESSION, STATE, writeCookie } from "@/lib/dashboard/cookies"
-import { callbackUrl, servers, tokenRequest } from "@/lib/dashboard/oauth"
+import { callbackUrl, NEXT, servers, tokenRequest } from "@/lib/dashboard/oauth"
 
 const tokenSchema = z.object({
   access_token: z.string().min(1),
@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   const state = readCookie(STATE, request.cookies.get(STATE)?.value)
   const code = params.get("code")
   const finish = (error?: "state" | "denied" | "discord") => {
-    const response = servers(request, error)
+    const response = servers(request, error, request.cookies.get(NEXT)?.value)
     clearCookie(response, STATE)
     return response
   }
