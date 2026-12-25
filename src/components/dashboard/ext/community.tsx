@@ -6,8 +6,6 @@ import { useLocale, useMessages } from "@/components/site/locale"
 import { extMessages } from "@/lib/i18n/areas/ext"
 
 type Settings = {
-  confess: { enabled: boolean; channelId: string | null; logChannelId: string | null }
-  suggest: { enabled: boolean; channelId: string | null; dmAuthor: boolean }
   birthday: { enabled: boolean; channelId: string | null; roleId: string | null; message: string; defaultTimezone: string }
 }
 type Data = Base & {
@@ -18,41 +16,13 @@ type Data = Base & {
 }
 type SaveFn = (c: unknown) => Promise<string | null>
 
-export function Community({ guildId, suggestions }: { guildId: string; suggestions?: boolean }) {
+export function Community({ guildId }: { guildId: string }) {
   const { data, error, reload, save } = useSection<Data>(guildId, "community")
   const t = useMessages(extMessages)
   if (!data) return <Loading error={error} retry={reload} />
-  if (suggestions) return <Page title={t("suggest.title")} hint={t("suggest.pageHint")}>
-    <Suggest data={data} save={save} />
-  </Page>
   return <Page title={t("community.title")} hint={t("community.hint")}>
-    <Confess data={data} save={save} />
     <Birthday data={data} save={save} />
   </Page>
-}
-
-function Confess({ data, save }: { data: Data; save: SaveFn }) {
-  const t = useMessages(extMessages)
-  const s = useDraft(data.settings.confess, v => save({ confess: v }))
-  const set = (p: Partial<Settings["confess"]>) => s.set(x => ({ ...x, ...p }))
-  return <Form title={t("confess.title")} hint={t("confess.hint")} state={s}>
-    <Row title={t("enabled")}><Switch label={t("confess.title")} checked={s.draft.enabled} onChange={enabled => set({ enabled })} /></Row>
-    <div className="grid min-w-0 gap-5">
-      <Field label={t("confess.channel")}><ChannelSelect channels={data.meta.channels} value={s.draft.channelId} onChange={channelId => set({ channelId })} /></Field>
-      <Field label={t("confess.log")}><ChannelSelect channels={data.meta.channels} optional={t("none")} value={s.draft.logChannelId} onChange={logChannelId => set({ logChannelId })} /></Field>
-    </div>
-  </Form>
-}
-
-function Suggest({ data, save }: { data: Data; save: SaveFn }) {
-  const t = useMessages(extMessages)
-  const s = useDraft(data.settings.suggest, v => save({ suggest: v }))
-  const set = (p: Partial<Settings["suggest"]>) => s.set(x => ({ ...x, ...p }))
-  return <Form title={t("suggest.title")} state={s}>
-    <Row title={t("enabled")}><Switch label={t("suggest.title")} checked={s.draft.enabled} onChange={enabled => set({ enabled })} /></Row>
-    <Row title={t("suggest.dm")} hint={t("suggest.dmHint")}><Switch label={t("suggest.dm")} checked={s.draft.dmAuthor} onChange={dmAuthor => set({ dmAuthor })} /></Row>
-    <Field label={t("suggest.channel")}><ChannelSelect channels={data.meta.channels} value={s.draft.channelId} onChange={channelId => set({ channelId })} /></Field>
-  </Form>
 }
 
 function Birthday({ data, save }: { data: Data; save: SaveFn }) {

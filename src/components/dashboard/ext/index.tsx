@@ -2,7 +2,7 @@
 
 import {
   Bot, MessageCircle, Gem, Command, ListOrdered, Mic, Shield, Smile, ThumbsUp, Archive, BadgeCheck, Coins, Filter, Gavel, Gift, Hash, KeyRound, Music, Network as NetworkIcon, PartyPopper, Rss, BellRing, Laugh, Gauge, Timer, Zap, Pin, ShieldCheck, Tags, Ticket, Trophy,
-  List, MousePointerClick,
+  List, MousePointerClick, Mail, MessageSquareLock, Webhook,
   type LucideIcon,
 } from "lucide-react"
 import { Card, Page } from "./ui"
@@ -21,24 +21,30 @@ const Roles = dynamic(() => import("./roles").then(m => m.Roles), { loading: Ske
 const Giveaways = dynamic(() => import("./giveaways").then(m => m.Giveaways), { loading: Skeleton })
 const Profile = dynamic(() => import("./modules").then(m => m.Profile), { loading: Skeleton })
 const Voice = dynamic(() => import("./modules").then(m => m.Voice), { loading: Skeleton })
-const Autoresponder = dynamic(() => import("./modules").then(m => m.Autoresponder), { loading: Skeleton })
+const Autoresponder = dynamic(() => import("./responder").then(m => m.Autoresponder), { loading: Skeleton })
 const Moderation = dynamic(() => import("./moderation").then(m => m.Moderation), { loading: Skeleton })
 const MusicPage = dynamic(() => import("./music").then(m => m.Music), { loading: Skeleton })
 const Network = dynamic(() => import("./network").then(m => m.Network), { loading: Skeleton })
+const Board = dynamic(() => import("./boards").then(m => m.Board), { loading: Skeleton })
+const Suggestions = dynamic(() => import("./suggestions").then(m => m.Suggestions), { loading: Skeleton })
+const Confessions = dynamic(() => import("./confessions").then(m => m.Confessions), { loading: Skeleton })
+const JoinDm = dynamic(() => import("./joindm").then(m => m.JoinDm), { loading: Skeleton })
 const Automation = dynamic(() => import("./automation").then(m => m.Automation), { loading: Skeleton })
 const Social = dynamic(() => import("./social").then(m => m.Social), { loading: Skeleton })
 const Security = dynamic(() => import("./security").then(m => m.Security), { loading: Skeleton })
 const TicketsExtra = dynamic(() => import("./security").then(m => m.TicketsExtra), { loading: Skeleton })
 const SetupAccess = dynamic(() => import("./setup").then(m => m.SetupAccess), { loading: Skeleton })
-const SetupBackups = dynamic(() => import("./setup").then(m => m.SetupBackups), { loading: Skeleton })
+const SetupBackups = dynamic(() => import("./backups").then(m => m.SetupBackups), { loading: Skeleton })
 const SetupChannels = dynamic(() => import("./setup").then(m => m.SetupChannels), { loading: Skeleton })
-const SetupFilters = dynamic(() => import("./setup").then(m => m.SetupFilters), { loading: Skeleton })
+const ChatFilters = dynamic(() => import("./filters").then(m => m.ChatFilters), { loading: Skeleton })
+const Webhooks = dynamic(() => import("./webhooks").then(m => m.Webhooks), { loading: Skeleton })
 
 /** Secciones de los sistemas nuevos. Cada una edita lo mismo que usan los comandos del bot (core/dashboardExt.js). */
 export const extTabs = [
   { id: "leaderboard", label: "Leaderboard", icon: ListOrdered, group: "Server", keywords: "xp rank" },
   { id: "permissions", label: "Fake Permissions", icon: Shield, group: "Security", keywords: "role commands" },
   { id: "voice", label: "VoiceMaster", icon: Mic, group: "Configuration", keywords: "temporary voice channels" },
+  { id: "webhooks", label: "Webhooks", icon: Webhook, group: "Configuration", keywords: "webhook send edit message" },
   { id: "profile", label: "Profile", icon: Bot, group: "Server", keywords: "customize avatar name banner bio lowest 2 3 4" },
   { id: "boosters", label: "Boosters", icon: Gem, group: "Configuration", keywords: "booster roles" },
   { id: "autoresponder", label: "Autoresponder", icon: MessageCircle, group: "Configuration", keywords: "trigger reply" },
@@ -47,13 +53,15 @@ export const extTabs = [
   { id: "dropdown-roles", label: "Dropdown Roles", icon: List, group: "Configuration", keywords: "dropdown roles menu select" },
   { id: "aliases", label: "Command Aliases", icon: Command, group: "Configuration", keywords: "prefix shortcuts" },
   { id: "suggestions", label: "Suggestions", icon: ThumbsUp, group: "Configuration", keywords: "community" },
+  { id: "confessions", label: "Confessions", icon: MessageSquareLock, group: "Configuration", keywords: "confess anonymous blocked reports" },
+  { id: "joindm", label: "Join DM", icon: Mail, group: "Configuration", keywords: "welcome dm direct message new members" },
   { id: "music", label: "Music", icon: Music, group: "Configuration", keywords: "dj volume autoplay 24/7 voice bitrate now playing player lowest 2 3 4" },
   { id: "moderation", label: "Moderation", icon: Gavel, group: "Security", keywords: "jail mute invoke hardban restricted commands punishments" },
   { id: "setup-access", label: "Setup & access", icon: KeyRound, group: "Configuration", keywords: "permissions staff alias ignore disabled commands roles channels" },
   { id: "setup-filters", label: "Chat filters", icon: Filter, group: "Configuration", keywords: "words links invites spam caps mentions regex automod" },
   { id: "setup-channels", label: "Channels", icon: Hash, group: "Configuration", keywords: "sticky image only honeypot pins badge pagination autoresponder" },
   { id: "setup-backups", label: "Backups", icon: Archive, group: "Configuration", keywords: "backup restore config" },
-  { id: "community", label: "Community", icon: PartyPopper, group: "Configuration", keywords: "confessions suggestions birthdays timezone" },
+  { id: "community", label: "Community", icon: PartyPopper, group: "Configuration", keywords: "birthdays timezone" },
   { id: "community-data", label: "Tags & reminders", icon: Tags, group: "Configuration", keywords: "tags reminders highlights" },
   { id: "levels-xp", label: "Level Rewards", icon: Trophy, group: "Configuration", keywords: "levels rewards multipliers xp rate ignored event" },
   { id: "levels-roles", label: "Role restore", icon: BadgeCheck, group: "Configuration", keywords: "autorole delay screening restore" },
@@ -84,11 +92,15 @@ export function ExtPanel({ tab, guildId }: { tab: ExtTab; guildId: string }) {
       return <Roles key={tab} guildId={guildId} view={tab} />
     case "autoresponder": return <Autoresponder guildId={guildId} />
     case "aliases": return <SetupAccess guildId={guildId} aliases />
-    case "suggestions": return <Community guildId={guildId} suggestions />
+    case "suggestions": return <Suggestions guildId={guildId} />
+    case "confessions": return <Confessions guildId={guildId} />
+    case "joindm": return <JoinDm guildId={guildId} />
+    case "clownboard": return <Board guildId={guildId} kind="clownboard" />
     case "music": return <MusicPage guildId={guildId} />
     case "moderation": return <Moderation guildId={guildId} />
     case "setup-access": return <SetupAccess guildId={guildId} />
-    case "setup-filters": return <SetupFilters guildId={guildId} />
+    case "setup-filters": return <ChatFilters guildId={guildId} />
+    case "webhooks": return <Webhooks guildId={guildId} />
     case "setup-channels": return <SetupChannels guildId={guildId} />
     case "setup-backups": return <SetupBackups guildId={guildId} />
     case "community": return <Community guildId={guildId} />
@@ -96,7 +108,7 @@ export function ExtPanel({ tab, guildId }: { tab: ExtTab; guildId: string }) {
     case "levels-xp": return <LevelsXp guildId={guildId} />
     case "levels-roles": return <LevelsRoles guildId={guildId} />
     case "giveaways": return <Giveaways guildId={guildId} />
-    case "bump": case "clownboard": case "counters": case "timers": case "triggers":
+    case "bump": case "counters": case "timers": case "triggers":
       return <Automation guildId={guildId} view={tab} />
     case "economy": return <Economy guildId={guildId} />
     case "security": return <Security guildId={guildId} />

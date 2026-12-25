@@ -3,10 +3,10 @@
 import { useState } from "react"
 import { Plus, Trash2 } from "lucide-react"
 import {
-  ActionButton, Card, ChannelSelect, Field, Form, IdList, LineList, Loading, MultiPick, Notice, Num, Page, RoleSelect, Row, Select, Switch, Text,
-  ago, btn, btnPrimary, chanPick, input, nameOf, rolePick, useDraft, useSection, useErrorText, type Base, type Meta,
+  ActionButton, Card, ChannelSelect, Field, Form, IdList, LineList, Loading, MultiPick, Page, RoleSelect, Row, Select, Switch, Text,
+  btn, btnPrimary, chanPick, input, nameOf, rolePick, useDraft, useSection, useErrorText, type Base,
 } from "./ui"
-import { useLocale, useMessages } from "@/components/site/locale"
+import { useMessages } from "@/components/site/locale"
 import { extMessages } from "@/lib/i18n/areas/ext"
 import { extSetupMessages, type ExtSetupKey } from "@/lib/i18n/areas/extSetup"
 
@@ -30,6 +30,7 @@ type Data = Base & {
   sticky: { channelId: string; text: string }[]
   pagination: { name: string; pages: string[] }[]
   autoresponderExtras: { trigger: string; addRoles: string[]; removeRoles: string[]; channels: string[] }[]
+  canManageBackups: boolean
   backups: { name: string; by: string | null; createdAt: string }[]; maxBackups: number
 }
 type SaveFn = (c: unknown) => Promise<string | null>
@@ -146,76 +147,6 @@ function Disabled({ data, save }: { data: Data; save: SaveFn }) {
   </Form>
 }
 
-/* ---------------- Filters ---------------- */
-const FILTER_UI: Record<string, { label: ExtSetupKey; hint: ExtSetupKey; fields: ("list" | "whitelist" | "limit" | "percent" | "min" | "count" | "seconds")[]; names: Partial<Record<string, ExtSetupKey>> }> = {
-  words: { label: "filter.words", hint: "filter.wordsHint", fields: ["list"], names: { list: "filter.blockedWords" } },
-  links: { label: "filter.links", hint: "filter.linksHint", fields: ["whitelist"], names: { whitelist: "filter.domains" } },
-  invites: { label: "filter.invites", hint: "filter.invitesHint", fields: [], names: {} },
-  spam: { label: "filter.spam", hint: "filter.spamHint", fields: ["count", "seconds"], names: { count: "filter.messages", seconds: "filter.seconds" } },
-  caps: { label: "filter.caps", hint: "filter.capsHint", fields: ["percent", "min"], names: { percent: "filter.percent", min: "filter.minLength" } },
-  massmention: { label: "filter.massmention", hint: "filter.massmentionHint", fields: ["limit"], names: { limit: "filter.mentionsAllowed" } },
-  spoilers: { label: "filter.spoilers", hint: "filter.spoilersHint", fields: ["limit"], names: { limit: "filter.spoilersAllowed" } },
-  emoji: { label: "filter.emoji", hint: "filter.emojiHint", fields: ["limit"], names: { limit: "filter.emojisAllowed" } },
-  regex: { label: "filter.regex", hint: "filter.regexHint", fields: ["list"], names: { list: "filter.patterns" } },
-  musicfiles: { label: "filter.musicfiles", hint: "filter.musicfilesHint", fields: [], names: {} },
-  scam: { label: "filter.scam", hint: "filter.scamHint", fields: [], names: {} },
-}
-// Same defaults the bot applies (core/filterScan.js).
-const DEFAULT_NUM = { limit: 5, percent: 70, min: 10, count: 5, seconds: 6 }
-const DEFAULT_LIMIT: Partial<Record<string, number>> = { spoilers: 3, emoji: 10 }
-
-export function SetupFilters({ guildId }: { guildId: string }) {
-  const { data, error, reload, save } = useSetup(guildId)
-  if (!data) return <Loading error={error} retry={reload} />
-  return <FiltersForm data={data} save={save} />
-}
-
-function FiltersForm({ data, save }: { data: Data; save: SaveFn }) {
-  const t = useMessages(extSetupMessages)
-  const tc = useMessages(extMessages)
-  const normalized = Object.fromEntries(data.filterIds.map(id => {
-    const f = data.settings.filters[id] ?? {}
-    const ui = FILTER_UI[id]
-    const out: Filter = { enabled: Boolean(f.enabled), punish: f.punish ?? 0, exemptRoles: f.exemptRoles ?? [], exemptChannels: f.exemptChannels ?? [] }
-    for (const k of ui?.fields ?? []) {
-      if (k === "list" || k === "whitelist") out[k] = f[k] ?? []
-      else out[k] = f[k] ?? (k === "limit" ? DEFAULT_LIMIT[id] : undefined) ?? DEFAULT_NUM[k]
-    }
-    return [id, out]
-  }))
-  const exempt = { roles: data.settings.filters.exempt?.roles ?? [], channels: data.settings.filters.exempt?.channels ?? [] }
-  const s = useDraft({ exempt, filters: normalized }, v => save({ filters: { exempt: v.exempt, ...v.filters } }))
-  const setF = (id: string, p: Filter) => s.set(x => ({ ...x, filters: { ...x.filters, [id]: { ...x.filters[id], ...p } } }))
-  return <Page title={t("filters.title")} hint={t("filters.hint")}>
-    <Form title={t("filters.exempt")} state={s}>
-      <div className="grid min-w-0 gap-4">
-        <Field label={tc("roles")}><MultiPick options={rolePick(data.meta)} value={s.draft.exempt.roles} max={30} empty={tc("noRoles")} onChange={roles => s.set(x => ({ ...x, exempt: { ...x.exempt, roles } }))} /></Field>
-        <Field label={tc("channels")}><MultiPick channels options={chanPick(data.meta.all)} value={s.draft.exempt.channels} max={50} empty={tc("noChannels")} onChange={channels => s.set(x => ({ ...x, exempt: { ...x.exempt, channels } }))} /></Field>
-      </div>
-      {data.filterIds.map(id => {
-        const f = s.draft.filters[id]
-        const ui = FILTER_UI[id] ?? { label: undefined, hint: undefined, fields: [], names: {} as Partial<Record<string, ExtSetupKey>> }
-        const label = ui.label ? t(ui.label) : id
-        const fieldName = (k: string) => { const name = ui.names[k]; return name ? t(name) : k }
-        return <details key={id} className="rounded-xl border border-white/[.06] p-4">
-          <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">{label}<span className={f.enabled ? "text-emerald-300" : "text-white/40"}>{tc(f.enabled ? "on" : "off")}</span></summary>
-          <div className="mt-4 space-y-4">
-            <Row title={tc("enabled")} hint={ui.hint && t(ui.hint)}><Switch label={label} checked={Boolean(f.enabled)} onChange={enabled => setF(id, { enabled })} /></Row>
-            <Field label={t("filters.timeout")} hint={t("filters.timeoutHint")}><Num wide value={f.punish ?? 0} min={0} max={40320} onChange={punish => setF(id, { punish })} /></Field>
-            {ui.fields.map(k => k === "list" || k === "whitelist"
-              ? <Field key={k} label={fieldName(k)}><LineList value={f[k] ?? []} max={200} itemMax={100} onChange={v => setF(id, { [k]: v })} /></Field>
-              : <Field key={k} label={fieldName(k)}><Num wide value={f[k] ?? 1} min={1} max={k === "percent" ? 100 : k === "seconds" ? 3600 : 1000} onChange={v => setF(id, { [k]: v })} /></Field>)}
-            <div className="grid min-w-0 gap-4">
-              <Field label={t("filters.exemptRoles")}><MultiPick options={rolePick(data.meta)} value={f.exemptRoles ?? []} max={20} empty={tc("noRoles")} onChange={exemptRoles => setF(id, { exemptRoles })} /></Field>
-              <Field label={t("filters.exemptChannels")}><MultiPick channels options={chanPick(data.meta.all)} value={f.exemptChannels ?? []} max={20} empty={tc("noChannels")} onChange={exemptChannels => setF(id, { exemptChannels })} /></Field>
-            </div>
-          </div>
-        </details>
-      })}
-    </Form>
-  </Page>
-}
-
 /* ---------------- Channels ---------------- */
 export function SetupChannels({ guildId }: { guildId: string }) {
   const { data, error, reload, save, act } = useSetup(guildId)
@@ -224,10 +155,8 @@ export function SetupChannels({ guildId }: { guildId: string }) {
   return <Page title={t("channels.title")} hint={t("channels.hint")}>
     <Sticky data={data} act={act} />
     <ImageOnly data={data} save={save} />
-    <Honeypots data={data} save={save} />
     <PinsBadge data={data} save={save} />
     <Paginations data={data} act={act} />
-    <Extras data={data} act={act} />
   </Page>
 }
 
@@ -266,20 +195,6 @@ function ImageOnly({ data, save }: { data: Data; save: SaveFn }) {
       <button type="button" className={btn} aria-label={tc("remove")} onClick={() => s.set(x => remove(x, i))}><Trash2 size={14} /></button>
     </div>)}
     {s.draft.length < 20 && <button type="button" className={btn} onClick={() => s.set(x => [...x, { channelId: data.meta.channels[0]?.id ?? "", captions: true }])}><Plus size={14} />{t("addChannel")}</button>}
-  </Form>
-}
-
-function Honeypots({ data, save }: { data: Data; save: SaveFn }) {
-  const t = useMessages(extSetupMessages)
-  const tc = useMessages(extMessages)
-  const s = useDraft(data.settings.honeypots, v => save({ honeypots: v }))
-  return <Form title={t("honey.title")} hint={t("honey.hint")} state={s}>
-    {s.draft.map((h, i) => <div key={i} className="flex flex-wrap items-center gap-3">
-      <div className="min-w-48 flex-1"><ChannelSelect channels={data.meta.channels} value={h.channelId || null} onChange={channelId => s.set(x => patchAt(x, i, { channelId: channelId ?? "" }))} /></div>
-      <div className="w-40"><Select value={h.action} onChange={action => s.set(x => patchAt(x, i, { action }))} options={[{ id: "ban", label: t("honey.ban") }, { id: "kick", label: t("honey.kick") }, { id: "timeout", label: t("honey.timeout") }, { id: "delete", label: t("honey.delete") }]} /></div>
-      <button type="button" className={btn} aria-label={tc("remove")} onClick={() => s.set(x => remove(x, i))}><Trash2 size={14} /></button>
-    </div>)}
-    {s.draft.length < 10 && <button type="button" className={btn} onClick={() => s.set(x => [...x, { channelId: data.meta.channels[0]?.id ?? "", action: "ban" as const }])}><Plus size={14} />{t("honey.add")}</button>}
   </Form>
 }
 
@@ -325,67 +240,3 @@ function Paginations({ data, act }: { data: Data; act: ActFn }) {
   </Card>
 }
 
-export function ResponseExtras({ guildId }: { guildId: string }) {
-  const { data, error, reload, act } = useSetup(guildId)
-  return data ? <Extras data={data} act={act} /> : <Loading error={error} retry={reload} />
-}
-
-function Extras({ data, act }: { data: Data; act: ActFn }) {
-  const [trigger, setTrigger] = useState("")
-  const [add, setAdd] = useState<string[]>([])
-  const [rem, setRem] = useState<string[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const t = useMessages(extSetupMessages)
-  const tc = useMessages(extMessages)
-  const errorText = useErrorText()
-  const roles = (meta: Meta) => rolePick(meta, true)
-  return <Card title={t("extras.card")} hint={t("extras.hint")}>
-    {data.autoresponderExtras.map(e => <div key={e.trigger} className="flex items-center justify-between gap-3 rounded-xl border border-white/[.06] p-3">
-      <div className="min-w-0"><p className="truncate font-mono text-sm">{e.trigger}</p><p className="text-xs text-white/45">{t("extras.roles", { add: e.addRoles.length, remove: e.removeRoles.length })}</p></div>
-      <div className="flex gap-2">
-        <button type="button" className={btn} onClick={() => { setTrigger(e.trigger); setAdd(e.addRoles); setRem(e.removeRoles) }}>{tc("edit")}</button>
-        <ActionButton danger icon="delete" run={() => act("autoresponderRemove", { trigger: e.trigger })}>{tc("remove")}</ActionButton>
-      </div>
-    </div>)}
-    <Text value={trigger} max={100} onChange={setTrigger} placeholder={t("extras.trigger")} />
-    <div className="grid min-w-0 gap-4">
-      <Field label={t("extras.give")}><MultiPick options={roles(data.meta)} value={add} max={10} empty={tc("noRoles")} onChange={setAdd} /></Field>
-      <Field label={t("extras.remove")}><MultiPick options={roles(data.meta)} value={rem} max={10} empty={tc("noRoles")} onChange={setRem} /></Field>
-    </div>
-    <button type="button" className={btnPrimary} disabled={!trigger.trim()} onClick={async () => {
-      const err = await act("autoresponderSave", { trigger, addRoles: add, removeRoles: rem })
-      setError(err); if (!err) { setTrigger(""); setAdd([]); setRem([]) }
-    }}>{t("extras.save")}</button>
-    {error && <p className="text-sm text-rose-300">{errorText(error)}</p>}
-  </Card>
-}
-
-/* ---------------- Backups ---------------- */
-export function SetupBackups({ guildId }: { guildId: string }) {
-  const { data, error, reload, act } = useSetup(guildId)
-  const [name, setName] = useState("")
-  const [msg, setMsg] = useState<string | null>(null)
-  const t = useMessages(extSetupMessages)
-  const tc = useMessages(extMessages)
-  const locale = useLocale()
-  const errorText = useErrorText()
-  if (!data) return <Loading error={error} retry={reload} />
-  return <Page title={t("backups.title")} hint={t("backups.hint")}>
-    <Card title={t("backups.card", { n: data.backups.length, max: data.maxBackups })}>
-      <Notice tone="warn">{t("backups.warning")}</Notice>
-      {data.backups.length === 0 && <p className="text-sm text-white/50">{t("backups.empty")}</p>}
-      {data.backups.map(b => <div key={b.name} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[.06] p-3">
-        <div><p className="font-mono text-sm">{b.name}</p><p className="text-xs text-white/45">{ago(b.createdAt, locale)}{b.by ? t("backups.by", { user: b.by }) : ""}</p></div>
-        <div className="flex gap-2">
-          <ActionButton confirm={t("backups.restoreConfirm", { name: b.name })} run={() => act("backupRestore", { name: b.name })}>{t("backups.restore")}</ActionButton>
-          <ActionButton danger icon="delete" confirm={t("backups.deleteConfirm", { name: b.name })} run={() => act("backupDelete", { name: b.name })}>{tc("delete")}</ActionButton>
-        </div>
-      </div>)}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="w-56"><Text value={name} max={32} onChange={v => setName(v.toLowerCase())} placeholder={t("backups.name")} mono /></div>
-        <button type="button" className={btnPrimary} onClick={async () => { const err = await act("backupCreate", name ? { name } : {}); setMsg(err); if (!err) setName("") }}>{t("backups.create")}</button>
-      </div>
-      {msg && <p className="text-sm text-rose-300">{errorText(msg)}</p>}
-    </Card>
-  </Page>
-}

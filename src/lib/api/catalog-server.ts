@@ -10,8 +10,12 @@ const isObject = (v: unknown): v is Raw => !!v && typeof v === "object" && !Arra
 const text = (v: unknown) => (typeof v === "string" ? v : "")
 const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [])
 
+// Typed by hand: the exported JSON is too large and varied for TypeScript to infer.
+type Bundled = { categories: { id: string; commands: { name: string; slashPath: string | null }[] }[] }
 const bundledPaths = new Map(
-  staticCatalog.categories.flatMap(c => c.commands.map(cmd => [`${c.id}:${cmd.name}`, cmd.slashPath] as const)),
+  (staticCatalog as unknown as Bundled).categories.flatMap(c =>
+    c.commands.map(cmd => [`${c.id}:${cmd.name}`, cmd.slashPath] as const),
+  ),
 )
 
 /** Copies field by field, so anything else the source sends never reaches the browser. */

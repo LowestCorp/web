@@ -14,6 +14,7 @@ import { useServerMessage } from "./msg"
 import { ChannelSelect, Field, MultiPick, Row, Switch } from "./ext/ui"
 import { StaffRoles } from "./ext/setup"
 import { SystemMessagesEditor } from "./system-messages"
+import { Logs } from "./ext/logs"
 
 type Message = { enabled: boolean; channelId: string | null; message: string }
 type Modules = {
@@ -36,7 +37,7 @@ type Modules = {
   }
 }
 type RaidAction = "kick" | "ban" | "timeout"
-type TrapAction = "softban" | "ban" | "jail"
+type TrapAction = "softban" | "ban" | "jail" | "kick" | "timeout" | "delete"
 type LogKind = "messages" | "members" | "moderation" | "voice" | "server"
 type Key = keyof Modules
 export type SystemMessage = { channelId: string; channelName: string | null; message: string; selfDestruct: number; pingable: boolean }
@@ -75,11 +76,6 @@ export const tabs = [
 ] as const
 export type Tab = typeof tabs[number]["id"]
 export type { Key, Modules }
-
-const LOGS: { id: LogKind; label: string }[] = [
-  { id: "messages", label: "Messages" }, { id: "members", label: "Members" }, { id: "moderation", label: "Moderation" },
-  { id: "voice", label: "Voice" }, { id: "server", label: "Server" },
-]
 
 const input = "w-full rounded-xl border border-white/10 bg-[#0b0911] p-3 text-sm outline-none transition focus:border-brand-400 disabled:opacity-50"
 const card = "rounded-2xl border border-white/[.06] bg-[#111014] p-5 sm:p-7"
@@ -223,12 +219,6 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
           <Field label={`Bots (${draft.autorole.bots.length})`}>{roleList("bots")}</Field>
         </div>
       </>
-      case "logs": return <>
-        <p className="text-sm text-white/60">{t("info.logs")} {t("set.pickLogs")}</p>
-        {LOGS.map(l => <Row key={l.id} title={t(`log.${l.id}`)}>
-          <div className="w-56 max-w-[55vw]">{channelSelect(draft.logs[l.id], v => set("logs", { [l.id]: v }), { optional: t("set.off") })}</div>
-        </Row>)}
-      </>
       case "antiraid": {
         const a = draft.antiraid
         return <>
@@ -260,16 +250,17 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
           {ownAction(a.noAvatar.action, action => set("antiraid", { noAvatar: { ...a.noAvatar, action } }))}
           {a.honeypot && <div className="grid min-w-0 gap-5">
             <Field label={`${t("set.honeypot")} (${a.honeypot.channelIds.length}/5)`}>
-              <MultiPick options={channels} value={a.honeypot.channelIds} max={5} empty={t("set.none")}
-                onChange={channelIds => set("antiraid", { honeypot: { channelIds, punishments: Object.fromEntries(channelIds.map(id => [id, a.honeypot!.punishments[id] ?? "softban"])) } })} />
+              <MultiPick options={channels} value={a.honeypot.channelIds} max={Math.max(5, a.honeypot.channelIds.length)} empty={t("set.none")}
+                onChange={channelIds => set("antiraid", { honeypot: { channelIds, punishments: Object.fromEntries(channelIds.map(id => [id, a.honeypot!.punishments[id] ?? "ban"])) } })} />
             </Field>
             <p className="text-xs text-white/50">{t("set.honeypotHint")}</p>
             {a.honeypot.channelIds.map(id => {
               const name = `#${channels.find(c => c.id === id)?.name ?? id}`
               return <Row key={id} title={name}>
-                <select aria-label={name} className={`${input} max-w-44`} value={a.honeypot!.punishments[id] ?? "softban"}
+                <select aria-label={name} className={`${input} max-w-44`} value={a.honeypot!.punishments[id] ?? "ban"}
                   onChange={e => set("antiraid", { honeypot: { ...a.honeypot!, punishments: { ...a.honeypot!.punishments, [id]: e.target.value as TrapAction } } })}>
                   <option value="softban">{t("set.softban")}</option><option value="ban">{t("set.ban")}</option><option value="jail">{t("set.jail")}</option>
+                  <option value="kick">{t("set.kick")}</option><option value="timeout">{t("set.timeout")}</option><option value="delete">{t("set.trapDelete")}</option>
                 </select>
               </Row>
             })}
@@ -289,6 +280,9 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
       }
     }
   }
+
+  // Los registros se editan por grupos, como /logs.
+  if (tab === "logs") return <Logs guildId={guild.id} />
 
   const current = tabs.find(x => x.id === tab)
   const listKind = settings.systemMessages && (tab === "welcome" || tab === "goodbye" || tab === "boost") ? tab : null

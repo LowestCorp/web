@@ -221,7 +221,7 @@ export function reply(input: string, ctx: Context, pending: Pending | null, loca
     if (msg && key !== "starboard") patch.message = msg
     if (key === "starboard") {
       const stars = n.match(/(\d+)\s*(?:stars?|reactions?|estrellas?|reacciones)|threshold\s*(\d+)/)
-      if (stars) patch.threshold = Math.min(100, Math.max(1, +(stars[1] || stars[2])))
+      if (stars) patch.threshold = Math.min(100, Math.max(3, +(stars[1] || stars[2])))
       const emoji = text.match(/emoji\s*(?:to|=|:)?\s*(\S+)/i)
       if (emoji) patch.emoji = emoji[1]
       if (/\bself[- ]?star\b/.test(n)) patch.selfStar = !/\b(no|disable|off|without)\b.*self/.test(n)

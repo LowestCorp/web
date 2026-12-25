@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { ResponseExtras } from "./setup"
 import { ActionButton, Card, Field, Form, LineList, Loading, Notice, Num, Page, Row, Switch, Text, btn, useDraft, useSection, type Base } from "./ui"
 import { useMessages } from "@/components/site/locale"
 import { extMessages } from "@/lib/i18n/areas/ext"
@@ -32,24 +31,3 @@ function VoiceForm({ settings, maximum, save }: { settings: VoiceConfig; maximum
   </Form>
 }
 
-const empty = { trigger: "", response: "", strict: false, reply: false }
-export function Autoresponder({ guildId }: Props) {
-  const { data, error, reload, save, act } = useSection<Base & { items: (typeof empty)[] }>(guildId, "autoresponder")
-  const [item, set] = useState(empty)
-  const t = useMessages(extMessages)
-  if (!data) return <Loading error={error} retry={reload} />
-  return <Page title={t("ar.title")} hint={t("ar.hint")}>
-    <Card title={t("ar.card", { n: data.items.length })} hint={t("ar.cardHint")}>
-      {data.items.map(i => <Row key={i.trigger} title={i.trigger} hint={i.response.slice(0, 100)}>
-        <button className={btn} onClick={() => set({ ...empty, ...i })}>{t("edit")}</button>
-        <ActionButton danger confirm={t("ar.confirm")} run={() => act("remove", { trigger: i.trigger })}>{t("delete")}</ActionButton>
-      </Row>)}
-      <Field label={t("ar.trigger")}><Text max={100} value={item.trigger} onChange={trigger => set({ ...item, trigger })} /></Field>
-      <Field label={t("ar.response")}><Text max={2000} area value={item.response} onChange={response => set({ ...item, response })} /></Field>
-      <Row title={t("ar.strict")}><Switch label={t("ar.strictLabel")} checked={item.strict} onChange={strict => set({ ...item, strict })} /></Row>
-      <Row title={t("ar.reply")}><Switch label={t("ar.replyLabel")} checked={item.reply} onChange={reply => set({ ...item, reply })} /></Row>
-      <ActionButton run={async () => { const issue = await save(item); if (!issue) set(empty); return issue }}>{t("ar.save")}</ActionButton>
-    </Card>
-    <ResponseExtras guildId={guildId} />
-  </Page>
-}

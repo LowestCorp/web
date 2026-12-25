@@ -58,9 +58,13 @@ const seen = new Map<string, unknown>()
 export function useSection<T extends Base>(guildId: string, section: string) {
   // Revisiting a section paints what was last seen at once, then refreshes it from the bot.
   const key = `${guildId}:${section}`
-  const [data, update] = useState<T | null>(() => (seen.get(key) as T | undefined) ?? null)
+  const reuseSeen = section !== "setup" && section !== "security"
+  const [data, update] = useState<T | null>(() => reuseSeen ? (seen.get(key) as T | undefined) ?? null : null)
   const [error, setError] = useState<string | null>(null)
-  const setData = useCallback((value: T) => { seen.set(key, value); update(value) }, [key])
+  const setData = useCallback((value: T) => {
+    if (reuseSeen) seen.set(key, value)
+    update(value)
+  }, [key, reuseSeen])
   const reload = useCallback(async () => {
     const res = await loadSection<T>(guildId, section)
     if (res.ok) { setData(res.data); setError(null) } else setError(res.error)

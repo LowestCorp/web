@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ActionButton, Card, ChannelSelect, Field, Form, Loading, MultiPick, Notice, Num, Page, Row, Select, Switch, Text, chanPick, nameOf, useDraft, useSection, dateLocale, type Base } from "./ui"
+import { ActionButton, Card, ChannelSelect, Field, Form, Loading, Notice, Num, Page, Row, Select, Switch, Text, nameOf, useDraft, useSection, dateLocale, type Base } from "./ui"
 import { useLocale, useMessages } from "@/components/site/locale"
 import { extMessages, type ExtKey } from "@/lib/i18n/areas/ext"
 
@@ -21,11 +21,10 @@ type Data = Base & {
 }
 type Api = { data: Data; save: (changes: unknown) => Promise<string | null>; act: (action: string, body: unknown) => Promise<string | null> }
 
-export type AutomationView = "bump" | "clownboard" | "counters" | "timers" | "triggers"
+export type AutomationView = "bump" | "counters" | "timers" | "triggers"
 
 const PAGES: Record<AutomationView, { title: ExtKey; hint: ExtKey; View: (props: Api) => React.ReactNode }> = {
   bump: { title: "bump.title", hint: "bump.hint", View: Bump },
-  clownboard: { title: "clown.title", hint: "clown.hint", View: Board },
   counters: { title: "counters.title", hint: "counters.hint", View: Counters },
   timers: { title: "timers.title", hint: "timers.hint", View: Timers },
   triggers: { title: "triggers.title", hint: "triggers.hint", View: Triggers },
@@ -51,26 +50,6 @@ function Bump({ data, save }: Api) {
     <Field label={t("bump.thankyou")}><Text area max={1000} value={s.draft.thankyou} onChange={thankyou => set({ thankyou })} /></Field>
     <Row title={t("bump.autoclean")} hint={t("bump.autocleanHint")}><Switch label={t("bump.autoclean")} checked={s.draft.autoclean} onChange={autoclean => set({ autoclean })} /></Row>
     {data.nextBump && <p className="text-xs text-white/50">{t("bump.next", { date: new Date(data.nextBump).toLocaleString(dateLocale(locale)) })}</p>}
-  </Form>
-}
-
-const BOARD_FLAGS = [
-  ["selfstar", "board.selfstar"], ["attachments", "board.attachments"],
-  ["timestamp", "board.timestamp"], ["jumpurl", "board.jumpurl"],
-] as const
-
-function Board({ data, save }: Api) {
-  const t = useMessages(extMessages)
-  const s = useDraft(data.settings.board, board => save({ board }))
-  const set = (patch: Partial<Data["settings"]["board"]>) => s.set(d => ({ ...d, ...patch }))
-  const custom = data.emojis.find(e => e.id === s.draft.emoji)
-  return <Form title={t("board.form")} hint={t("board.formHint")} state={s}>
-    <Field label={t("board.channel")}><ChannelSelect value={s.draft.channelId} onChange={channelId => set({ channelId })} channels={data.textChannels} optional={t("off")} /></Field>
-    {s.draft.channelId && <button type="button" className="text-sm text-rose-300" onClick={() => set({ channelId: null })}>{t("turnOff")}</button>}
-    <Field label={t("emoji")} hint={custom ? t("board.serverEmoji", { name: custom.name }) : t("board.emojiHint")}><Text max={100} value={s.draft.emoji} onChange={emoji => set({ emoji })} /></Field>
-    <Field label={t("board.votes")}><Num value={s.draft.threshold} min={1} max={100} onChange={threshold => set({ threshold })} /></Field>
-    {BOARD_FLAGS.map(([key, label]) => <Row key={key} title={t(label)}><Switch label={t(label)} checked={s.draft[key]} onChange={v => set({ [key]: v })} /></Row>)}
-    <Field label={t("board.ignored")}><MultiPick channels options={chanPick(data.textChannels)} value={s.draft.ignored} max={100} empty={t("noChannels")} onChange={ignored => set({ ignored })} /></Field>
   </Form>
 }
 

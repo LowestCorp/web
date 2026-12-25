@@ -21,6 +21,8 @@ const Skeleton = () => <div className="h-64 animate-pulse rounded-2xl bg-white/[
 const Overview = dynamic(() => import("./overview").then(m => m.Overview), { loading: Skeleton })
 const Assistant = dynamic(() => import("./assistant").then(m => m.Assistant), { loading: Skeleton })
 const Developer = dynamic(() => import("./developer").then(m => m.Developer), { loading: Skeleton })
+const Leveling = dynamic(() => import("./ext/leveling").then(m => m.Leveling), { loading: Skeleton })
+const Board = dynamic(() => import("./ext/boards").then(m => m.Board), { loading: Skeleton })
 
 type AnyTab = Tab | ExtTab
 type NavItem = { id: AnyTab; label: string; icon: typeof Server; group: string; keywords?: string }
@@ -177,7 +179,7 @@ export function DashboardShell({ initialRange, guild, guilds, user, settings, er
   const label = current && t(`tab.${current.id}`)
   const related: [AnyTab, string][][] = [
     [["setup-access", "Staff & access"], ["aliases", "Aliases"], ["setup-channels", "Channels"], ["autoresponder", "Autoresponder"]],
-    [["welcome", "Welcome"], ["goodbye", "Goodbye"], ["boost", "Boosts"]],
+    [["welcome", "Welcome"], ["goodbye", "Goodbye"], ["boost", "Boosts"], ["joindm", "Join DM"]],
     [["levels", "General"], ["levels-xp", "Level Rewards"], ["levels-roles", "Role restore"], ["reactions", "Reaction Roles"], ["button-roles", "Button Roles"], ["dropdown-roles", "Dropdown Roles"], ["sticky-roles", "Sticky Roles"], ["boosters", "Boosters"]],
     [["security", "Antinuke"], ["antiraid", "Join Gate"], ["permissions", "Fake Permissions"]],
   ]
@@ -234,6 +236,10 @@ export function DashboardShell({ initialRange, guild, guilds, user, settings, er
             <Overview initialRange={initialRange} guild={guild} user={user} />
           ) : isExtTab(tab) ? (
             <ExtPanel key={`${guild.id}:${tab}`} tab={tab} guildId={guild.id} />
+          ) : tab === "levels" ? (
+            <Leveling key={guild.id} guildId={guild.id} />
+          ) : tab === "starboard" ? (
+            <Board key={guild.id} guildId={guild.id} kind="starboard" />
           ) : tab === "assistant" && live.modules ? (
             <Assistant guild={guild} settings={live} onSaved={saved} />
           ) : tab === "developer" ? (
