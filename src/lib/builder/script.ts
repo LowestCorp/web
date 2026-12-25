@@ -1,6 +1,6 @@
 /**
  * Scripts del builder en el mismo formato que bleed (el bot lo entiende con ,ce,
- * ,welcome add, ,goodbye add, ,boost add, ,levels message y ,autoresponder add).
+ * ,welcome add, ,goodbye add, ,boosts add, ,levels message y ,autoresponder add).
  *
  * Mensaje normal (embed + botones):
  *   {embed}$v{color: #7c5cbf}$v{message: Hi {user.mention}}$v{title: Welcome}$v{description: ...}

@@ -52,6 +52,8 @@ const en = {
   "mod.utility": "Handy tools for everyday use.",
   "mod.information": "Information about the bot, servers and users.",
   "mod.fun": "Games and fun commands to play with friends.",
+  "mod.toolkit": "Developer, text and data tools.",
+  "mod.donator": "Perks for people who support the bot.",
 }
 
 const es: Record<keyof typeof en, string> = {
@@ -108,6 +110,8 @@ const es: Record<keyof typeof en, string> = {
   "mod.utility": "Herramientas prácticas para el día a día.",
   "mod.information": "Información sobre el bot, los servidores y los usuarios.",
   "mod.fun": "Juegos y comandos divertidos para jugar con amigos.",
+  "mod.toolkit": "Herramientas de desarrollo, texto y datos.",
+  "mod.donator": "Ventajas para quienes apoyan el bot.",
 }
 
 export const commandsMessages = { en, es }
@@ -118,6 +122,7 @@ export const CATEGORY_ES: Record<string, string> = {
   moderation: "Moderación",
   utility: "Utilidades",
   toolkit: "Herramientas",
+  donator: "Donadores",
   config: "Configuración",
   security: "Seguridad",
   music: "Música",

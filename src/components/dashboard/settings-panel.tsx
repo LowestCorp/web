@@ -13,6 +13,7 @@ import type { Guild } from "./account"
 import { useServerMessage } from "./msg"
 import { ChannelSelect, Field, MultiPick, Row, Switch } from "./ext/ui"
 import { StaffRoles } from "./ext/setup"
+import { SystemMessagesEditor } from "./system-messages"
 
 type Message = { enabled: boolean; channelId: string | null; message: string }
 type Modules = {
@@ -38,6 +39,9 @@ type RaidAction = "kick" | "ban" | "timeout"
 type TrapAction = "softban" | "ban" | "jail"
 type LogKind = "messages" | "members" | "moderation" | "voice" | "server"
 type Key = keyof Modules
+export type SystemMessage = { channelId: string; channelName: string | null; message: string; selfDestruct: number; pingable: boolean }
+export type SystemMessageLists = Record<"welcome" | "goodbye" | "boost", { limit: number; items: SystemMessage[] }>
+export type SystemMessages = { lists: SystemMessageLists; mentionEveryone: boolean }
 const RAID_LOGS = ["massjoin", "age", "avatar", "honeypot", "joinalert", "lockalert", "removalalert"]
 
 export type Settings = {
@@ -50,6 +54,9 @@ export type Settings = {
   intents?: { members: boolean; messageContent: boolean }
   welcome?: Message
   modules?: Modules
+  // Solo de un bot actualizado: sin ellos se usa el editor de un solo mensaje.
+  mentionEveryone?: boolean
+  systemMessages?: SystemMessageLists
 }
 
 export const tabs = [
@@ -157,7 +164,7 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
   }
 
   const roleList = (which: "humans" | "bots") => {
-    return <MultiPick options={roles} value={draft.autorole[which]} max={10} empty={t("set.noRoles")}
+    return <MultiPick options={roles} value={draft.autorole[which]} max={20 - draft.autorole[which === "humans" ? "bots" : "humans"].length} empty={t("set.noRoles")}
       onChange={ids => set("autorole", { [which]: ids })} />
   }
 
@@ -212,8 +219,8 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
         <p className="text-sm text-white/60">{t("info.autorole")} {t("set.autoroleLimit")}</p>
         {settings.intents && !settings.intents.members && <p className="text-xs text-amber-200">{t("set.autoroleIntent")}</p>}
         <div className="grid min-w-0 gap-5">
-          <Field label={`${t("set.members")} (${draft.autorole.humans.length}/10)`}>{roleList("humans")}</Field>
-          <Field label={`Bots (${draft.autorole.bots.length}/10)`}>{roleList("bots")}</Field>
+          <Field label={`${t("set.members")} (${draft.autorole.humans.length})`}>{roleList("humans")}</Field>
+          <Field label={`Bots (${draft.autorole.bots.length})`}>{roleList("bots")}</Field>
         </div>
       </>
       case "logs": return <>
@@ -284,6 +291,13 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
   }
 
   const current = tabs.find(x => x.id === tab)
+  const listKind = settings.systemMessages && (tab === "welcome" || tab === "goodbye" || tab === "boost") ? tab : null
+  const moduleSaved = <K extends "welcome" | "goodbye" | "boost">(k: K, value: Modules[K]) => {
+    const next = { ...saved, [k]: value }
+    setSaved(next)
+    setDraft(next)
+    onSaved?.(next)
+  }
   return <AnimatePresence mode="wait">
     <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
       <div className="mb-6">
@@ -291,7 +305,9 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
         <p className="mt-1 text-sm text-white/45">{tab === "general" ? t("set.generalHint") : t(`info.${tab}`)}</p>
       </div>
       {tab === "general" && settings.modules && <div className="mb-5 flex gap-2">{["General", "Roles", "Logging"].map(label => <button key={label} className={`rounded-full px-4 py-2 text-sm ${label === section ? "bg-white text-black" : "bg-white/5"}`} onClick={() => { setSection(label); setResult(undefined) }}>{t(`section.${label}`)}</button>)}</div>}
-      {tab === "general" && section === "Roles" ? <StaffRoles guildId={guild.id} /> : <form className={card} onSubmit={e => { e.preventDefault(); void save() }}>
+      {listKind ? <SystemMessagesEditor key={listKind} guildId={guild.id} kind={listKind} channels={channels}
+        initial={{ lists: settings.systemMessages!, mentionEveryone: Boolean(settings.mentionEveryone) }} onModule={value => moduleSaved(listKind, value)} />
+      : tab === "general" && section === "Roles" ? <StaffRoles guildId={guild.id} /> : <form className={card} onSubmit={e => { e.preventDefault(); void save() }}>
         <fieldset disabled={busy} className="space-y-5">{editor()}</fieldset>
         <div className="mt-6 flex flex-wrap items-center justify-end gap-4 border-t border-white/[.06] pt-5 text-sm">
           <AnimatePresence>

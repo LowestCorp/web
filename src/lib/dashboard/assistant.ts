@@ -206,7 +206,7 @@ export function reply(input: string, ctx: Context, pending: Pending | null, loca
         if (remove && i >= 0) list.splice(i, 1)
         else if (!remove && i < 0) list.push(r.id)
       }
-      if (list.length > 10) notes.push(t("role.limit"))
+      if (a.humans.length + a.bots.length > 20) notes.push(t("role.limit"))
       else changes.push({
         id: uid(), key: "autorole", title: t(remove ? "role.removeTitle" : "role.addTitle"),
         lines: roles.map(r => t(`role.${remove ? "remove" : "add"}${bots ? "Bots" : "Members"}`, { role: r.name })), value: a,

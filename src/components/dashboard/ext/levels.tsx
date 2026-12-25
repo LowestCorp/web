@@ -3,8 +3,8 @@
 import { useState } from "react"
 import { Plus, Trash2 } from "lucide-react"
 import {
-  ActionButton, Card, ChannelSelect, Field, Form, LineList, Loading, MultiPick, Num, Page, RoleSelect, Row, Select, Switch,
-  btn, btnPrimary, chanPick, input, nameOf, rolePick, useDraft, useSection, useErrorText, type Base,
+  ChannelSelect, Field, Form, Loading, MultiPick, Num, Page, RoleSelect, Row, Select, Switch,
+  btn, chanPick, input, rolePick, useDraft, useSection, type Base,
 } from "./ui"
 import { useMessages } from "@/components/site/locale"
 import { extMessages } from "@/lib/i18n/areas/ext"
@@ -18,15 +18,10 @@ type Settings = {
   multipliers: Mult[]
   event: { value: number; until: string | null }
   autorole: { delay: number; waitScreening: boolean }
-  booster: { enabled: boolean; baseRoleId: string | null; awardRoleId: string | null; limit: number; blockedWords: string[] }
   restore: { auto: boolean }
 }
-type RR = { messageId: string; channelId: string | null; mode: "normal" | "unique" | "verify" | "drop"; requiredRoleId: string | null; roles: { emoji: string; roleId: string }[] }
-type Data = Base & {
-  settings: Settings; reactionRoles: RR[]
-}
+type Data = Base & { settings: Settings }
 type SaveFn = (c: unknown) => Promise<string | null>
-type ActFn = (a: string, b?: unknown) => Promise<string | null>
 
 /* ---------------- XP, rewards ---------------- */
 export function LevelsXp({ guildId }: { guildId: string }) {
@@ -108,49 +103,14 @@ function Ignored({ data, save }: { data: Data; save: SaveFn }) {
   </Form>
 }
 
-/* ---------------- Roles ---------------- */
-export function LevelsRoles({ guildId, reactions, boosters }: { guildId: string; reactions?: boolean; boosters?: boolean }) {
-  const { data, error, reload, save, act } = useSection<Data>(guildId, "levels")
+/* ---------------- Role restore ---------------- */
+export function LevelsRoles({ guildId }: { guildId: string }) {
+  const { data, error, reload, save } = useSection<Data>(guildId, "levels")
   const t = useMessages(extMessages)
   if (!data) return <Loading error={error} retry={reload} />
-  if (boosters) return <Page title={t("boosters.title")} hint={t("boosters.hint")}><Booster data={data} save={save} /></Page>
-  if (reactions) return <Page title={t("rr.title")} hint={t("rr.hint")}>
-    <ReactionRoles data={data} act={act} />
-  </Page>
   return <Page title={t("roletools.title")} hint={t("roletools.hint")}>
     <Auto data={data} save={save} />
   </Page>
-}
-
-function ReactionRoles({ data, act }: { data: Data; act: ActFn }) {
-  const t = useMessages(extMessages)
-  return <Card title={t("rr.card")} hint={t("rr.cardHint")}>
-    {data.reactionRoles.length === 0 && <p className="text-sm text-white/50">{t("rr.empty")}</p>}
-    {data.reactionRoles.map(r => <RRItem key={r.messageId} rr={r} data={data} act={act} />)}
-  </Card>
-}
-
-function RRItem({ rr, data, act }: { rr: RR; data: Data; act: ActFn }) {
-  const [mode, setMode] = useState(rr.mode)
-  const [req, setReq] = useState<string | null>(rr.requiredRoleId)
-  const [msg, setMsg] = useState<string | null>(null)
-  const t = useMessages(extMessages)
-  const errorText = useErrorText()
-  return <div className="space-y-3 rounded-xl border border-white/[.06] p-4">
-    <p className="text-sm font-medium">{t("message")} <span className="font-mono text-white/60">{rr.messageId}</span>{rr.channelId ? ` · #${nameOf(data.meta.all, rr.channelId)}` : ""}</p>
-    <div className="flex flex-wrap gap-2">
-      {rr.roles.map(x => <span key={x.emoji + x.roleId} className="inline-flex items-center gap-2 rounded-lg bg-white/[.05] px-2.5 py-1 text-sm">
-        {x.emoji} @{nameOf(data.meta.roles, x.roleId)}
-        <ActionButton danger icon="delete" confirm={t("rr.confirm")} run={() => act("reactionRoleRemove", { messageId: rr.messageId, emoji: x.emoji })}>{""}</ActionButton>
-      </span>)}
-    </div>
-    <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-      <Field label={t("rr.mode")}><Select value={mode} onChange={setMode} options={[{ id: "normal", label: t("rr.normal") }, { id: "unique", label: t("rr.unique") }, { id: "verify", label: t("rr.verify") }, { id: "drop", label: t("rr.drop") }]} /></Field>
-      <Field label={t("rr.required")}><RoleSelect optional={t("rr.nobody")} roles={data.meta.roles} value={req} onChange={setReq} /></Field>
-      <button type="button" className={btnPrimary} disabled={mode === rr.mode && req === rr.requiredRoleId} onClick={async () => setMsg(await act("reactionRoleMode", { messageId: rr.messageId, mode, requiredRoleId: req }))}>{t("save")}</button>
-    </div>
-    {msg && <p className="text-sm text-rose-300">{errorText(msg)}</p>}
-  </div>
 }
 
 function Auto({ data, save }: { data: Data; save: SaveFn }) {
@@ -160,20 +120,5 @@ function Auto({ data, save }: { data: Data; save: SaveFn }) {
     <Field label={t("auto.delay")}><Num wide value={s.draft.autorole.delay} min={0} max={86400} onChange={delay => s.set(x => ({ ...x, autorole: { ...x.autorole, delay } }))} /></Field>
     <Row title={t("auto.screening")} hint={t("auto.screeningHint")}><Switch label={t("auto.screeningLabel")} checked={s.draft.autorole.waitScreening} onChange={waitScreening => s.set(x => ({ ...x, autorole: { ...x.autorole, waitScreening } }))} /></Row>
     <Row title={t("auto.rejoin")} hint={t("auto.rejoinHint")}><Switch label={t("auto.restoreLabel")} checked={s.draft.restore.auto} onChange={auto => s.set(x => ({ ...x, restore: { auto } }))} /></Row>
-  </Form>
-}
-
-function Booster({ data, save }: { data: Data; save: SaveFn }) {
-  const t = useMessages(extMessages)
-  const s = useDraft(data.settings.booster, v => save({ booster: v }))
-  const set = (p: Partial<Settings["booster"]>) => s.set(x => ({ ...x, ...p }))
-  return <Form title={t("booster.title")} hint={t("booster.hint")} state={s}>
-    <Row title={t("enabled")}><Switch label={t("booster.title")} checked={s.draft.enabled} onChange={enabled => set({ enabled })} /></Row>
-    <div className="grid min-w-0 gap-5">
-      <Field label={t("booster.under")}><RoleSelect assignable optional={t("default")} roles={data.meta.roles} value={s.draft.baseRoleId} onChange={baseRoleId => set({ baseRoleId })} /></Field>
-      <Field label={t("booster.every")}><RoleSelect assignable optional={t("none")} roles={data.meta.roles} value={s.draft.awardRoleId} onChange={awardRoleId => set({ awardRoleId })} /></Field>
-    </div>
-    <Field label={t("booster.limit")} hint={t("booster.limitHint")}><Num wide value={s.draft.limit} min={0} max={250} onChange={limit => set({ limit })} /></Field>
-    <Field label={t("booster.words")}><LineList value={s.draft.blockedWords} max={50} itemMax={32} onChange={blockedWords => set({ blockedWords })} /></Field>
   </Form>
 }

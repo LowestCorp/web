@@ -178,7 +178,7 @@ export function DashboardShell({ initialRange, guild, guilds, user, settings, er
   const related: [AnyTab, string][][] = [
     [["setup-access", "Staff & access"], ["aliases", "Aliases"], ["setup-channels", "Channels"], ["autoresponder", "Autoresponder"]],
     [["welcome", "Welcome"], ["goodbye", "Goodbye"], ["boost", "Boosts"]],
-    [["levels", "General"], ["levels-xp", "Level Rewards"], ["levels-roles", "Role restore"], ["reactions", "Reaction Roles"]],
+    [["levels", "General"], ["levels-xp", "Level Rewards"], ["levels-roles", "Role restore"], ["reactions", "Reaction Roles"], ["button-roles", "Button Roles"], ["dropdown-roles", "Dropdown Roles"], ["sticky-roles", "Sticky Roles"], ["boosters", "Boosters"]],
     [["security", "Antinuke"], ["antiraid", "Join Gate"], ["permissions", "Fake Permissions"]],
   ]
   const pills = modules && related.find(group => group.some(([id]) => tab === id))

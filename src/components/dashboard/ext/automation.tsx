@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ActionButton, Card, ChannelSelect, Field, Form, Loading, MultiPick, Notice, Num, Page, Row, Select, Switch, Text, chanPick, nameOf, rolePick, useDraft, useSection, dateLocale, type Base } from "./ui"
+import { ActionButton, Card, ChannelSelect, Field, Form, Loading, MultiPick, Notice, Num, Page, Row, Select, Switch, Text, chanPick, nameOf, useDraft, useSection, dateLocale, type Base } from "./ui"
 import { useLocale, useMessages } from "@/components/site/locale"
 import { extMessages, type ExtKey } from "@/lib/i18n/areas/ext"
 
@@ -12,18 +12,16 @@ type Data = Base & {
   settings: {
     bump: { channelId: string | null; autoclean: boolean; message: string; thankyou: string }
     board: { channelId: string | null; emoji: string; threshold: number; selfstar: boolean; attachments: boolean; timestamp: boolean; jumpurl: boolean; ignored: string[] }
-    stickyRoles: string[]
   }
   nextBump: string | null
   timers: { channelId: string; text: string; minutes: number; activity: boolean }[]
   counters: { channelId: string; template: string }[]
   triggers: { word: string; emoji: string; label: string }[]
-  canStick: boolean
   intents: { members: boolean; messageContent: boolean }
 }
 type Api = { data: Data; save: (changes: unknown) => Promise<string | null>; act: (action: string, body: unknown) => Promise<string | null> }
 
-export type AutomationView = "bump" | "clownboard" | "counters" | "timers" | "triggers" | "sticky-roles"
+export type AutomationView = "bump" | "clownboard" | "counters" | "timers" | "triggers"
 
 const PAGES: Record<AutomationView, { title: ExtKey; hint: ExtKey; View: (props: Api) => React.ReactNode }> = {
   bump: { title: "bump.title", hint: "bump.hint", View: Bump },
@@ -31,7 +29,6 @@ const PAGES: Record<AutomationView, { title: ExtKey; hint: ExtKey; View: (props:
   counters: { title: "counters.title", hint: "counters.hint", View: Counters },
   timers: { title: "timers.title", hint: "timers.hint", View: Timers },
   triggers: { title: "triggers.title", hint: "triggers.hint", View: Triggers },
-  "sticky-roles": { title: "sticky.title", hint: "sticky.hint", View: StickyRoles },
 }
 
 export function Automation({ guildId, view }: { guildId: string; view: AutomationView }) {
@@ -144,14 +141,4 @@ function Triggers({ data, act }: Api) {
       return issue
     }}>{t("triggers.save")}</ActionButton>
   </Card>
-}
-
-function StickyRoles({ data, save }: Api) {
-  const t = useMessages(extMessages)
-  const s = useDraft(data.settings.stickyRoles, stickyRoles => save({ stickyRoles }))
-  return <Form title={t("sticky.form")} hint={t("sticky.formHint")} state={s}>
-    {!data.intents.members && <Notice tone="warn">{t("sticky.intent")}</Notice>}
-    {!data.canStick && <Notice tone="warn">{t("sticky.perm")}</Notice>}
-    <Field label={t("sticky.roles", { n: s.draft.length })}><MultiPick options={rolePick(data.meta, true)} value={s.draft} max={15} empty={t("noRoles")} onChange={v => s.set(v)} /></Field>
-  </Form>
 }

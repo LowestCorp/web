@@ -75,7 +75,7 @@ const en = {
   "action.timeout": "timeout",
 
   "role.which": "Which role? Mention it like @Member and say if it is for members or bots.",
-  "role.limit": "Autoroles are limited to 10 per group.",
+  "role.limit": "Autoroles are limited to 20 in total.",
   "role.removeTitle": "Remove autoroles",
   "role.addTitle": "Add autoroles",
   "role.addBots": "Add @{role} to bots",
@@ -176,7 +176,7 @@ const es: Record<keyof typeof en, string> = {
   "action.timeout": "aislar",
 
   "role.which": "¿Qué rol? Menciónalo así: @Miembro, y di si es para miembros o bots.",
-  "role.limit": "Los autoroles están limitados a 10 por grupo.",
+  "role.limit": "Los autoroles están limitados a 20 en total.",
   "role.removeTitle": "Quitar autoroles",
   "role.addTitle": "Añadir autoroles",
   "role.addBots": "Añadir @{role} a los bots",

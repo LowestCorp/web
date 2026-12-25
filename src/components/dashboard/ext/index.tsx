@@ -2,6 +2,7 @@
 
 import {
   Bot, MessageCircle, Gem, Command, ListOrdered, Mic, Shield, Smile, ThumbsUp, Archive, BadgeCheck, Coins, Filter, Gavel, Gift, Hash, KeyRound, Music, Network as NetworkIcon, PartyPopper, Rss, BellRing, Laugh, Gauge, Timer, Zap, Pin, ShieldCheck, Tags, Ticket, Trophy,
+  List, MousePointerClick,
   type LucideIcon,
 } from "lucide-react"
 import { Card, Page } from "./ui"
@@ -16,6 +17,7 @@ const CommunityData = dynamic(() => import("./community").then(m => m.CommunityD
 const Economy = dynamic(() => import("./economy").then(m => m.Economy), { loading: Skeleton })
 const LevelsRoles = dynamic(() => import("./levels").then(m => m.LevelsRoles), { loading: Skeleton })
 const LevelsXp = dynamic(() => import("./levels").then(m => m.LevelsXp), { loading: Skeleton })
+const Roles = dynamic(() => import("./roles").then(m => m.Roles), { loading: Skeleton })
 const Giveaways = dynamic(() => import("./giveaways").then(m => m.Giveaways), { loading: Skeleton })
 const Profile = dynamic(() => import("./modules").then(m => m.Profile), { loading: Skeleton })
 const Voice = dynamic(() => import("./modules").then(m => m.Voice), { loading: Skeleton })
@@ -41,6 +43,8 @@ export const extTabs = [
   { id: "boosters", label: "Boosters", icon: Gem, group: "Configuration", keywords: "booster roles" },
   { id: "autoresponder", label: "Autoresponder", icon: MessageCircle, group: "Configuration", keywords: "trigger reply" },
   { id: "reactions", label: "Reaction Roles", icon: Smile, group: "Configuration", keywords: "reaction roles" },
+  { id: "button-roles", label: "Button Roles", icon: MousePointerClick, group: "Configuration", keywords: "button roles buttonrole" },
+  { id: "dropdown-roles", label: "Dropdown Roles", icon: List, group: "Configuration", keywords: "dropdown roles menu select" },
   { id: "aliases", label: "Command Aliases", icon: Command, group: "Configuration", keywords: "prefix shortcuts" },
   { id: "suggestions", label: "Suggestions", icon: ThumbsUp, group: "Configuration", keywords: "community" },
   { id: "music", label: "Music", icon: Music, group: "Configuration", keywords: "dj volume autoplay 24/7 voice bitrate now playing player lowest 2 3 4" },
@@ -59,7 +63,7 @@ export const extTabs = [
   { id: "counters", label: "Counters", icon: Gauge, group: "Configuration", keywords: "member count voice channel stats" },
   { id: "timers", label: "Timers", icon: Timer, group: "Configuration", keywords: "scheduled recurring messages" },
   { id: "triggers", label: "Reaction Triggers", icon: Zap, group: "Configuration", keywords: "autoreact emoji word" },
-  { id: "sticky-roles", label: "Sticky Roles", icon: Pin, group: "Configuration", keywords: "rejoin restore roles" },
+  { id: "sticky-roles", label: "Sticky Roles", icon: Pin, group: "Configuration", keywords: "rejoin restore roles stickyrole" },
   { id: "economy", label: "Economy", icon: Coins, group: "Configuration", keywords: "shop currency cooldowns counting games coins" },
   { id: "security", label: "Antinuke", icon: ShieldCheck, group: "Security", keywords: "quarantine trusted whitelist logs account age" },
   { id: "tickets", label: "Tickets", icon: Ticket, group: "Security", keywords: "topics priority transcripts staff blacklist" },
@@ -76,10 +80,10 @@ export function ExtPanel({ tab, guildId }: { tab: ExtTab; guildId: string }) {
     case "permissions": return <DiscordGuide title="tab.permissions" hint="guide.permissions" commands={["/fakepermissions list", "/fakepermissions add", "/fakepermissions remove"]} />
     case "voice": return <Voice guildId={guildId} />
     case "profile": return <Profile guildId={guildId} />
-    case "boosters": return <LevelsRoles guildId={guildId} boosters />
+    case "boosters": case "reactions": case "button-roles": case "dropdown-roles": case "sticky-roles":
+      return <Roles key={tab} guildId={guildId} view={tab} />
     case "autoresponder": return <Autoresponder guildId={guildId} />
     case "aliases": return <SetupAccess guildId={guildId} aliases />
-    case "reactions": return <LevelsRoles guildId={guildId} reactions />
     case "suggestions": return <Community guildId={guildId} suggestions />
     case "music": return <MusicPage guildId={guildId} />
     case "moderation": return <Moderation guildId={guildId} />
@@ -92,7 +96,7 @@ export function ExtPanel({ tab, guildId }: { tab: ExtTab; guildId: string }) {
     case "levels-xp": return <LevelsXp guildId={guildId} />
     case "levels-roles": return <LevelsRoles guildId={guildId} />
     case "giveaways": return <Giveaways guildId={guildId} />
-    case "bump": case "clownboard": case "counters": case "timers": case "triggers": case "sticky-roles":
+    case "bump": case "clownboard": case "counters": case "timers": case "triggers":
       return <Automation guildId={guildId} view={tab} />
     case "economy": return <Economy guildId={guildId} />
     case "security": return <Security guildId={guildId} />

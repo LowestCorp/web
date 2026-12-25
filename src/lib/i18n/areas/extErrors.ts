@@ -179,6 +179,17 @@ const en = {
   "profile.missingPerm": "I'm missing a permission for that (**Change Nickname** is needed for the name)",
   "profile.rejected": "Discord rejected that value (check the size or format of the image)",
   "profile.slow": "Discord says to slow down, try again in a few minutes",
+  "roles.manage": "You need the Manage Server and Manage Roles permission",
+  "roles.stickyOwner": "Only the server owner can manage sticky roles",
+  "roles.dangerous": "{what} has moderation permissions, so it can't be handed out.",
+  "roles.above": "{what} is above my role - please drag mine above!",
+  "roles.aboveYou": "{what} is above your role.",
+  "roles.link": "Paste the link of a message from this server",
+  "roles.noMessage": "I couldn't find that message",
+  "roles.ownMessage": "I can only add them to messages I sent.",
+  "roles.emoji": "Provide a single emoji.",
+  "roles.join": "The role {what} can't be handed out",
+  "roles.booster": "{what} is not a server booster.",
 }
 
 const es: Record<keyof typeof en, string> = {
@@ -361,6 +372,17 @@ const es: Record<keyof typeof en, string> = {
   "profile.missingPerm": "Me falta un permiso para eso (el nombre requiere **Cambiar apodo**)",
   "profile.rejected": "Discord rechazó ese valor (revisa el tamaño o el formato de la imagen)",
   "profile.slow": "Discord pide ir más despacio; inténtalo en unos minutos",
+  "roles.manage": "Necesitas los permisos Gestionar servidor y Gestionar roles",
+  "roles.stickyOwner": "Solo el propietario del servidor puede administrar los roles persistentes",
+  "roles.dangerous": "{what} tiene permisos de moderación, así que no se puede repartir.",
+  "roles.above": "{what} está por encima de mi rol: coloca el mío arriba.",
+  "roles.aboveYou": "{what} está por encima de tu rol.",
+  "roles.link": "Pega el enlace de un mensaje de este servidor",
+  "roles.noMessage": "No encontré ese mensaje",
+  "roles.ownMessage": "Solo puedo agregarlos a mensajes enviados por mí.",
+  "roles.emoji": "Usa un solo emoji.",
+  "roles.join": "El rol {what} no se puede repartir",
+  "roles.booster": "{what} no está mejorando el servidor.",
 }
 
 type Key = keyof typeof en

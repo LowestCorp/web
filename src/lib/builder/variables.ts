@@ -116,7 +116,7 @@ export const FEATURES: Feature[] = [
   { id: "message", label: "Message", category: "Messages", command: ",ce [#channel] <script>", limit: 6000, description: "Send the message anywhere with the ce command.", icon: "message" },
   { id: "welcome", label: "Welcome", category: "Members", command: ",welcome add #channel <script>", limit: 4000, description: "Sent when someone joins the server.", icon: "join" },
   { id: "goodbye", label: "Goodbye", category: "Members", command: ",goodbye add #channel <script>", limit: 4000, description: "Sent when someone leaves the server.", icon: "leave" },
-  { id: "boost", label: "Boost", category: "Members", command: ",boost add #channel <script>", limit: 4000, description: "Sent when someone boosts the server.", icon: "boost" },
+  { id: "boost", label: "Boost", category: "Members", command: ",boosts add #channel <message>", limit: 4000, description: "Sent when someone boosts the server.", icon: "boost" },
   { id: "level", label: "Level Up", category: "Members", command: ",levels message <script>", limit: 2000, description: "Sent when a member reaches a new level.", extra: "Level", icon: "level" },
   { id: "autoresponder", label: "Auto Responder", category: "Channels", command: ",autoresponder add <trigger>, <script>", limit: 2000, description: "Sent when a message matches a trigger.", icon: "reply" },
 ]
