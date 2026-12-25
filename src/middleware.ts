@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
 
 /**
  * api.lowest.pro → la API del bot (la misma que /api/lowest en lowest.pro).
@@ -41,7 +41,7 @@ export function middleware(req: NextRequest) {
   }
   // Dentro de la Actividad todo llega por el proxy de Discord (IPs compartidas entre usuarios):
   // el estado/control se limita por usuario (token) y el resto con un margen amplio.
-  const bearer = !host.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue)\/?$/.test(path)
+  const bearer = !host.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue|foryou)\/?$/.test(path)
     ? req.headers.get("authorization") : null
   const shared = !host.startsWith("api.") && path.startsWith("/api/activity/")
   if (token ? limited(req, "activity-oauth", 300)
@@ -59,7 +59,7 @@ export function middleware(req: NextRequest) {
     return NextResponse.rewrite(url)
   }
   // API de la Actividad hacia el bot (route handlers con conexión privada): el Bearer del usuario SI pasa.
-  if (!host.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue)\/?$/.test(path)) {
+  if (!host.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue|foryou)\/?$/.test(path)) {
     if (!["GET", "POST", "OPTIONS"].includes(req.method)) return new NextResponse(null, { status: 405 })
     const h = new Headers(req.headers)
     for (const name of ["cookie", "x-discord-user-id", "x-api-key", "api_key", "x-admin-key"]) h.delete(name)

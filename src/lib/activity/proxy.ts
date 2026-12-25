@@ -7,14 +7,14 @@ function reply(status: number, body: string) {
 }
 const fail = (status: number, error: string) => reply(status, JSON.stringify({ error }))
 
-/** Reenvía /api/activity/{state,control,queue} al bot con el Bearer de Discord del usuario, solo por el canal privado. */
-export async function forwardActivity(req: Request, op: "state" | "control" | "queue") {
+/** Reenvía /api/activity/{state,control,queue,foryou} al bot con el Bearer de Discord del usuario, solo por el canal privado. */
+export async function forwardActivity(req: Request, op: "state" | "control" | "queue" | "foryou") {
   const authorization = req.headers.get("authorization") || ""
   if (!/^Bearer [A-Za-z0-9._~+/=-]{8,512}$/.test(authorization)) return fail(401, "Invalid or missing token")
   const headers: Record<string, string> = { Authorization: authorization }
   let path = `/activity/${op}`
   let body: string | undefined
-  if (op === "state") {
+  if (req.method === "GET") {
     const guildId = new URL(req.url).searchParams.get("guildId") || ""
     if (!/^\d{17,20}$/.test(guildId)) return fail(400, "guildId is required")
     path += `?guildId=${guildId}`

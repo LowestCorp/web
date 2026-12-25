@@ -13256,7 +13256,7 @@
           ],
           "category": "music",
           "description": "Play a song or add it to the queue",
-          "usage": "play <song, link or playlist>",
+          "usage": "play <song or link> (or attach an audio file)",
           "example": "play hotline bling",
           "parameters": [
             "query"
@@ -30604,5 +30604,5 @@
   "total": 1151,
   "commands": 1151,
   "slashCommands": 727,
-  "updatedAt": "2026-12-25T19:01:17.759Z"
+  "updatedAt": "2026-12-25T21:20:56.230Z"
 }

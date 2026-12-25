@@ -31,7 +31,7 @@ export function PlayerBar({ api, onLyrics, onQueue }: { api: ActivityApi; onLyri
   const VolIcon = s.volume === 0 ? VolumeX : s.volume < 50 ? Volume1 : Volume2
 
   return (
-    <div className="shrink-0 border-t border-white/10 bg-black/40 px-3 py-2 backdrop-blur-xl sm:px-5">
+    <div className="shrink-0 border-t border-white/10 bg-black/40 px-3 py-2 pb-[calc(0.5rem+var(--discord-safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] backdrop-blur-xl sm:px-5">
       <div className="mx-auto grid max-w-5xl grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 items-center gap-3">
           <Cover src={cur?.artwork} className="h-11 w-11 rounded-lg" />

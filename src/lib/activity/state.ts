@@ -5,6 +5,7 @@ export const DEFAULT_COLOR = "#7c5cbf"
 export const EMPTY_STATE: ActivityState = {
   current: null, position: 0, paused: false, loop: "off", volume: 80,
   shuffle: false, autoplay: false, autodj: false, queue: [], color: null,
+  upcoming: null, autoNext: false, inCall: false, elsewhere: false,
 }
 
 export function fmtTime(ms: number) {
@@ -58,6 +59,10 @@ export function applyControl(s: ActivityState, action: ControlAction, value: unk
       const queue = s.loop === "queue" && s.current ? [...rest, s.current] : rest
       return { ...s, current: next ?? null, queue: next ? queue : [], position: 0, paused: false }
     }
+    case "playnow": {
+      const picked = s.queue[Number(value)]
+      return picked ? { ...s, current: picked, queue: s.queue.filter((_, i) => i !== Number(value)), position: 0, paused: false } : s
+    }
     case "remove": return { ...s, queue: s.queue.filter((_, i) => i !== Number(value)) }
     case "move": {
       const { from, to } = (value ?? {}) as { from?: number; to?: number }
@@ -78,6 +83,7 @@ export const DEMO_STATE: ActivityState = {
   current: { title: "Midnight Drive", artist: "Demo Artist", artwork: null, length: 214000, requestedBy: "demo" },
   position: 42000,
   volume: 70,
+  inCall: true,
   queue: [
     { title: "Neon Skyline", artist: "Demo Artist", artwork: null, length: 187000 },
     { title: "Low Tide", artist: "Sample Band", artwork: null, length: 203000 },

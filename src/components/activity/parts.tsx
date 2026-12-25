@@ -20,7 +20,7 @@ export function Cover({ src, className = "" }: { src?: string | null; className?
   )
 }
 
-export function TrackRow({ t, onClick, right }: { t: Track; onClick?: () => void; right?: React.ReactNode }) {
+export function TrackRow({ t, onClick, right, note }: { t: Track; onClick?: () => void; right?: React.ReactNode; note?: string }) {
   return (
     <div
       onClick={onClick}
@@ -30,8 +30,9 @@ export function TrackRow({ t, onClick, right }: { t: Track; onClick?: () => void
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{t.title}</p>
         <p className="truncate text-xs text-white/60">{t.artist}</p>
+        {note && <p className="truncate text-[11px] text-white/40">{note}</p>}
       </div>
-      <span className="text-xs tabular-nums text-white/50">{t.length ? fmtTime(t.length) : ""}</span>
+      <span className="hidden text-xs tabular-nums text-white/50 min-[420px]:inline">{t.length ? fmtTime(t.length) : ""}</span>
       {right}
     </div>
   )

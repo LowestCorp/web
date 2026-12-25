@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState, useRef } from "react"
-import { ArrowDown, ArrowUp, Headphones, Sparkles, Trash2 } from "lucide-react"
+import { ArrowDown, ArrowUp, Headphones, ListStart, Lock, Play, Sparkles, Trash2 } from "lucide-react"
 import type { ActivityApi } from "@/lib/activity/use-activity"
 import type { Track } from "@/lib/activity/types"
 import { Cover, TrackRow } from "./parts"
@@ -37,14 +37,116 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
-export function HomeView({ api }: { api: ActivityApi }) {
-  const { state: s, user, channelName, control, enqueue, mode } = api
+const iconBtn = "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/15 disabled:opacity-30"
+
+/** Canción que se puede pedir: tocarla la añade al final; el botón la pone la siguiente. */
+function PickRow({ api, track, note }: { api: ActivityApi; track: Track; note?: string }) {
   const t = useMessages(activityMessages)
-  const { tracks, loading } = useTracks("/api/activity/picks")
+  return (
+    <TrackRow t={track} note={note} onClick={() => api.enqueue(track)} right={
+      <button aria-label={t("queue.playNext")} title={t("queue.playNext")} className={iconBtn}
+        onClick={(e) => { e.stopPropagation(); api.enqueue(track, "next") }}>
+        <ListStart className="h-4 w-4" />
+      </button>
+    } />
+  )
+}
+
+function UpNext({ api, limit }: { api: ActivityApi; limit?: number }) {
+  const { state: s, control } = api
+  const t = useMessages(activityMessages)
+  const shown = limit ? s.queue.slice(0, limit) : s.queue
+  if (s.elsewhere) return <p className="px-1 text-sm text-white/60">{t("queue.elsewhere")}</p>
+  return (
+    <div>
+      {shown.map((track, i) => {
+        const key = track.url || track.title
+        return (
+          <TrackRow key={`${key}-${i}`} t={track} note={track.requestedBy ? t("home.requestedBy", { name: track.requestedBy }) : undefined} right={s.inCall && (
+            <div className="flex items-center">
+              <button aria-label={t("queue.playNow")} title={t("queue.playNow")} className={iconBtn} onClick={() => control("playnow", i, key)}><Play className="h-4 w-4" /></button>
+              {!limit && <>
+                <button aria-label={t("queue.moveUp")} title={t("queue.moveUp")} disabled={i === 0} className={iconBtn} onClick={() => control("move", { from: i, to: i - 1 }, key)}><ArrowUp className="h-4 w-4" /></button>
+                <button aria-label={t("queue.moveDown")} title={t("queue.moveDown")} disabled={i === s.queue.length - 1} className={iconBtn} onClick={() => control("move", { from: i, to: i + 1 }, key)}><ArrowDown className="h-4 w-4" /></button>
+                <button aria-label={t("queue.remove")} title={t("queue.remove")} className={iconBtn} onClick={() => control("remove", i, key)}><Trash2 className="h-4 w-4" /></button>
+              </>}
+            </div>
+          )} />
+        )
+      })}
+      {s.queue.length === 0 && (s.autoNext && s.current ? (
+        <div className="rounded-2xl border border-dashed border-white/15 p-1">
+          <p className="flex items-center gap-1.5 px-2 pt-1 text-xs font-medium text-white/60"><Sparkles className="h-3.5 w-3.5" />{t("queue.autoNext")}</p>
+          {s.upcoming ? <TrackRow t={s.upcoming} /> : <p className="p-2 text-sm text-white/50">{t("queue.autoPending")}</p>}
+        </div>
+      ) : <p className="px-1 text-sm text-white/50">{t("queue.empty")}</p>)}
+    </div>
+  )
+}
+
+function ForYou({ api }: { api: ActivityApi }) {
+  const { feed } = api
+  const t = useMessages(activityMessages)
+  const popular = feed?.basis === "popular"
+  return (
+    <Section title={t(popular ? "home.popular" : "home.forYou")}>
+      {feed && <p className="mb-2 px-1 text-xs text-white/50">{t(`basis.${feed.basis}`)}</p>}
+      {!feed && <p className="px-1 text-sm text-white/50">{t("common.loading")}</p>}
+      {feed && feed.tracks.length === 0 && <p className="px-1 text-sm text-white/50">{t("home.noPicks")}</p>}
+      <div className="grid gap-x-4 sm:grid-cols-2">
+        {feed?.tracks.map((track, i) => <PickRow key={track.url ?? i} api={api} track={track} note={track.because ? t("home.because", { name: track.because }) : undefined} />)}
+      </div>
+    </Section>
+  )
+}
+
+function Recent({ api, limit }: { api: ActivityApi; limit: number }) {
+  const t = useMessages(activityMessages)
+  const recent = api.feed?.recent ?? []
+  if (!recent.length) return null
+  return (
+    <Section title={t("home.recent")}>
+      <div className="mb-2 flex items-center justify-between gap-2 px-1 text-xs text-white/50">
+        <span className="flex items-center gap-1"><Lock className="h-3 w-3" />{t("home.private")}</span>
+        <button className="underline hover:text-white" onClick={api.clearHistory}>{t("home.clearHistory")}</button>
+      </div>
+      <div className="grid gap-x-4 sm:grid-cols-2">
+        {recent.slice(0, limit).map((track, i) => <PickRow key={track.url ?? i} api={api} track={track} />)}
+      </div>
+    </Section>
+  )
+}
+
+export function HomeView({ api }: { api: ActivityApi }) {
+  const { state: s, user, channelName, control, mode } = api
+  const t = useMessages(activityMessages)
   const on = s.autodj
   return (
     <div className="mx-auto max-w-5xl px-4 py-5 sm:px-6">
       <h1 className="text-2xl font-bold sm:text-3xl">{t(greeting())}, {mode === "demo" ? t("home.friend") : (user?.name ?? t("home.friend"))}</h1>
+
+      <div className="grid gap-x-6 lg:grid-cols-2">
+        <Section title={t("home.nowPlaying")}>
+          {s.current ? (
+            <div className="flex items-center gap-4 rounded-2xl bg-white/5 p-3">
+              <Cover src={s.current.artwork} className="h-28 w-28 rounded-xl shadow-2xl sm:h-36 sm:w-36" />
+              <div className="min-w-0">
+                <p className="line-clamp-2 text-xl font-bold sm:text-2xl">{s.current.title}</p>
+                <p className="truncate text-white/70">{s.current.artist}</p>
+                {s.current.requestedBy && <p className="mt-2 text-xs text-white/50">{t("home.requestedBy", { name: s.current.requestedBy })}</p>}
+              </div>
+            </div>
+          ) : (
+            <p className="rounded-2xl bg-white/5 p-4 text-sm text-white/60">{t(s.elsewhere ? "queue.elsewhere" : "home.nothing")}</p>
+          )}
+        </Section>
+
+        {(s.current || s.queue.length > 0) && (
+          <Section title={t("queue.upNext", { count: s.queue.length })}>
+            <UpNext api={api} limit={3} />
+          </Section>
+        )}
+      </div>
 
       <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur sm:flex-row sm:items-center sm:p-5">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)]"><Sparkles className="h-6 w-6" /></div>
@@ -65,27 +167,8 @@ export function HomeView({ api }: { api: ActivityApi }) {
         </div>
       </div>
 
-      <Section title={t("home.nowPlaying")}>
-        {s.current ? (
-          <div className="flex items-center gap-4 rounded-2xl bg-white/5 p-3">
-            <Cover src={s.current.artwork} className="h-28 w-28 rounded-xl shadow-2xl sm:h-40 sm:w-40" />
-            <div className="min-w-0">
-              <p className="truncate text-xl font-bold sm:text-2xl">{s.current.title}</p>
-              <p className="truncate text-white/70">{s.current.artist}</p>
-              {s.current.requestedBy && <p className="mt-2 text-xs text-white/50">{t("home.requestedBy", { name: s.current.requestedBy })}</p>}
-            </div>
-          </div>
-        ) : (
-          <p className="rounded-2xl bg-white/5 p-4 text-sm text-white/60">{t("home.nothing")}</p>
-        )}
-      </Section>
-
-      <Section title={t("home.quickPicks")}>
-        {loading && <p className="px-1 text-sm text-white/50">{t("common.loading")}</p>}
-        <div className="grid gap-x-4 sm:grid-cols-2">
-          {tracks.slice(0, 12).map((track, i) => <TrackRow key={track.url ?? i} t={track} onClick={() => enqueue(track)} />)}
-        </div>
-      </Section>
+      <ForYou api={api} />
+      <Recent api={api} limit={6} />
     </div>
   )
 }
@@ -108,7 +191,7 @@ export function BrowseView({ api }: { api: ActivityApi }) {
       </div>
       {loading && <p className="mt-4 text-sm text-white/50">{t("common.loading")}</p>}
       <div className="mt-4 grid gap-x-4 sm:grid-cols-2">
-        {tracks.map((track, i) => <TrackRow key={track.url ?? i} t={track} onClick={() => api.enqueue(track)} />)}
+        {tracks.map((track, i) => <PickRow key={track.url ?? i} api={api} track={track} />)}
       </div>
     </div>
   )
@@ -117,12 +200,11 @@ export function BrowseView({ api }: { api: ActivityApi }) {
 export function LibraryView({ api }: { api: ActivityApi }) {
   const { state: s, control } = api
   const t = useMessages(activityMessages)
-  const iconBtn = "flex h-7 w-7 items-center justify-center rounded-full text-white/70 hover:bg-white/15 disabled:opacity-30"
   return (
     <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t("queue.title")}</h1>
-        {(s.queue.length > 0 || s.current) && (
+        {s.inCall && (s.queue.length > 0 || s.current) && (
           <button onClick={() => control("stop")} className="rounded-full bg-white/10 px-3 py-1.5 text-sm hover:bg-white/20">{t("queue.clear")}</button>
         )}
       </div>
@@ -130,17 +212,9 @@ export function LibraryView({ api }: { api: ActivityApi }) {
         <Section title={t("home.nowPlaying")}><TrackRow t={s.current} /></Section>
       )}
       <Section title={t("queue.upNext", { count: s.queue.length })}>
-        {s.queue.length === 0 && <p className="px-1 text-sm text-white/50">{t("queue.empty")}</p>}
-        {s.queue.map((track, i) => (
-          <TrackRow key={`${track.url ?? track.title}-${i}`} t={track} right={
-            <div className="flex items-center">
-              <button aria-label={t("queue.moveUp")} disabled={i === 0} className={iconBtn} onClick={() => control("move", { from: i, to: i - 1 })}><ArrowUp className="h-4 w-4" /></button>
-              <button aria-label={t("queue.moveDown")} disabled={i === s.queue.length - 1} className={iconBtn} onClick={() => control("move", { from: i, to: i + 1 })}><ArrowDown className="h-4 w-4" /></button>
-              <button aria-label={t("queue.remove")} className={iconBtn} onClick={() => control("remove", i)}><Trash2 className="h-4 w-4" /></button>
-            </div>
-          } />
-        ))}
+        <UpNext api={api} />
       </Section>
+      <Recent api={api} limit={20} />
     </div>
   )
 }
@@ -149,16 +223,23 @@ export function SearchView({ api, q, setQ }: { api: ActivityApi; q: string; setQ
   const t = useMessages(activityMessages)
   const [debounced, setDebounced] = useState(q)
   useEffect(() => { const t = setTimeout(() => setDebounced(q.trim()), 350); return () => clearTimeout(t) }, [q])
-  const { tracks, loading } = useTracks(debounced.length >= 2 ? `/api/activity/search?q=${encodeURIComponent(debounced)}` : null)
+  // Un enlace (Deezer, Spotify, SoundCloud, YouTube) lo resuelve el bot, no la búsqueda.
+  const link = /^https?:\/\/\S+$/i.test(q.trim())
+  const term = !link && debounced.length >= 2 ? debounced : null
+  const { tracks, loading } = useTracks(term ? `/api/activity/search?q=${encodeURIComponent(term)}` : null)
   return (
     <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6">
-      <input
-        autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search.placeholder")}
-        className="w-full rounded-full bg-white/10 px-5 py-3 text-sm outline-none placeholder:text-white/40 focus:bg-white/15"
-      />
+      <form onSubmit={(e) => { e.preventDefault(); if (link) { api.enqueue(q.trim()); setQ("") } }}>
+        <input
+          autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search.placeholder")}
+          className="w-full rounded-full bg-white/10 px-5 py-3 text-base outline-none placeholder:text-white/40 focus:bg-white/15 sm:text-sm"
+        />
+        {link && <button className="mt-3 rounded-full bg-white px-4 py-2 text-sm font-semibold text-black">{t("search.addLink")}</button>}
+      </form>
       {loading && <p className="mt-4 text-sm text-white/50">{t("search.searching")}</p>}
-      {!loading && debounced.length >= 2 && tracks.length === 0 && <p className="mt-4 text-sm text-white/50">{t("search.noResults")}</p>}
-      <div className="mt-3">{tracks.map((track, i) => <TrackRow key={track.url ?? i} t={track} onClick={() => api.enqueue(track)} />)}</div>
+      {!loading && term && tracks.length === 0 && <p className="mt-4 text-sm text-white/50">{t("search.noResults")}</p>}
+      <div className="mt-3">{tracks.map((track, i) => <PickRow key={track.url ?? i} api={api} track={track} />)}</div>
+      {!q && <Recent api={api} limit={10} />}
     </div>
   )
 }

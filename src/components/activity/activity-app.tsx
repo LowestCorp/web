@@ -50,7 +50,7 @@ export function ActivityApp() {
 
   return (
     <div style={style} className="fixed inset-0 flex flex-col overflow-hidden text-white">
-      <header className="flex shrink-0 items-center gap-2 px-3 py-3 sm:px-5">
+      <header className="flex shrink-0 items-center gap-2 px-3 py-3 pt-[calc(0.75rem+var(--discord-safe-area-inset-top,env(safe-area-inset-top,0px)))] sm:px-5">
         <nav className="flex items-center gap-1 overflow-x-auto rounded-full bg-black/25 p-1 backdrop-blur">
           {TABS.map(({ id, icon: Icon }) => (
             <button key={id} onClick={() => { setTab(id); setSearching(false) }} className={pill(!searching && tab === id)}>
@@ -90,6 +90,7 @@ export function ActivityApp() {
         </main>
         {lyrics && <LyricsPanel api={api} onClose={() => setLyrics(false)} />}
       </div>
+      {api.added && <p role="status" className="pointer-events-none mx-auto mb-2 max-w-[90%] truncate rounded-full bg-white px-4 py-1.5 text-xs font-medium text-black">{t("app.added", { name: api.added })}</p>}
       <PlayerBar api={api} onLyrics={() => setLyrics((v) => !v)} onQueue={() => { setSearching(false); setLyrics(false); setTab("library") }} />
     </div>
   )

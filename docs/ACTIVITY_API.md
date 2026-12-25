@@ -6,7 +6,7 @@ Todas llevan `Authorization: Bearer <access_token de Discord del usuario>`. El b
 1. Validar el token con `GET https://discord.com/api/users/@me` (y cachear unos minutos).
 2. Comprobar que el usuario está en el servidor `guildId` y, para `control`/`queue`, en el mismo canal de voz que el bot (403 si no).
 
-La web solo reenvía `Authorization` en estas tres rutas (se borran cookies y claves).
+La web solo reenvía `Authorization` en estas rutas (se borran cookies y claves).
 
 ## GET /activity/state?guildId=ID
 ```json
@@ -46,6 +46,13 @@ La web solo reenvía `Authorization` en estas tres rutas (se borran cookies y cl
 | `move` | `{ "from": n, "to": n }` índices en `queue` (extensión) |
 
 "Start DJ" envía `autodj` y `automix` con `value: true`. Respuesta: `200 {"ok":true}`; errores `401` (token), `403` (no está en el canal), `404` (sin reproductor), `400`.
+
+Campos extra de `state`: `upcoming` (lo que pondrá el autoplay al vaciarse la cola, o `null`), `autoNext`, `inCall` y `elsewhere`.
+`control` admite además `playnow` (índice) y un `expect` opcional (enlace o título de esa canción); responde `409` si la cola cambió.
+
+## GET /activity/foryou?guildId=ID
+`{ "basis": "history|lastfm|queue|popular", "tracks": [{ ..., "because": "artista" }], "recent": [] }`
+Siempre del usuario del token. `POST /activity/foryou` con `{ "guildId", "clear": true }` borra su historial (`lm_listens`).
 
 ## POST /activity/queue
 ```json

@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import type { ActivityState, ActivityUser, ControlAction, Track } from "./types"
+import type { ActivityState, ActivityUser, ControlAction, Feed, Track } from "./types"
 import { DEMO_STATE, EMPTY_STATE, OPTIMISTIC, applyControl, normalizeState } from "./state"
 
 class BotHttpError extends Error {}
@@ -19,8 +19,14 @@ export interface ActivityApi {
   channelName: string | null
   state: ActivityState
   position: number
-  control: (action: ControlAction, value?: unknown) => void
+  /** `expect`: enlace o título de la canción de la cola sobre la que se actúa */
+  control: (action: ControlAction, value?: unknown, expect?: string) => void
   enqueue: (t: Track | string, position?: "end" | "next" | number) => void
+  /** null mientras carga */
+  feed: Feed | null
+  clearHistory: () => void
+  /** Título recién añadido a la cola */
+  added: string | null
 }
 
 export function useActivity(): ActivityApi {
@@ -32,6 +38,8 @@ export function useActivity(): ActivityApi {
   const [channelName, setChannelName] = useState<string | null>(null)
   const [state, setState] = useState<ActivityState>(DEMO_STATE)
   const [position, setPosition] = useState(0)
+  const [feed, setFeed] = useState<Feed | null>(null)
+  const [added, setAdded] = useState<string | null>(null)
 
   const token = useRef<string | null>(null)
   const guildId = useRef<string | null>(null)
@@ -172,7 +180,38 @@ export function useActivity(): ActivityApi {
     return () => { clearInterval(poll); clearInterval(tick) }
   }, [phase, refresh, nowPos, commit])
 
-  const control = useCallback((action: ControlAction, value?: unknown) => {
+  // Recomendaciones: al abrir y cada vez que cambia la canción.
+  const trackKey = state.current ? state.current.url || state.current.title : ""
+  useEffect(() => {
+    if (phase !== "ready") return
+    let dead = false
+    // Se espera un poco para que el bot anote la canción que acaba de empezar.
+    const timer = setTimeout(async () => {
+      try {
+        const next: Feed = mode === "demo"
+          ? { basis: "popular", recent: [], tracks: (await (await fetch("/api/activity/picks")).json()).tracks ?? [] }
+          : await bot(`/api/activity/foryou?guildId=${encodeURIComponent(guildId.current ?? "")}`)
+        if (!dead) setFeed({ basis: next.basis, tracks: next.tracks ?? [], recent: next.recent ?? [] })
+      } catch {
+        if (!dead) setFeed(f => f ?? { basis: "popular", tracks: [], recent: [] })
+      }
+    }, trackKey ? 2500 : 0)
+    return () => { dead = true; clearTimeout(timer) }
+  }, [phase, mode, trackKey, bot])
+
+  const clearHistory = useCallback(() => {
+    bot("/api/activity/foryou", { guildId: guildId.current, clear: true })
+      .then(() => setFeed(f => f && { ...f, recent: [] }))
+      .catch(e => setError(failure(e)))
+  }, [bot])
+
+  useEffect(() => {
+    if (!added) return
+    const timer = setTimeout(() => setAdded(null), 2500)
+    return () => clearTimeout(timer)
+  }, [added])
+
+  const control = useCallback((action: ControlAction, value?: unknown, expect?: string) => {
     const pos = nowPos()
     if (modeRef.current === "demo") {
       commit(applyControl(stateRef.current, action, value, pos))
@@ -184,7 +223,7 @@ export function useActivity(): ActivityApi {
       const current = stateRef.current
       commit(applyControl({ ...current, position: pos }, action, value, pos))
     }
-    const send = () => bot("/api/activity/control", { guildId: guildId.current, action, ...(value === undefined ? {} : { value }) })
+    const send = () => bot("/api/activity/control", { guildId: guildId.current, action, ...(value === undefined ? {} : { value }), ...(expect ? { expect } : {}) })
       .catch(e => { setOnline(e instanceof BotHttpError); setError(failure(e)) })
       .finally(() => { sync.current.barrier = sync.current.sent; setTimeout(refresh, 300) })
     if (action !== "volume") { send(); return }
@@ -198,15 +237,17 @@ export function useActivity(): ActivityApi {
       if (typeof t === "string") return
       const s = stateRef.current
       const pos = nowPos()
-      commit(s.current ? { ...s, position: pos, queue: [...s.queue, t] } : { ...s, current: t, position: 0, paused: false })
+      commit(s.current ? { ...s, position: pos, queue: position === "next" ? [t, ...s.queue] : [...s.queue, t] } : { ...s, current: t, position: 0, paused: false })
+      setAdded(t.title)
       return
     }
     const payload = typeof t === "string" ? { query: t } : { trackUrl: t.url, query: `${t.title} ${t.artist}`.trim() }
     setError(null)
     bot("/api/activity/queue", { guildId: guildId.current, ...payload, position })
+      .then(() => setAdded(typeof t === "string" ? t : t.title))
       .catch(e => { setOnline(e instanceof BotHttpError); setError(failure(e)) })
       .finally(() => { sync.current.barrier = sync.current.sent; setTimeout(refresh, 400) })
   }, [bot, commit, nowPos, refresh])
 
-  return { phase, error, mode, online, user, channelName, state, position, control, enqueue, dismissError: () => setError(null) }
+  return { phase, error, mode, online, user, channelName, state, position, control, enqueue, feed, clearHistory, added, dismissError: () => setError(null) }
 }
