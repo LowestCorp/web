@@ -279,7 +279,7 @@
         },
         {
           "name": "ping",
-          "prefixPath": "ping",
+          "prefixPath": null,
           "slashPath": "/ping",
           "aliases": [
             "latency"
@@ -291,8 +291,8 @@
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [],
           "disabled": false
@@ -360,7 +360,7 @@
         },
         {
           "name": "statschannel",
-          "prefixPath": "statschannel",
+          "prefixPath": null,
           "slashPath": "/stats channel",
           "aliases": [],
           "category": "information",
@@ -372,8 +372,8 @@
           ],
           "permissions": [],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -386,7 +386,7 @@
         },
         {
           "name": "statsmessages",
-          "prefixPath": "statsmessages",
+          "prefixPath": null,
           "slashPath": "/stats chart messages",
           "aliases": [],
           "category": "information",
@@ -396,8 +396,8 @@
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -428,7 +428,7 @@
         },
         {
           "name": "statsserver",
-          "prefixPath": "statsserver",
+          "prefixPath": null,
           "slashPath": "/stats server",
           "aliases": [],
           "category": "information",
@@ -438,8 +438,8 @@
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -452,7 +452,7 @@
         },
         {
           "name": "statsuser",
-          "prefixPath": "statsuser",
+          "prefixPath": null,
           "slashPath": "/stats user",
           "aliases": [],
           "category": "information",
@@ -464,8 +464,8 @@
           ],
           "permissions": [],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -478,7 +478,7 @@
         },
         {
           "name": "statsvoice",
-          "prefixPath": "statsvoice",
+          "prefixPath": null,
           "slashPath": "/stats chart voice",
           "aliases": [],
           "category": "information",
@@ -488,8 +488,8 @@
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -560,6 +560,11 @@
               "name": "sticker rename",
               "description": "Rename the attached sticker to given new name",
               "usage": "sticker rename (attach sticker) (new name)"
+            },
+            {
+              "name": "sticker steal",
+              "description": "Copy the sticker of a message into this server",
+              "usage": "sticker steal"
             }
           ],
           "disabled": false
@@ -770,28 +775,6 @@
               "usage": "ban recent [amount]"
             }
           ],
-          "disabled": false
-        },
-        {
-          "name": "banpurge",
-          "prefixPath": "banpurge",
-          "slashPath": null,
-          "aliases": [],
-          "category": "moderation",
-          "description": "Set how much message history a ban deletes by default",
-          "usage": "ban purge <0-7 days>",
-          "example": "ban purge 1d",
-          "parameters": [
-            "history"
-          ],
-          "permissions": [
-            "BanMembers"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
           "disabled": false
         },
         {
@@ -1477,31 +1460,6 @@
           "disabled": false
         },
         {
-          "name": "clearcases",
-          "prefixPath": "clearcases",
-          "slashPath": null,
-          "aliases": [
-            "caseremoveall",
-            "historyremoveall"
-          ],
-          "category": "moderation",
-          "description": "Delete every moderation case of a user (and the proof attached to them)",
-          "usage": "clearcases <user>",
-          "example": "clearcases @user",
-          "parameters": [
-            "user"
-          ],
-          "permissions": [
-            "Administrator"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
           "name": "clearinvites",
           "prefixPath": "clearinvites",
           "slashPath": "/config invites clear",
@@ -2050,28 +2008,8 @@
           "disabled": false
         },
         {
-          "name": "imagemuteadd",
-          "prefixPath": "imagemuteadd",
-          "slashPath": null,
-          "aliases": [],
-          "category": "moderation",
-          "description": "add image mutes",
-          "usage": "imagemuteadd <member> [duration] [reason]",
-          "example": null,
-          "parameters": [],
-          "permissions": [
-            "ModerateMembers"
-          ],
-          "cooldown": 4000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
           "name": "imagemutelist",
-          "prefixPath": "imagemutelist",
+          "prefixPath": null,
           "slashPath": "/mute image list",
           "aliases": [],
           "category": "moderation",
@@ -2083,8 +2021,8 @@
             "ModerateMembers"
           ],
           "cooldown": 4000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -2093,26 +2031,6 @@
               "usage": "mute image list"
             }
           ],
-          "disabled": false
-        },
-        {
-          "name": "imagemuteremove",
-          "prefixPath": "imagemuteremove",
-          "slashPath": null,
-          "aliases": [],
-          "category": "moderation",
-          "description": "remove image mutes",
-          "usage": "imagemuteremove <member> [reason]",
-          "example": null,
-          "parameters": [],
-          "permissions": [
-            "ModerateMembers"
-          ],
-          "cooldown": 4000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
           "disabled": false
         },
         {
@@ -2950,7 +2868,8 @@
             {
               "name": "lockdown clear",
               "description": "Clear a lockdown setting",
-              "usage": "lockdown clear <setting>"
+              "usage": "lockdown clear <setting>",
+              "prefix": false
             }
           ],
           "disabled": false
@@ -3397,84 +3316,6 @@
           "disabled": false
         },
         {
-          "name": "nukeschedule",
-          "prefixPath": "nukeschedule",
-          "slashPath": "/channel nuke add",
-          "aliases": [
-            "schedulednuke"
-          ],
-          "category": "moderation",
-          "description": "Scheduled channel nukes (also `nuke add`)",
-          "usage": "nuke add <channel> <interval> [message] | nuke remove <channel> | nuke list | nuke view <channel> | nuke archive <channel> <on|off>",
-          "example": "nuke add #general 24h Fresh start",
-          "parameters": [
-            "action",
-            "channel",
-            "interval",
-            "message"
-          ],
-          "permissions": [
-            "Administrator"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "nukeschedule add",
-              "description": "Scheduled channel nukes (also `nuke add`)",
-              "usage": "nukeschedule add"
-            },
-            {
-              "name": "nukeschedule remove",
-              "description": "Scheduled channel nukes (also `nuke add`)",
-              "usage": "nukeschedule remove"
-            },
-            {
-              "name": "nukeschedule list",
-              "description": "Scheduled channel nukes (also `nuke add`)",
-              "usage": "nukeschedule list"
-            },
-            {
-              "name": "nukeschedule view",
-              "description": "Scheduled channel nukes (also `nuke add`)",
-              "usage": "nukeschedule view"
-            },
-            {
-              "name": "nukeschedule archive",
-              "description": "Scheduled channel nukes (also `nuke add`)",
-              "usage": "nukeschedule archive"
-            },
-            {
-              "name": "channel nuke add",
-              "description": "Schedule a recurring channel clone",
-              "usage": "channel nuke add <channel> <interval> <message>"
-            },
-            {
-              "name": "channel nuke archive",
-              "description": "Automatically archive pins on a scheduled nuke",
-              "usage": "channel nuke archive <channel> <setting>"
-            },
-            {
-              "name": "channel nuke remove",
-              "description": "Remove a scheduled nuke",
-              "usage": "channel nuke remove <channel>"
-            },
-            {
-              "name": "channel nuke view",
-              "description": "View the message posted after a scheduled nuke",
-              "usage": "channel nuke view <channel>"
-            },
-            {
-              "name": "channel nuke list",
-              "description": "View all scheduled nukes",
-              "usage": "channel nuke list"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "permissions",
           "prefixPath": "permissions",
           "slashPath": null,
@@ -3653,62 +3494,6 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "punishments",
-          "prefixPath": "punishments",
-          "slashPath": "/history",
-          "aliases": [
-            "punishmenthistory"
-          ],
-          "category": "moderation",
-          "description": "Every punishment recorded for a member (also `history`)",
-          "usage": "history <member> [command] | history view <case> | history remove <member> <case> | history removeall <member>",
-          "example": "history @user ban",
-          "parameters": [
-            "member",
-            "command"
-          ],
-          "permissions": [
-            "ManageMessages"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "punishments view",
-              "description": "Every punishment recorded for a member (also `history`)",
-              "usage": "punishments view"
-            },
-            {
-              "name": "punishments remove",
-              "description": "Every punishment recorded for a member (also `history`)",
-              "usage": "punishments remove"
-            },
-            {
-              "name": "punishments removeall",
-              "description": "Every punishment recorded for a member (also `history`)",
-              "usage": "punishments removeall"
-            },
-            {
-              "name": "history",
-              "description": "View a list of every punishment recorded",
-              "usage": "history [member] [command] [view]"
-            },
-            {
-              "name": "case remove",
-              "description": "Remove a punishment from a member",
-              "usage": "case remove <member> <case_id>"
-            },
-            {
-              "name": "case removeall",
-              "description": "Remove all punishments from a member",
-              "usage": "case removeall <member>"
-            }
-          ],
           "disabled": false
         },
         {
@@ -3926,28 +3711,8 @@
           "disabled": false
         },
         {
-          "name": "reactionmuteadd",
-          "prefixPath": "reactionmuteadd",
-          "slashPath": null,
-          "aliases": [],
-          "category": "moderation",
-          "description": "add reaction mutes",
-          "usage": "reactionmuteadd <member> [duration] [reason]",
-          "example": null,
-          "parameters": [],
-          "permissions": [
-            "ModerateMembers"
-          ],
-          "cooldown": 4000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
           "name": "reactionmutelist",
-          "prefixPath": "reactionmutelist",
+          "prefixPath": null,
           "slashPath": "/mute reaction list",
           "aliases": [],
           "category": "moderation",
@@ -3959,8 +3724,8 @@
             "ModerateMembers"
           ],
           "cooldown": 4000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -3969,26 +3734,6 @@
               "usage": "mute reaction list"
             }
           ],
-          "disabled": false
-        },
-        {
-          "name": "reactionmuteremove",
-          "prefixPath": "reactionmuteremove",
-          "slashPath": null,
-          "aliases": [],
-          "category": "moderation",
-          "description": "remove reaction mutes",
-          "usage": "reactionmuteremove <member> [reason]",
-          "example": null,
-          "parameters": [],
-          "permissions": [
-            "ModerateMembers"
-          ],
-          "cooldown": 4000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
           "disabled": false
         },
         {
@@ -4662,28 +4407,6 @@
           "disabled": false
         },
         {
-          "name": "threadadd",
-          "prefixPath": "threadadd",
-          "slashPath": null,
-          "aliases": [],
-          "category": "moderation",
-          "description": "Add a member to the current thread",
-          "usage": "threadadd <member>",
-          "example": "threadadd <member>",
-          "parameters": [
-            "member"
-          ],
-          "permissions": [
-            "ManageThreads"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
           "name": "threadarchive",
           "prefixPath": "threadarchive",
           "slashPath": null,
@@ -4815,28 +4538,6 @@
           "disabled": false
         },
         {
-          "name": "threadlock",
-          "prefixPath": "threadlock",
-          "slashPath": null,
-          "aliases": [],
-          "category": "moderation",
-          "description": "Lock a thread",
-          "usage": "threadlock [thread]",
-          "example": "threadlock [thread]",
-          "parameters": [
-            "thread"
-          ],
-          "permissions": [
-            "ManageThreads"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
           "name": "threadpin",
           "prefixPath": "threadpin",
           "slashPath": null,
@@ -4847,50 +4548,6 @@
           "example": "threadpin [thread]",
           "parameters": [
             "thread"
-          ],
-          "permissions": [
-            "ManageThreads"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "threadremove",
-          "prefixPath": "threadremove",
-          "slashPath": null,
-          "aliases": [],
-          "category": "moderation",
-          "description": "Remove a member from the current thread",
-          "usage": "threadremove <member>",
-          "example": "threadremove <member>",
-          "parameters": [
-            "member"
-          ],
-          "permissions": [
-            "ManageThreads"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "threadrename",
-          "prefixPath": "threadrename",
-          "slashPath": null,
-          "aliases": [],
-          "category": "moderation",
-          "description": "Rename the current thread",
-          "usage": "threadrename <name>",
-          "example": "threadrename <name>",
-          "parameters": [
-            "name"
           ],
           "permissions": [
             "ManageThreads"
@@ -4933,28 +4590,6 @@
           "description": "Reopen an archived thread",
           "usage": "threadunarchive [thread]",
           "example": "threadunarchive [thread]",
-          "parameters": [
-            "thread"
-          ],
-          "permissions": [
-            "ManageThreads"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "threadunlock",
-          "prefixPath": "threadunlock",
-          "slashPath": null,
-          "aliases": [],
-          "category": "moderation",
-          "description": "Unlock a thread",
-          "usage": "threadunlock [thread]",
-          "example": "threadunlock [thread]",
           "parameters": [
             "thread"
           ],
@@ -5030,39 +4665,6 @@
               "name": "mute add",
               "description": "Mute a member",
               "usage": "mute add <member> [duration] [reason] [silent]"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "timeouts",
-          "prefixPath": "timeouts",
-          "slashPath": "/timeout list",
-          "aliases": [
-            "timeoutlist"
-          ],
-          "category": "moderation",
-          "description": "Show members currently timed out",
-          "usage": "timeouts",
-          "example": null,
-          "parameters": [],
-          "permissions": [
-            "ModerateMembers"
-          ],
-          "cooldown": 4000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "timeout list",
-              "description": "View list of timed out members",
-              "usage": "timeout list"
-            },
-            {
-              "name": "mute list",
-              "description": "View list of muted members",
-              "usage": "mute list"
             }
           ],
           "disabled": false
@@ -5263,34 +4865,6 @@
               "name": "lockdown unlock",
               "description": "Unlock a channel",
               "usage": "lockdown unlock [channel] [reason]"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "unlockall",
-          "prefixPath": "unlockall",
-          "slashPath": "/lockdown unlockall",
-          "aliases": [
-            "unlockeverything"
-          ],
-          "category": "moderation",
-          "description": "Unlock every text channel the lockdown closed",
-          "usage": "unlockall [reason]",
-          "example": null,
-          "parameters": [],
-          "permissions": [
-            "Administrator"
-          ],
-          "cooldown": 15000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "lockdown unlockall",
-              "description": "Unlock all channels",
-              "usage": "lockdown unlockall [reason]"
             }
           ],
           "disabled": false
@@ -5716,7 +5290,7 @@
         },
         {
           "name": "base64",
-          "prefixPath": "base64",
+          "prefixPath": null,
           "slashPath": "/utility base64",
           "aliases": [],
           "category": "utility",
@@ -5726,8 +5300,8 @@
           "parameters": [],
           "permissions": [],
           "cooldown": 2500,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -6460,28 +6034,6 @@
           "type": "hybrid",
           "prefix": true,
           "slash": true,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "runcode",
-          "prefixPath": "runcode",
-          "slashPath": null,
-          "aliases": [],
-          "category": "utility",
-          "description": "Run a code block in a sandbox (also `run`, `compile`, `exec`); the code is sent to wandbox.org",
-          "usage": "run ```<language> <code>```",
-          "example": "run ```py\nprint(1)\n```",
-          "parameters": [
-            "code"
-          ],
-          "permissions": [
-            "AttachFiles"
-          ],
-          "cooldown": 10000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
           "subcommands": [],
           "disabled": false
         },
@@ -10129,7 +9681,7 @@
         },
         {
           "name": "backup",
-          "prefixPath": "backup",
+          "prefixPath": null,
           "slashPath": "/backup",
           "aliases": [
             "configbackup"
@@ -10143,8 +9695,8 @@
             "Administrator"
           ],
           "cooldown": 10000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [],
           "disabled": false
@@ -10613,66 +10165,6 @@
               "usage": "customize reset"
             }
           ],
-          "disabled": false
-        },
-        {
-          "name": "customizeavatar",
-          "prefixPath": "customizeavatar",
-          "slashPath": null,
-          "aliases": [],
-          "category": "config",
-          "description": "Change a bot's avatar in this server",
-          "usage": "customizeavatar <link|reset> [--bot lowest 2]",
-          "example": "customizeavatar https://example.com/a.png",
-          "parameters": [],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 5000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "customizebanner",
-          "prefixPath": "customizebanner",
-          "slashPath": null,
-          "aliases": [],
-          "category": "config",
-          "description": "Change a bot's banner in this server",
-          "usage": "customizebanner <link|reset> [--bot lowest 2]",
-          "example": "customizebanner https://example.com/b.png",
-          "parameters": [],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 5000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "customizebio",
-          "prefixPath": "customizebio",
-          "slashPath": null,
-          "aliases": [],
-          "category": "config",
-          "description": "Change a bot's bio in this server",
-          "usage": "customizebio <text|reset> [--bot lowest 2]",
-          "example": "customizebio Music all day",
-          "parameters": [],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 5000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
           "disabled": false
         },
         {
@@ -11217,101 +10709,6 @@
           "disabled": false
         },
         {
-          "name": "levelmessages",
-          "prefixPath": "levelmessages",
-          "slashPath": "/levels messages",
-          "aliases": [],
-          "category": "config",
-          "description": "Turn your own level-up messages on or off (also `levels messages`)",
-          "usage": "levels messages <on|off>",
-          "example": "levels messages off",
-          "parameters": [
-            "state"
-          ],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "levels messages",
-              "description": "Toggle level up messages for yourself",
-              "usage": "levels messages <setting>"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "levelsettings",
-          "prefixPath": "levelsettings",
-          "slashPath": "/levels cleanup",
-          "aliases": [],
-          "category": "config",
-          "description": "Level settings: rates, stacking, level-up messages (also `levels`)",
-          "usage": "levels <cleanup|update|stackroles|messagemode|setrate|ignore|leaderboard name|message view>",
-          "example": "levels setrate 2",
-          "parameters": [
-            "setting",
-            "value"
-          ],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "levelsettings cleanup",
-              "description": "Level settings: rates, stacking, level-up messages (also `levels`)",
-              "usage": "levelsettings cleanup"
-            },
-            {
-              "name": "levelsettings update",
-              "description": "Level settings: rates, stacking, level-up messages (also `levels`)",
-              "usage": "levelsettings update"
-            },
-            {
-              "name": "levelsettings stackroles",
-              "description": "Level settings: rates, stacking, level-up messages (also `levels`)",
-              "usage": "levelsettings stackroles"
-            },
-            {
-              "name": "levelsettings messagemode",
-              "description": "Level settings: rates, stacking, level-up messages (also `levels`)",
-              "usage": "levelsettings messagemode"
-            },
-            {
-              "name": "levelsettings setrate",
-              "description": "Level settings: rates, stacking, level-up messages (also `levels`)",
-              "usage": "levelsettings setrate"
-            },
-            {
-              "name": "levelsettings ignore",
-              "description": "Level settings: rates, stacking, level-up messages (also `levels`)",
-              "usage": "levelsettings ignore"
-            },
-            {
-              "name": "levelsettings name",
-              "description": "Level settings: rates, stacking, level-up messages (also `levels`)",
-              "usage": "levelsettings name"
-            },
-            {
-              "name": "levelsettings message view",
-              "description": "Level settings: rates, stacking, level-up messages (also `levels`)",
-              "usage": "levelsettings message view"
-            },
-            {
-              "name": "levels cleanup",
-              "description": "Reset level & XP for absent members",
-              "usage": "levels cleanup"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "logs",
           "prefixPath": "logs",
           "slashPath": "/logs ignore add",
@@ -11383,16 +10780,6 @@
               "usage": "logs menu"
             },
             {
-              "name": "logs forum",
-              "description": "Set up logging for your community",
-              "usage": "logs forum"
-            },
-            {
-              "name": "logs message",
-              "description": "Change a log post's opening message",
-              "usage": "logs message (post)"
-            },
-            {
               "name": "logs ignore add",
               "description": "Ignore a member or channel",
               "usage": "logs ignore add [channel] [member]"
@@ -11401,125 +10788,18 @@
               "name": "logs ignore remove",
               "description": "Start logging a member or channel again",
               "usage": "logs ignore remove [channel] [member]"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "modsettings",
-          "prefixPath": "modsettings",
-          "slashPath": "/settings jail config",
-          "aliases": [],
-          "category": "config",
-          "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-          "usage": "settings <config|jail|jailrole|jailroles|jailmsg|imuted|rmuted|modlog|joinlogs|resetcases|autonick|baserole|dj|autoplay|muted|disablecustomfms> [value]",
-          "example": "settings modlog #mod-log",
-          "parameters": [
-            "setting",
-            "value"
-          ],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "modsettings config",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings config"
             },
             {
-              "name": "modsettings jail",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings jail"
+              "name": "logs forum",
+              "description": "Set up logging for your community",
+              "usage": "logs forum",
+              "prefix": false
             },
             {
-              "name": "modsettings jailrole",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings jailrole"
-            },
-            {
-              "name": "modsettings jailroles",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings jailroles"
-            },
-            {
-              "name": "modsettings jailmsg",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings jailmsg"
-            },
-            {
-              "name": "modsettings imuted",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings imuted"
-            },
-            {
-              "name": "modsettings rmuted",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings rmuted"
-            },
-            {
-              "name": "modsettings modlog",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings modlog"
-            },
-            {
-              "name": "modsettings joinlogs",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings joinlogs"
-            },
-            {
-              "name": "modsettings resetcases",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings resetcases"
-            },
-            {
-              "name": "modsettings autonick",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings autonick"
-            },
-            {
-              "name": "modsettings baserole",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings baserole"
-            },
-            {
-              "name": "modsettings dj",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings dj"
-            },
-            {
-              "name": "modsettings autoplay",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings autoplay"
-            },
-            {
-              "name": "modsettings muted",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings muted"
-            },
-            {
-              "name": "modsettings disablecustomfms",
-              "description": "Server settings: jail, mute roles, logs, autonick, DJ (also `settings`)",
-              "usage": "modsettings disablecustomfms"
-            },
-            {
-              "name": "settings jail config",
-              "description": "View and change the Jail settings",
-              "usage": "settings jail config"
-            },
-            {
-              "name": "settings resetcases",
-              "description": "Reset all mod log cases",
-              "usage": "settings resetcases"
-            },
-            {
-              "name": "settings config",
-              "description": "View the server's settings",
-              "usage": "settings config"
+              "name": "logs message",
+              "description": "Change a log post's opening message",
+              "usage": "logs message <post>",
+              "prefix": false
             }
           ],
           "disabled": false
@@ -11954,37 +11234,6 @@
           "disabled": false
         },
         {
-          "name": "selfprefix",
-          "prefixPath": "selfprefix",
-          "slashPath": "/prefix self",
-          "aliases": [
-            "myprefix"
-          ],
-          "category": "config",
-          "description": "Set a personal prefix that works in every server",
-          "usage": "selfprefix <set|remove|view> [prefix]",
-          "example": "selfprefix set !!",
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "prefix self",
-              "description": "⭐️ Set personal prefix across all servers with bleed",
-              "usage": "prefix self <prefix>"
-            },
-            {
-              "name": "prefix selfremove",
-              "description": "⭐️ Remove your personal prefix",
-              "usage": "prefix selfremove"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "setafkchannel",
           "prefixPath": "setafkchannel",
           "slashPath": null,
@@ -12165,35 +11414,6 @@
               "name": "config set banner",
               "description": "Set a new server banner",
               "usage": "config set banner [url] [attachment]"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "setservericon",
-          "prefixPath": "setservericon",
-          "slashPath": "/config set icon",
-          "aliases": [],
-          "category": "config",
-          "description": "Change the server icon",
-          "usage": "setservericon [url] [attachment]",
-          "example": "setservericon [url] [attachment]",
-          "parameters": [
-            "url",
-            "attachment"
-          ],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 30000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "config set icon",
-              "description": "Set a new server icon",
-              "usage": "config set icon [url] [attachment]"
             }
           ],
           "disabled": false
@@ -12445,7 +11665,7 @@
         },
         {
           "name": "snipesettings",
-          "prefixPath": "snipesettings",
+          "prefixPath": null,
           "slashPath": "/settings snipe",
           "aliases": [],
           "category": "config",
@@ -12457,14 +11677,15 @@
             "Administrator"
           ],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
               "name": "settings snipe",
               "description": "Turn snipe on or off",
-              "usage": "settings snipe <setting>"
+              "usage": "settings snipe <setting>",
+              "prefix": false
             }
           ],
           "disabled": false
@@ -12555,11 +11776,6 @@
               "usage": "tickets setup"
             },
             {
-              "name": "tickets menu",
-              "description": "Support tickets with panels, forms, claims and transcripts",
-              "usage": "tickets menu"
-            },
-            {
               "name": "tickets panel-create",
               "description": "Support tickets with panels, forms, claims and transcripts",
               "usage": "tickets panel-create"
@@ -12590,49 +11806,9 @@
               "usage": "tickets option-role"
             },
             {
-              "name": "tickets resend",
-              "description": "Support tickets with panels, forms, claims and transcripts",
-              "usage": "tickets resend"
-            },
-            {
               "name": "tickets staff",
               "description": "Support tickets with panels, forms, claims and transcripts",
               "usage": "tickets staff"
-            },
-            {
-              "name": "tickets blacklist",
-              "description": "Support tickets with panels, forms, claims and transcripts",
-              "usage": "tickets blacklist"
-            },
-            {
-              "name": "tickets claim",
-              "description": "Support tickets with panels, forms, claims and transcripts",
-              "usage": "tickets claim"
-            },
-            {
-              "name": "tickets unclaim",
-              "description": "Support tickets with panels, forms, claims and transcripts",
-              "usage": "tickets unclaim"
-            },
-            {
-              "name": "tickets close",
-              "description": "Support tickets with panels, forms, claims and transcripts",
-              "usage": "tickets close"
-            },
-            {
-              "name": "tickets closerequest",
-              "description": "Support tickets with panels, forms, claims and transcripts",
-              "usage": "tickets closerequest"
-            },
-            {
-              "name": "tickets reopen",
-              "description": "Support tickets with panels, forms, claims and transcripts",
-              "usage": "tickets reopen"
-            },
-            {
-              "name": "tickets delete",
-              "description": "Support tickets with panels, forms, claims and transcripts",
-              "usage": "tickets delete"
             },
             {
               "name": "tickets add",
@@ -12645,34 +11821,94 @@
               "usage": "tickets remove"
             },
             {
+              "name": "tickets menu",
+              "description": "Support tickets with panels, forms, claims and transcripts",
+              "usage": "tickets menu",
+              "prefix": false
+            },
+            {
+              "name": "tickets resend",
+              "description": "Support tickets with panels, forms, claims and transcripts",
+              "usage": "tickets resend",
+              "prefix": false
+            },
+            {
+              "name": "tickets blacklist",
+              "description": "Support tickets with panels, forms, claims and transcripts",
+              "usage": "tickets blacklist",
+              "prefix": false
+            },
+            {
+              "name": "tickets claim",
+              "description": "Support tickets with panels, forms, claims and transcripts",
+              "usage": "tickets claim",
+              "prefix": false
+            },
+            {
+              "name": "tickets unclaim",
+              "description": "Support tickets with panels, forms, claims and transcripts",
+              "usage": "tickets unclaim",
+              "prefix": false
+            },
+            {
+              "name": "tickets close",
+              "description": "Support tickets with panels, forms, claims and transcripts",
+              "usage": "tickets close",
+              "prefix": false
+            },
+            {
+              "name": "tickets closerequest",
+              "description": "Support tickets with panels, forms, claims and transcripts",
+              "usage": "tickets closerequest",
+              "prefix": false
+            },
+            {
+              "name": "tickets reopen",
+              "description": "Support tickets with panels, forms, claims and transcripts",
+              "usage": "tickets reopen",
+              "prefix": false
+            },
+            {
+              "name": "tickets delete",
+              "description": "Support tickets with panels, forms, claims and transcripts",
+              "usage": "tickets delete",
+              "prefix": false
+            },
+            {
               "name": "tickets rename",
               "description": "Support tickets with panels, forms, claims and transcripts",
-              "usage": "tickets rename"
+              "usage": "tickets rename",
+              "prefix": false
             },
             {
               "name": "tickets transcript",
               "description": "Support tickets with panels, forms, claims and transcripts",
-              "usage": "tickets transcript"
+              "usage": "tickets transcript",
+              "prefix": false
             },
             {
               "name": "tickets list",
               "description": "Support tickets with panels, forms, claims and transcripts",
-              "usage": "tickets list"
+              "usage": "tickets list",
+              "prefix": false
             },
             {
               "name": "tickets stats",
               "description": "Support tickets with panels, forms, claims and transcripts",
-              "usage": "tickets stats"
+              "usage": "tickets stats",
+              "prefix": false
             },
             {
               "name": "tickets deny",
               "description": "Deny a user or role from seeing a ticket",
-              "usage": "tickets deny <target> [channel]"
+              "usage": "tickets deny <target> [channel]",
+              "prefix": false
             },
             {
               "name": "tickets allow",
               "description": "Allow a user or role to see a ticket",
-              "usage": "tickets allow <target> [channel]"
+              "usage": "tickets allow <target> [channel]",
+              "prefix": false
             }
           ],
           "disabled": false
@@ -13140,26 +12376,6 @@
           "disabled": false
         },
         {
-          "name": "automod",
-          "prefixPath": "automod",
-          "slashPath": null,
-          "aliases": [],
-          "category": "security",
-          "description": "Open the AutoMod panel",
-          "usage": "automod",
-          "example": "automod",
-          "parameters": [],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
           "name": "filter",
           "prefixPath": "filter",
           "slashPath": "/filter word add",
@@ -13380,17 +12596,20 @@
             {
               "name": "filter points member",
               "description": "View a member's points",
-              "usage": "filter points member <member>"
+              "usage": "filter points member <member>",
+              "prefix": false
             },
             {
               "name": "filter points clear",
               "description": "Remove a member's points",
-              "usage": "filter points clear <member> [amount]"
+              "usage": "filter points clear <member> [amount]",
+              "prefix": false
             },
             {
               "name": "filter set",
               "description": "Enable or disable a filter",
-              "usage": "filter set <type> <setting> [channel] [threshold] [punishment] [duration]"
+              "usage": "filter set <type> <setting> [channel] [threshold] [punishment] [duration]",
+              "prefix": false
             },
             {
               "name": "filter clear",
@@ -13400,12 +12619,14 @@
             {
               "name": "filter config",
               "description": "View your filter settings",
-              "usage": "filter config [type]"
+              "usage": "filter config [type]",
+              "prefix": false
             },
             {
               "name": "filter automod",
               "description": "Set punishments for Discord AutoMod",
-              "usage": "filter automod"
+              "usage": "filter automod",
+              "prefix": false
             }
           ],
           "disabled": false
@@ -13450,7 +12671,7 @@
         },
         {
           "name": "namefilter",
-          "prefixPath": "namefilter",
+          "prefixPath": null,
           "slashPath": "/filter names config",
           "aliases": [],
           "category": "security",
@@ -13462,19 +12683,21 @@
             "ManageNicknames"
           ],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
               "name": "filter names config",
               "description": "View the Name Filter settings",
-              "usage": "filter names config"
+              "usage": "filter names config",
+              "prefix": false
             },
             {
               "name": "filter names cleanup",
               "description": "Clean all member names",
-              "usage": "filter names cleanup"
+              "usage": "filter names cleanup",
+              "prefix": false
             }
           ],
           "disabled": false
@@ -14789,32 +14012,6 @@
           "disabled": false
         },
         {
-          "name": "crownboard",
-          "prefixPath": "crownboard",
-          "slashPath": "/lastfm board mostcrowns",
-          "aliases": [
-            "cwlb"
-          ],
-          "category": "lastfm",
-          "description": "Members with the most crowns",
-          "usage": "crownboard",
-          "example": "crownboard",
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 30000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "lastfm board mostcrowns",
-              "description": "View a list of members with the most crowns",
-              "usage": "lastfm board mostcrowns"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "crowns",
           "prefixPath": "crowns",
           "slashPath": "/lastfm board crowns",
@@ -14891,58 +14088,6 @@
           "disabled": false
         },
         {
-          "name": "fmfavorites",
-          "prefixPath": "fmfavorites",
-          "slashPath": "/lastfm favorites",
-          "aliases": [],
-          "category": "lastfm",
-          "description": "Your most recently loved tracks",
-          "usage": "fmfavorites [member]",
-          "example": "fmfavorites [member]",
-          "parameters": [
-            "member"
-          ],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "lastfm favorites",
-              "description": "View yours or a member's liked tracks",
-              "usage": "lastfm favorites [member]"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "fmmode",
-          "prefixPath": "fmmode",
-          "slashPath": "/lastfm mode clear",
-          "aliases": [],
-          "category": "lastfm",
-          "description": "Choose how your now playing looks",
-          "usage": "fmmode <mode>",
-          "example": "fmmode <mode>",
-          "parameters": [
-            "mode"
-          ],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "lastfm mode clear",
-              "description": "Reset your Now Playing layout to the default",
-              "usage": "lastfm mode clear"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "fmoverview",
           "prefixPath": "fmoverview",
           "slashPath": null,
@@ -14980,58 +14125,6 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "fmrecentfor",
-          "prefixPath": "fmrecentfor",
-          "slashPath": "/lastfm recentfor",
-          "aliases": [],
-          "category": "lastfm",
-          "description": "Recent tracks from one artist",
-          "usage": "fmrecentfor <artist>",
-          "example": "fmrecentfor <artist>",
-          "parameters": [
-            "artist"
-          ],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "lastfm recentfor",
-              "description": "View your recent tracks for an artist",
-              "usage": "lastfm recentfor <artist>"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "fmrecommendation",
-          "prefixPath": "fmrecommendation",
-          "slashPath": "/lastfm recommendation",
-          "aliases": [],
-          "category": "lastfm",
-          "description": "Find artists similar to your latest listen",
-          "usage": "fmrecommendation [member]",
-          "example": "fmrecommendation [member]",
-          "parameters": [
-            "member"
-          ],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "lastfm recommendation",
-              "description": "Recommend a random artist from your library",
-              "usage": "lastfm recommendation [member]"
-            }
-          ],
           "disabled": false
         },
         {
@@ -15090,32 +14183,6 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "fmwhois",
-          "prefixPath": "fmwhois",
-          "slashPath": "/lastfm account whois",
-          "aliases": [],
-          "category": "lastfm",
-          "description": "Show a linked Last.fm profile",
-          "usage": "fmwhois [member]",
-          "example": "fmwhois [member]",
-          "parameters": [
-            "member"
-          ],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "lastfm account whois",
-              "description": "View Last.fm profile information",
-              "usage": "lastfm account whois [member] [username]"
-            }
-          ],
           "disabled": false
         },
         {
@@ -15248,8 +14315,8 @@
             },
             {
               "name": "lastfm playsall",
-              "description": "Check how many plays you have for every song on an album",
-              "usage": "lastfm playsall [member] [artist - album]"
+              "description": "Artist, album and song play counts together",
+              "usage": "lastfm playsall"
             },
             {
               "name": "lastfm update",
@@ -15263,8 +14330,8 @@
             },
             {
               "name": "lastfm playsalbum",
-              "description": "Check how many plays you have for an album",
-              "usage": "lastfm playsalbum [member] [artist - album]"
+              "description": "Your plays of the last album you listened to",
+              "usage": "lastfm playsalbum"
             },
             {
               "name": "lastfm toptracks",
@@ -15288,8 +14355,8 @@
             },
             {
               "name": "lastfm playstrack",
-              "description": "Check how many plays you have for a specific track",
-              "usage": "lastfm playstrack [member] [artist - track]"
+              "description": "Your plays of the latest track",
+              "usage": "lastfm playstrack"
             },
             {
               "name": "lastfm count",
@@ -15503,45 +14570,13 @@
             },
             {
               "name": "lastfm plays",
-              "description": "Check how many plays you have for an artist",
-              "usage": "lastfm plays [member] [artist]"
+              "description": "Your plays of the latest artist",
+              "usage": "lastfm plays"
             },
             {
               "name": "lastfm login",
               "description": "Login and authenticate lowest to use your account",
               "usage": "lastfm login"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "lfmartwork",
-          "prefixPath": "lfmartwork",
-          "slashPath": null,
-          "aliases": [],
-          "category": "lastfm",
-          "description": "Submit and vote album covers for your Now Playing card",
-          "usage": "lastfm url <image link> [artist - album] | lastfm vote <artist - album>",
-          "example": "lastfm url https://example.com/cover.png Radiohead - In Rainbows",
-          "parameters": [
-            "url",
-            "artist - album"
-          ],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [
-            {
-              "name": "lastfm url",
-              "description": "Submit your own cover for an album",
-              "usage": "lastfm url <image link> [artist - album]"
-            },
-            {
-              "name": "lastfm vote",
-              "description": "Vote for the submitted covers of an album",
-              "usage": "lastfm vote <artist - album>"
             }
           ],
           "disabled": false
@@ -15567,30 +14602,6 @@
           "disabled": false
         },
         {
-          "name": "login",
-          "prefixPath": "login",
-          "slashPath": "/lastfm account login",
-          "aliases": [],
-          "category": "lastfm",
-          "description": "Link your Last.fm account",
-          "usage": "login",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "lastfm account login",
-              "description": "Log in and authenticate bleed to use your account",
-              "usage": "lastfm account login"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "lovetrack",
           "prefixPath": "lovetrack",
           "slashPath": null,
@@ -15608,33 +14619,6 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "milestones",
-          "prefixPath": "milestones",
-          "slashPath": "/lastfm milestone",
-          "aliases": [
-            "ms",
-            "milestone"
-          ],
-          "category": "lastfm",
-          "description": "Your Last.fm scrobble milestones",
-          "usage": "milestones [user]",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "lastfm milestone",
-              "description": "See what track your given scrobble number was",
-              "usage": "lastfm milestone <number>"
-            }
-          ],
           "disabled": false
         },
         {
@@ -15661,66 +14645,6 @@
           "disabled": false
         },
         {
-          "name": "playsalbum",
-          "prefixPath": "playsalbum",
-          "slashPath": null,
-          "aliases": [],
-          "category": "lastfm",
-          "description": "Your plays of the last album you listened to",
-          "usage": "playsalbum [member]",
-          "example": "playsalbum [member]",
-          "parameters": [
-            "member"
-          ],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "playsall",
-          "prefixPath": "playsall",
-          "slashPath": null,
-          "aliases": [],
-          "category": "lastfm",
-          "description": "Artist, album and song play counts together",
-          "usage": "playsall [member]",
-          "example": "playsall [member]",
-          "parameters": [
-            "member"
-          ],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "playsartist",
-          "prefixPath": "playsartist",
-          "slashPath": null,
-          "aliases": [],
-          "category": "lastfm",
-          "description": "Your plays of the latest artist",
-          "usage": "playsartist [member]",
-          "example": "playsartist [member]",
-          "parameters": [
-            "member"
-          ],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
           "name": "playsperiod",
           "prefixPath": "playsperiod",
           "slashPath": null,
@@ -15731,52 +14655,6 @@
           "example": "playsperiod [period] [member]",
           "parameters": [
             "period",
-            "member"
-          ],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "playstotal",
-          "prefixPath": "playstotal",
-          "slashPath": "/lastfm plays total",
-          "aliases": [],
-          "category": "lastfm",
-          "description": "Your total scrobbles and daily average",
-          "usage": "playstotal [member]",
-          "example": "playstotal [member]",
-          "parameters": [
-            "member"
-          ],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "lastfm plays total",
-              "description": "View your total Last.fm scrobbles",
-              "usage": "lastfm plays total [member]"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "playstrack",
-          "prefixPath": "playstrack",
-          "slashPath": null,
-          "aliases": [],
-          "category": "lastfm",
-          "description": "Your plays of the latest track",
-          "usage": "playstrack [member]",
-          "example": "playstrack [member]",
-          "parameters": [
             "member"
           ],
           "permissions": [],
@@ -16036,32 +14914,6 @@
           "disabled": false
         },
         {
-          "name": "streak",
-          "prefixPath": "streak",
-          "slashPath": "/lastfm streak",
-          "aliases": [
-            "str"
-          ],
-          "category": "lastfm",
-          "description": "Your current listening streak",
-          "usage": "streak [user]",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "lastfm streak",
-              "description": "View your current listening streak",
-              "usage": "lastfm streak [member]"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "taste",
           "prefixPath": "taste",
           "slashPath": "/lastfm taste",
@@ -16254,30 +15106,6 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "unset",
-          "prefixPath": "unset",
-          "slashPath": "/lastfm account logout",
-          "aliases": [],
-          "category": "lastfm",
-          "description": "Unlink your Last.fm account",
-          "usage": "unset",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "lastfm account logout",
-              "description": "Disconnect your Last.fm account from bleed",
-              "usage": "lastfm account logout"
-            }
-          ],
           "disabled": false
         },
         {
@@ -18172,6 +17000,16 @@
               "usage": "giveaways cancel"
             },
             {
+              "name": "giveaways edit button",
+              "description": "Change button",
+              "usage": "giveaways edit button"
+            },
+            {
+              "name": "giveaways edit emoji",
+              "description": "Change emoji",
+              "usage": "giveaways edit emoji"
+            },
+            {
               "name": "giveaways drop",
               "description": "Start a giveaway with your duration, winners and prize description",
               "usage": "giveaways drop"
@@ -18300,16 +17138,6 @@
               "name": "giveaways message variables",
               "description": "Start a giveaway with your duration, winners and prize description",
               "usage": "giveaways message variables"
-            },
-            {
-              "name": "giveaways edit button",
-              "description": "Start a giveaway with your duration, winners and prize description",
-              "usage": "giveaways edit button"
-            },
-            {
-              "name": "giveaways edit emoji",
-              "description": "Start a giveaway with your duration, winners and prize description",
-              "usage": "giveaways edit emoji"
             }
           ],
           "disabled": false
@@ -18385,35 +17213,6 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gwcancel",
-          "prefixPath": "gwcancel",
-          "slashPath": "/giveaways cancel",
-          "aliases": [
-            "gcancel",
-            "gwdelete"
-          ],
-          "category": "giveaways",
-          "description": "Cancel a giveaway",
-          "usage": "gwcancel [giveaway]",
-          "example": "gwcancel [giveaway]",
-          "parameters": [
-            "giveaway"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "giveaways cancel",
-              "description": "Cancel a giveaway",
-              "usage": "giveaways cancel [giveaway]"
-            }
-          ],
           "disabled": false
         },
         {
@@ -18500,409 +17299,6 @@
           "disabled": false
         },
         {
-          "name": "gwedit",
-          "prefixPath": "gwedit",
-          "slashPath": null,
-          "aliases": [
-            "gedit"
-          ],
-          "category": "giveaways",
-          "description": "Update prize, style or rules",
-          "usage": "gwedit <message> [prize] [winners] [extend] [duration] [description] [color] [image] [thumbnail] [button] [emoji] [minlevel] [maxlevel] [age] [stay] [host] [roles] [requiredroles]",
-          "example": "gwedit <message> [prize] [winners] [extend] [duration] [description] [color] [image] [thumbnail] [button] [emoji] [minlevel] [maxlevel] [age] [stay] [host] [roles] [requiredroles]",
-          "parameters": [
-            "message",
-            "prize",
-            "winners",
-            "extend",
-            "duration",
-            "description",
-            "color",
-            "image",
-            "thumbnail",
-            "button",
-            "emoji",
-            "minlevel",
-            "maxlevel",
-            "age",
-            "stay",
-            "host",
-            "roles",
-            "requiredroles"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gweditage",
-          "prefixPath": "gweditage",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change age",
-          "usage": "gweditage <message> <age>",
-          "example": "gweditage <message> <age>",
-          "parameters": [
-            "message",
-            "age"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gweditbutton",
-          "prefixPath": "gweditbutton",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change button",
-          "usage": "gweditbutton <message> <button>",
-          "example": "gweditbutton <message> <button>",
-          "parameters": [
-            "message",
-            "button"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gweditcolor",
-          "prefixPath": "gweditcolor",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change color",
-          "usage": "gweditcolor <message> <color>",
-          "example": "gweditcolor <message> <color>",
-          "parameters": [
-            "message",
-            "color"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gweditdescription",
-          "prefixPath": "gweditdescription",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change description",
-          "usage": "gweditdescription <message> <description>",
-          "example": "gweditdescription <message> <description>",
-          "parameters": [
-            "message",
-            "description"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gweditduration",
-          "prefixPath": "gweditduration",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change duration",
-          "usage": "gweditduration <message> <duration>",
-          "example": "gweditduration <message> <duration>",
-          "parameters": [
-            "message",
-            "duration"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gweditemoji",
-          "prefixPath": "gweditemoji",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change emoji",
-          "usage": "gweditemoji <message> <emoji>",
-          "example": "gweditemoji <message> <emoji>",
-          "parameters": [
-            "message",
-            "emoji"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gwedithost",
-          "prefixPath": "gwedithost",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change host",
-          "usage": "gwedithost <message> <host>",
-          "example": "gwedithost <message> <host>",
-          "parameters": [
-            "message",
-            "host"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gweditimage",
-          "prefixPath": "gweditimage",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change image",
-          "usage": "gweditimage <message> <image>",
-          "example": "gweditimage <message> <image>",
-          "parameters": [
-            "message",
-            "image"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gweditmaxlevel",
-          "prefixPath": "gweditmaxlevel",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change maxlevel",
-          "usage": "gweditmaxlevel <message> <maxlevel>",
-          "example": "gweditmaxlevel <message> <maxlevel>",
-          "parameters": [
-            "message",
-            "maxlevel"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gweditminlevel",
-          "prefixPath": "gweditminlevel",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change minlevel",
-          "usage": "gweditminlevel <message> <minlevel>",
-          "example": "gweditminlevel <message> <minlevel>",
-          "parameters": [
-            "message",
-            "minlevel"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gweditprize",
-          "prefixPath": "gweditprize",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change prize",
-          "usage": "gweditprize <message> <prize>",
-          "example": "gweditprize <message> <prize>",
-          "parameters": [
-            "message",
-            "prize"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gweditrequiredroles",
-          "prefixPath": "gweditrequiredroles",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change requiredroles",
-          "usage": "gweditrequiredroles <message> <requiredroles>",
-          "example": "gweditrequiredroles <message> <requiredroles>",
-          "parameters": [
-            "message",
-            "requiredroles"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gweditroles",
-          "prefixPath": "gweditroles",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change roles",
-          "usage": "gweditroles <message> <roles>",
-          "example": "gweditroles <message> <roles>",
-          "parameters": [
-            "message",
-            "roles"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gweditstay",
-          "prefixPath": "gweditstay",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change stay",
-          "usage": "gweditstay <message> <stay>",
-          "example": "gweditstay <message> <stay>",
-          "parameters": [
-            "message",
-            "stay"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gweditthumbnail",
-          "prefixPath": "gweditthumbnail",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change thumbnail",
-          "usage": "gweditthumbnail <message> <thumbnail>",
-          "example": "gweditthumbnail <message> <thumbnail>",
-          "parameters": [
-            "message",
-            "thumbnail"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gweditwinners",
-          "prefixPath": "gweditwinners",
-          "slashPath": null,
-          "aliases": [],
-          "category": "giveaways",
-          "description": "Change winners",
-          "usage": "gweditwinners <message> <winners>",
-          "example": "gweditwinners <message> <winners>",
-          "parameters": [
-            "message",
-            "winners"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gwend",
-          "prefixPath": "gwend",
-          "slashPath": "/giveaways end",
-          "aliases": [
-            "gend"
-          ],
-          "category": "giveaways",
-          "description": "End a giveaway early",
-          "usage": "gwend [giveaway]",
-          "example": "gwend [giveaway]",
-          "parameters": [
-            "giveaway"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "giveaways end",
-              "description": "End a giveaway early",
-              "usage": "giveaways end [giveaway]"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "gwentries",
           "prefixPath": "gwentries",
           "slashPath": null,
@@ -18939,26 +17335,6 @@
           "parameters": [
             "message"
           ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "gwlist",
-          "prefixPath": "gwlist",
-          "slashPath": null,
-          "aliases": [
-            "gwactive"
-          ],
-          "category": "giveaways",
-          "description": "Browse active draws",
-          "usage": "gwlist",
-          "example": "gwlist",
-          "parameters": [],
           "permissions": [],
           "cooldown": 3000,
           "type": "prefix",
@@ -19216,35 +17592,6 @@
           "disabled": false
         },
         {
-          "name": "gwreroll",
-          "prefixPath": "gwreroll",
-          "slashPath": "/giveaways reroll",
-          "aliases": [
-            "greroll"
-          ],
-          "category": "giveaways",
-          "description": "Reroll a winner for a giveaway",
-          "usage": "gwreroll [giveaway] [winners]",
-          "example": "gwreroll [giveaway] [winners]",
-          "parameters": [
-            "giveaway",
-            "winners"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "giveaways reroll",
-              "description": "Reroll a winner for a giveaway",
-              "usage": "giveaways reroll [giveaway] [winners]"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "gwresume",
           "prefixPath": "gwresume",
           "slashPath": null,
@@ -19469,26 +17816,6 @@
               "usage": "autorole buttonrole menu"
             },
             {
-              "name": "autorole dropdownrole create",
-              "description": "Post a dropdown role menu in a channel",
-              "usage": "autorole dropdownrole create (channel) (role)"
-            },
-            {
-              "name": "autorole dropdownrole add",
-              "description": "Add a role to a dropdown menu",
-              "usage": "autorole dropdownrole add (message_link) (role)"
-            },
-            {
-              "name": "autorole dropdownrole remove",
-              "description": "Remove a role from a dropdown menu",
-              "usage": "autorole dropdownrole remove (message_link) (index)"
-            },
-            {
-              "name": "autorole dropdownrole menu",
-              "description": "Manage dropdown roles",
-              "usage": "autorole dropdownrole menu"
-            },
-            {
               "name": "autorole stickyrole add",
               "description": "Reapply a role on join",
               "usage": "autorole stickyrole add (role) [member]"
@@ -19502,6 +17829,30 @@
               "name": "autorole stickyrole menu",
               "description": "Manage sticky roles",
               "usage": "autorole stickyrole menu"
+            },
+            {
+              "name": "autorole dropdownrole create",
+              "description": "Post a dropdown role menu in a channel",
+              "usage": "autorole dropdownrole create <channel> <role>",
+              "prefix": false
+            },
+            {
+              "name": "autorole dropdownrole add",
+              "description": "Add a role to a dropdown menu",
+              "usage": "autorole dropdownrole add <message_link> <role>",
+              "prefix": false
+            },
+            {
+              "name": "autorole dropdownrole remove",
+              "description": "Remove a role from a dropdown menu",
+              "usage": "autorole dropdownrole remove <message_link> <index>",
+              "prefix": false
+            },
+            {
+              "name": "autorole dropdownrole menu",
+              "description": "Manage dropdown roles",
+              "usage": "autorole dropdownrole menu",
+              "prefix": false
             }
           ],
           "disabled": false
@@ -19601,94 +17952,6 @@
           "disabled": false
         },
         {
-          "name": "boosteraward",
-          "prefixPath": "boosteraward",
-          "slashPath": null,
-          "aliases": [
-            "boosterawardrole"
-          ],
-          "category": "roles",
-          "description": "Give a role to members when they boost (empty = disable)",
-          "usage": "boosteraward [role]",
-          "example": "boosteraward [role]",
-          "parameters": [
-            "role"
-          ],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "boostercleanup",
-          "prefixPath": "boostercleanup",
-          "slashPath": null,
-          "aliases": [
-            "boosterclean"
-          ],
-          "category": "roles",
-          "description": "Delete booster roles of members who stopped boosting or left",
-          "usage": "boostercleanup",
-          "example": "boostercleanup",
-          "parameters": [],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "boosterdominant",
-          "prefixPath": "boosterdominant",
-          "slashPath": null,
-          "aliases": [],
-          "category": "roles",
-          "description": "Match your booster role to your avatar",
-          "usage": "boosterdominant",
-          "example": "boosterdominant",
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 10000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "boosterfilter",
-          "prefixPath": "boosterfilter",
-          "slashPath": null,
-          "aliases": [
-            "boosterblock"
-          ],
-          "category": "roles",
-          "description": "Block a word from booster role names (run again to unblock)",
-          "usage": "boosterfilter <word>",
-          "example": "boosterfilter <word>",
-          "parameters": [
-            "word"
-          ],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
           "name": "boosterhoist",
           "prefixPath": "boosterhoist",
           "slashPath": null,
@@ -19704,92 +17967,6 @@
           ],
           "permissions": [],
           "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "boostericonimage",
-          "prefixPath": "boostericonimage",
-          "slashPath": null,
-          "aliases": [
-            "boostericonimg"
-          ],
-          "category": "roles",
-          "description": "Set an image as your booster role icon (server level 2+)",
-          "usage": "boostericonimage <image>",
-          "example": "boostericonimage <image>",
-          "parameters": [
-            "image"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "boosterlimit",
-          "prefixPath": "boosterlimit",
-          "slashPath": null,
-          "aliases": [
-            "boostermax"
-          ],
-          "category": "roles",
-          "description": "Maximum number of custom booster roles in the server (0 = none)",
-          "usage": "boosterlimit <amount>",
-          "example": "boosterlimit <amount>",
-          "parameters": [
-            "amount"
-          ],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "boosterlist",
-          "prefixPath": "boosterlist",
-          "slashPath": null,
-          "aliases": [
-            "boosterroles"
-          ],
-          "category": "roles",
-          "description": "List the custom booster roles",
-          "usage": "boosterlist",
-          "example": "boosterlist",
-          "parameters": [],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "boosterrandom",
-          "prefixPath": "boosterrandom",
-          "slashPath": null,
-          "aliases": [],
-          "category": "roles",
-          "description": "Pick a random color for your booster role",
-          "usage": "boosterrandom",
-          "example": "boosterrandom",
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 10000,
           "type": "prefix",
           "prefix": true,
           "slash": false,
@@ -19954,11 +18131,6 @@
               "usage": "boosterrole menu"
             },
             {
-              "name": "boosterrole clear",
-              "description": "Create your own booster role",
-              "usage": "boosterrole clear"
-            },
-            {
               "name": "boosterrole toggle",
               "description": "Create your own booster role",
               "usage": "boosterrole toggle"
@@ -19977,6 +18149,12 @@
               "name": "boosterrole filter remove",
               "description": "Unblacklist a word for booster role names",
               "usage": "boosterrole filter remove (word)"
+            },
+            {
+              "name": "boosterrole clear",
+              "description": "Create your own booster role",
+              "usage": "boosterrole clear",
+              "prefix": false
             }
           ],
           "disabled": false
@@ -20237,11 +18415,6 @@
               "usage": "role color set"
             },
             {
-              "name": "role clear",
-              "description": "Modify a member's roles",
-              "usage": "role clear"
-            },
-            {
               "name": "role stripstaff",
               "description": "Modify a member's roles",
               "usage": "role stripstaff"
@@ -20265,35 +18438,12 @@
               "name": "role bots add",
               "description": "Modify a member's roles",
               "usage": "role bots add"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "roleadd",
-          "prefixPath": "roleadd",
-          "slashPath": "/role add",
-          "aliases": [],
-          "category": "roles",
-          "description": "Add a role to a member",
-          "usage": "role add <member> <role>",
-          "example": "role add <member> <role>",
-          "parameters": [
-            "member",
-            "role"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
+            },
             {
-              "name": "role add",
-              "description": "Add a role to a member",
-              "usage": "role add <member> <role>"
+              "name": "role clear",
+              "description": "Modify a member's roles",
+              "usage": "role clear",
+              "prefix": false
             }
           ],
           "disabled": false
@@ -20325,95 +18475,8 @@
           "disabled": false
         },
         {
-          "name": "rolebots",
-          "prefixPath": "rolebots",
-          "slashPath": "/role bots add",
-          "aliases": [
-            "givebots"
-          ],
-          "category": "roles",
-          "description": "Add a role to every bot",
-          "usage": "role bots <role>",
-          "example": "role bots <role>",
-          "parameters": [
-            "role"
-          ],
-          "permissions": [
-            "ManageRoles",
-            "ManageGuild"
-          ],
-          "cooldown": 30000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role bots add",
-              "description": "Add a role to every bot",
-              "usage": "role bots add <role>"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "rolebotsremove",
-          "prefixPath": "rolebotsremove",
-          "slashPath": "/role bots remove",
-          "aliases": [],
-          "category": "roles",
-          "description": "Remove a role from every bot",
-          "usage": "role bots remove <role>",
-          "example": "role bots remove <role>",
-          "parameters": [
-            "role"
-          ],
-          "permissions": [
-            "ManageRoles",
-            "ManageGuild"
-          ],
-          "cooldown": 30000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role bots remove",
-              "description": "Remove a role from every bot",
-              "usage": "role bots remove <role>"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "rolecancel",
-          "prefixPath": "rolecancel",
-          "slashPath": "/role cancel",
-          "aliases": [],
-          "category": "roles",
-          "description": "Cancel a running mass role task",
-          "usage": "role cancel",
-          "example": "role cancel",
-          "parameters": [],
-          "permissions": [
-            "ManageRoles",
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role cancel",
-              "description": "Cancel a running mass role task",
-              "usage": "role cancel"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "roleclear",
-          "prefixPath": "roleclear",
+          "prefixPath": null,
           "slashPath": "/role clear",
           "aliases": [],
           "category": "roles",
@@ -20428,14 +18491,15 @@
             "ManageRoles"
           ],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
               "name": "role clear",
               "description": "Clear a role setting",
-              "usage": "role clear <role> <setting>"
+              "usage": "role clear <role> <setting>",
+              "prefix": false
             }
           ],
           "disabled": false
@@ -20485,37 +18549,6 @@
           "disabled": false
         },
         {
-          "name": "rolecolor",
-          "prefixPath": "rolecolor",
-          "slashPath": "/role color set",
-          "aliases": [
-            "rolecolour"
-          ],
-          "category": "roles",
-          "description": "Set a color for a role",
-          "usage": "role color <color> <role>",
-          "example": "role color <color> <role>",
-          "parameters": [
-            "color",
-            "role"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role color set",
-              "description": "Set a color for a role",
-              "usage": "role color set <color> <role>"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "rolecompare",
           "prefixPath": "rolecompare",
           "slashPath": null,
@@ -20527,51 +18560,6 @@
           "parameters": [
             "first",
             "second"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "rolecreate",
-          "prefixPath": "rolecreate",
-          "slashPath": null,
-          "aliases": [],
-          "category": "roles",
-          "description": "Create a new role",
-          "usage": "rolecreate <name>",
-          "example": "rolecreate <name>",
-          "parameters": [
-            "name"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "rolecreatecolor",
-          "prefixPath": "rolecreatecolor",
-          "slashPath": null,
-          "aliases": [],
-          "category": "roles",
-          "description": "Create a role with a hex color",
-          "usage": "rolecreatecolor <color> <name>",
-          "example": "rolecreatecolor <color> <name>",
-          "parameters": [
-            "color",
-            "name"
           ],
           "permissions": [
             "ManageRoles"
@@ -20601,85 +18589,6 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "roledel",
-          "prefixPath": "roledel",
-          "slashPath": "/role delete",
-          "aliases": [],
-          "category": "roles",
-          "description": "Delete a role",
-          "usage": "role delete <role>",
-          "example": "role delete <role>",
-          "parameters": [
-            "role"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role delete",
-              "description": "Delete a role",
-              "usage": "role delete <role>"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "roledelete",
-          "prefixPath": "roledelete",
-          "slashPath": null,
-          "aliases": [],
-          "category": "roles",
-          "description": "Delete a role",
-          "usage": "roledelete <role>",
-          "example": "roledelete <role>",
-          "parameters": [
-            "role"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "roleeditname",
-          "prefixPath": "roleeditname",
-          "slashPath": "/role edit",
-          "aliases": [],
-          "category": "roles",
-          "description": "Change a role name",
-          "usage": "role edit <role> <name>",
-          "example": "role edit <role> <name>",
-          "parameters": [
-            "role",
-            "name"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role edit",
-              "description": "Change a role name",
-              "usage": "role edit <role> <name>"
-            }
-          ],
           "disabled": false
         },
         {
@@ -20748,36 +18657,6 @@
           "disabled": false
         },
         {
-          "name": "rolegradient",
-          "prefixPath": "rolegradient",
-          "slashPath": "/role color gradient",
-          "aliases": [],
-          "category": "roles",
-          "description": "Set a gradient color for a role",
-          "usage": "role color gradient <color> <second_color> <role>",
-          "example": "role color gradient <color> <second_color> <role>",
-          "parameters": [
-            "color",
-            "second_color",
-            "role"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role color gradient",
-              "description": "Set a gradient color for a role",
-              "usage": "role color gradient <color> <second_color> <role>"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "rolegrant",
           "prefixPath": "rolegrant",
           "slashPath": null,
@@ -20798,156 +18677,6 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "rolehas",
-          "prefixPath": "rolehas",
-          "slashPath": "/role has add",
-          "aliases": [],
-          "category": "roles",
-          "description": "Add a role to members with a specific role",
-          "usage": "role has <role> <assign_role>",
-          "example": "role has <role> <assign_role>",
-          "parameters": [
-            "role",
-            "assign_role"
-          ],
-          "permissions": [
-            "ManageRoles",
-            "ManageGuild"
-          ],
-          "cooldown": 30000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role has add",
-              "description": "Add a role to members with a specific role",
-              "usage": "role has add <role> <assign_role>"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "rolehasremove",
-          "prefixPath": "rolehasremove",
-          "slashPath": "/role has remove",
-          "aliases": [],
-          "category": "roles",
-          "description": "Remove a role from members with a specific role",
-          "usage": "role has remove <role> <remove_role>",
-          "example": "role has remove <role> <remove_role>",
-          "parameters": [
-            "role",
-            "remove_role"
-          ],
-          "permissions": [
-            "ManageRoles",
-            "ManageGuild"
-          ],
-          "cooldown": 30000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role has remove",
-              "description": "Remove a role from members with a specific role",
-              "usage": "role has remove <role> <remove_role>"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "rolehoist",
-          "prefixPath": "rolehoist",
-          "slashPath": "/role hoist",
-          "aliases": [
-            "hoist"
-          ],
-          "category": "roles",
-          "description": "Toggle hoisting a role",
-          "usage": "role hoist <role>",
-          "example": "role hoist <role>",
-          "parameters": [
-            "role"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role hoist",
-              "description": "Toggle hoisting a role",
-              "usage": "role hoist <role>"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "rolehumans",
-          "prefixPath": "rolehumans",
-          "slashPath": "/role humans add",
-          "aliases": [
-            "givehumans"
-          ],
-          "category": "roles",
-          "description": "Add a role to every human",
-          "usage": "role humans <role>",
-          "example": "role humans <role>",
-          "parameters": [
-            "role"
-          ],
-          "permissions": [
-            "ManageRoles",
-            "ManageGuild"
-          ],
-          "cooldown": 30000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role humans add",
-              "description": "Add a role to every human",
-              "usage": "role humans add <role>"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "rolehumansremove",
-          "prefixPath": "rolehumansremove",
-          "slashPath": "/role humans remove",
-          "aliases": [],
-          "category": "roles",
-          "description": "Remove a role from every human",
-          "usage": "role humans remove <role>",
-          "example": "role humans remove <role>",
-          "parameters": [
-            "role"
-          ],
-          "permissions": [
-            "ManageRoles",
-            "ManageGuild"
-          ],
-          "cooldown": 30000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role humans remove",
-              "description": "Remove a role from every human",
-              "usage": "role humans remove <role>"
-            }
-          ],
           "disabled": false
         },
         {
@@ -20983,88 +18712,6 @@
           "disabled": false
         },
         {
-          "name": "rolein",
-          "prefixPath": "rolein",
-          "slashPath": null,
-          "aliases": [],
-          "category": "roles",
-          "description": "Give a role to everyone in another role",
-          "usage": "rolein <source> <role>",
-          "example": "rolein <source> <role>",
-          "parameters": [
-            "source",
-            "role"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 15000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "rolemake",
-          "prefixPath": "rolemake",
-          "slashPath": "/role create",
-          "aliases": [],
-          "category": "roles",
-          "description": "Create a role with an optional color",
-          "usage": "role create [color] <name>",
-          "example": "role create #ff66cc Cool Kids",
-          "parameters": [
-            "name",
-            "color"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role create",
-              "description": "Create a role with an optional color",
-              "usage": "role create <name> [color]"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "rolementionable",
-          "prefixPath": "rolementionable",
-          "slashPath": "/role mentionable",
-          "aliases": [
-            "mentionable"
-          ],
-          "category": "roles",
-          "description": "Toggle mentioning a role",
-          "usage": "role mentionable <role>",
-          "example": "role mentionable <role>",
-          "parameters": [
-            "role"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role mentionable",
-              "description": "Toggle mentioning a role",
-              "usage": "role mentionable <role>"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "rolemove",
           "prefixPath": "rolemove",
           "slashPath": null,
@@ -21082,29 +18729,6 @@
             "ManageRoles"
           ],
           "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "roleoutof",
-          "prefixPath": "roleoutof",
-          "slashPath": null,
-          "aliases": [],
-          "category": "roles",
-          "description": "Remove a role from everyone in another role",
-          "usage": "roleoutof <source> <role>",
-          "example": "roleoutof <source> <role>",
-          "parameters": [
-            "source",
-            "role"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 15000,
           "type": "prefix",
           "prefix": true,
           "slash": false,
@@ -21154,89 +18778,6 @@
           "disabled": false
         },
         {
-          "name": "roleremove",
-          "prefixPath": "roleremove",
-          "slashPath": "/role remove",
-          "aliases": [],
-          "category": "roles",
-          "description": "Remove a role from a member",
-          "usage": "role remove <member> <role>",
-          "example": "role remove <member> <role>",
-          "parameters": [
-            "member",
-            "role"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role remove",
-              "description": "Remove a role from a member",
-              "usage": "role remove <member> <role>"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "rolerename",
-          "prefixPath": "rolerename",
-          "slashPath": null,
-          "aliases": [],
-          "category": "roles",
-          "description": "Rename a role",
-          "usage": "rolerename <role> <name>",
-          "example": "rolerename <role> <name>",
-          "parameters": [
-            "role",
-            "name"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "rolerestore",
-          "prefixPath": "rolerestore",
-          "slashPath": "/role restore",
-          "aliases": [
-            "restoreroles",
-            "restore"
-          ],
-          "category": "roles",
-          "description": "Restore roles to a member",
-          "usage": "role restore [member|on|off]",
-          "example": "role restore [member|on|off]",
-          "parameters": [
-            "member"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role restore",
-              "description": "Restore roles to a member",
-              "usage": "role restore [member]"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "rolerevoke",
           "prefixPath": "rolerevoke",
           "slashPath": null,
@@ -21279,34 +18820,6 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "rolestripstaff",
-          "prefixPath": "rolestripstaff",
-          "slashPath": "/role stripstaff",
-          "aliases": [],
-          "category": "roles",
-          "description": "Strip staff roles from a member",
-          "usage": "role stripstaff <member>",
-          "example": "role stripstaff <member>",
-          "parameters": [
-            "member"
-          ],
-          "permissions": [
-            "Administrator"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role stripstaff",
-              "description": "Strip staff roles from a member",
-              "usage": "role stripstaff <member>"
-            }
-          ],
           "disabled": false
         },
         {
@@ -21377,35 +18890,6 @@
               "name": "role temproles",
               "description": "List all active temporary roles",
               "usage": "role temproles"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "roletopcolor",
-          "prefixPath": "roletopcolor",
-          "slashPath": "/role topcolor",
-          "aliases": [],
-          "category": "roles",
-          "description": "Change your highest role's color",
-          "usage": "role topcolor <color> [member]",
-          "example": "role topcolor <color> [member]",
-          "parameters": [
-            "color",
-            "member"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "role topcolor",
-              "description": "Change your highest role's color",
-              "usage": "role topcolor <color> [member]"
             }
           ],
           "disabled": false
@@ -21638,50 +19122,6 @@
           "disabled": false
         },
         {
-          "name": "temproleadd",
-          "prefixPath": "temproleadd",
-          "slashPath": null,
-          "aliases": [],
-          "category": "roles",
-          "description": "add temporary role assignments",
-          "usage": "temproleadd <member> <role> <duration>",
-          "example": "temproleadd <member> <role> <duration>",
-          "parameters": [
-            "member",
-            "role",
-            "duration"
-          ],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "temprolelist",
-          "prefixPath": "temprolelist",
-          "slashPath": null,
-          "aliases": [],
-          "category": "roles",
-          "description": "list temporary role assignments",
-          "usage": "temprolelist",
-          "example": "temprolelist",
-          "parameters": [],
-          "permissions": [
-            "ManageRoles"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
           "name": "temproleremove",
           "prefixPath": "temproleremove",
           "slashPath": null,
@@ -21905,57 +19345,6 @@
           "disabled": false
         },
         {
-          "name": "birthdaychannel",
-          "prefixPath": "birthdaychannel",
-          "slashPath": null,
-          "aliases": [
-            "bdaychannel"
-          ],
-          "category": "community",
-          "description": "Set where birthdays are announced",
-          "usage": "birthdaychannel [#channel|off]",
-          "example": "birthdaychannel #general",
-          "parameters": [
-            "channel"
-          ],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "birthdaylist",
-          "prefixPath": "birthdaylist",
-          "slashPath": "/birthday list",
-          "aliases": [
-            "bdaylist",
-            "birthdays"
-          ],
-          "category": "community",
-          "description": "Upcoming birthdays in this server",
-          "usage": "birthdaylist",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "birthday list",
-              "description": "View a list of every member's birthday",
-              "usage": "birthday list"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "birthdayremove",
           "prefixPath": "birthdayremove",
           "slashPath": null,
@@ -21974,59 +19363,6 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "birthdayrole",
-          "prefixPath": "birthdayrole",
-          "slashPath": null,
-          "aliases": [
-            "bdayrole"
-          ],
-          "category": "community",
-          "description": "Set the role given on birthdays",
-          "usage": "birthdayrole [@role|off]",
-          "example": "birthdayrole @Birthday",
-          "parameters": [
-            "role"
-          ],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "birthdayset",
-          "prefixPath": "birthdayset",
-          "slashPath": "/birthday set",
-          "aliases": [
-            "bdayset",
-            "setbirthday"
-          ],
-          "category": "community",
-          "description": "Set your birthday",
-          "usage": "birthdayset <date>",
-          "example": "birthdayset dec 25   (year optional: 25 12 1999)",
-          "parameters": [
-            "date"
-          ],
-          "permissions": [],
-          "cooldown": 10000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "birthday set",
-              "description": "Set your birthday",
-              "usage": "birthday set <date>"
-            }
-          ],
           "disabled": false
         },
         {
@@ -22108,7 +19444,7 @@
         },
         {
           "name": "confess",
-          "prefixPath": "confess",
+          "prefixPath": null,
           "slashPath": "/confess",
           "aliases": [
             "confession"
@@ -22120,15 +19456,15 @@
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [],
           "disabled": false
         },
         {
           "name": "confessban",
-          "prefixPath": "confessban",
+          "prefixPath": null,
           "slashPath": "/confessions block",
           "aliases": [
             "confessionban"
@@ -22144,8 +19480,8 @@
             "ManageMessages"
           ],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -22158,7 +19494,7 @@
         },
         {
           "name": "confesschannel",
-          "prefixPath": "confesschannel",
+          "prefixPath": null,
           "slashPath": "/confessions config",
           "aliases": [
             "confessionchannel",
@@ -22176,8 +19512,8 @@
             "ManageGuild"
           ],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -22190,7 +19526,7 @@
         },
         {
           "name": "confessdelete",
-          "prefixPath": "confessdelete",
+          "prefixPath": null,
           "slashPath": "/confessions delete",
           "aliases": [
             "confessionremove",
@@ -22207,8 +19543,8 @@
             "ManageMessages"
           ],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -22221,7 +19557,7 @@
         },
         {
           "name": "confessreset",
-          "prefixPath": "confessreset",
+          "prefixPath": null,
           "slashPath": "/confessions reset",
           "aliases": [
             "confessionreset"
@@ -22235,8 +19571,8 @@
             "ManageGuild"
           ],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -22249,7 +19585,7 @@
         },
         {
           "name": "confessunban",
-          "prefixPath": "confessunban",
+          "prefixPath": null,
           "slashPath": "/confessions unblock",
           "aliases": [
             "confessionunban"
@@ -22265,8 +19601,8 @@
             "ManageMessages"
           ],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -22453,82 +19789,6 @@
           "disabled": false
         },
         {
-          "name": "highlightclear",
-          "prefixPath": "highlightclear",
-          "slashPath": null,
-          "aliases": [
-            "hlclear"
-          ],
-          "category": "community",
-          "description": "Remove all your highlight words here",
-          "usage": "highlightclear",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "highlightlist",
-          "prefixPath": "highlightlist",
-          "slashPath": "/highlight menu",
-          "aliases": [
-            "hllist",
-            "highlights"
-          ],
-          "category": "community",
-          "description": "Your highlight words in this server",
-          "usage": "highlightlist",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "highlight menu",
-              "description": "Manage your highlights",
-              "usage": "highlight menu"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "highlightremove",
-          "prefixPath": "highlightremove",
-          "slashPath": "/highlight remove",
-          "aliases": [
-            "hlremove",
-            "hldel"
-          ],
-          "category": "community",
-          "description": "Stop highlighting a word",
-          "usage": "highlightremove <word>",
-          "example": "highlightremove lowest bot",
-          "parameters": [
-            "word"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "highlight remove",
-              "description": "Remove a highlighted keyword",
-              "usage": "highlight remove <keyword>"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "leavehome",
           "prefixPath": "leavehome",
           "slashPath": null,
@@ -22645,35 +19905,6 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "reminddelete",
-          "prefixPath": "reminddelete",
-          "slashPath": "/remind remove",
-          "aliases": [
-            "remindremove",
-            "unremind"
-          ],
-          "category": "community",
-          "description": "Delete one reminder",
-          "usage": "reminddelete <id>",
-          "example": "reminddelete a1b2c3",
-          "parameters": [
-            "id"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "remind remove",
-              "description": "Remove a reminder",
-              "usage": "remind remove <id>"
-            }
-          ],
           "disabled": false
         },
         {
@@ -22982,31 +20213,6 @@
           "disabled": false
         },
         {
-          "name": "suggestapprove",
-          "prefixPath": "suggestapprove",
-          "slashPath": null,
-          "aliases": [
-            "suggestyes"
-          ],
-          "category": "community",
-          "description": "Approve a suggestion",
-          "usage": "suggestapprove <number> [reason]",
-          "example": "suggestapprove 7 Great idea",
-          "parameters": [
-            "number",
-            "reason"
-          ],
-          "permissions": [
-            "ManageMessages"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
           "name": "suggestchannel",
           "prefixPath": "suggestchannel",
           "slashPath": null,
@@ -23022,31 +20228,6 @@
           ],
           "permissions": [
             "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "suggestconsider",
-          "prefixPath": "suggestconsider",
-          "slashPath": null,
-          "aliases": [
-            "suggestmaybe"
-          ],
-          "category": "community",
-          "description": "Mark a suggestion as being considered",
-          "usage": "suggestconsider <number> [reason]",
-          "example": "suggestconsider 7 Discussing it",
-          "parameters": [
-            "number",
-            "reason"
-          ],
-          "permissions": [
-            "ManageMessages"
           ],
           "cooldown": 3000,
           "type": "prefix",
@@ -23080,31 +20261,6 @@
           "disabled": false
         },
         {
-          "name": "suggestdeny",
-          "prefixPath": "suggestdeny",
-          "slashPath": null,
-          "aliases": [
-            "suggestno"
-          ],
-          "category": "community",
-          "description": "Deny a suggestion",
-          "usage": "suggestdeny <number> [reason]",
-          "example": "suggestdeny 7 Out of scope",
-          "parameters": [
-            "number",
-            "reason"
-          ],
-          "permissions": [
-            "ManageMessages"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
           "name": "suggestions",
           "prefixPath": "suggestions",
           "slashPath": null,
@@ -23117,28 +20273,6 @@
           "example": null,
           "parameters": [],
           "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "suggestreset",
-          "prefixPath": "suggestreset",
-          "slashPath": null,
-          "aliases": [],
-          "category": "community",
-          "description": "Reopen voting on an existing suggestion",
-          "usage": "suggestreset <number>",
-          "example": "suggestreset <number>",
-          "parameters": [
-            "number"
-          ],
-          "permissions": [
-            "ManageMessages"
-          ],
           "cooldown": 3000,
           "type": "prefix",
           "prefix": true,
@@ -23262,89 +20396,6 @@
               "usage": "tags use <name>"
             }
           ],
-          "disabled": false
-        },
-        {
-          "name": "tagcreate",
-          "prefixPath": "tagcreate",
-          "slashPath": "/tags add",
-          "aliases": [
-            "tagadd"
-          ],
-          "category": "community",
-          "description": "Create a tag",
-          "usage": "tagcreate <name> <content>",
-          "example": "tagcreate rules Be kind.",
-          "parameters": [
-            "name",
-            "content"
-          ],
-          "permissions": [
-            "AttachFiles"
-          ],
-          "cooldown": 5000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "tags add",
-              "description": "Add a tag",
-              "usage": "tags add <name> [attachment]"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "tagdelete",
-          "prefixPath": "tagdelete",
-          "slashPath": "/tags remove",
-          "aliases": [
-            "tagremove",
-            "tagrm"
-          ],
-          "category": "community",
-          "description": "Delete one of your tags",
-          "usage": "tagdelete <name>",
-          "example": "tagdelete rules",
-          "parameters": [
-            "name"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "tags remove",
-              "description": "Remove a tag",
-              "usage": "tags remove <name>"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "tagedit",
-          "prefixPath": "tagedit",
-          "slashPath": null,
-          "aliases": [
-            "tagupdate"
-          ],
-          "category": "community",
-          "description": "Edit one of your tags",
-          "usage": "tagedit <name> <new content>",
-          "example": "tagedit rules Be kind and have fun.",
-          "parameters": [
-            "name",
-            "content"
-          ],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
           "disabled": false
         },
         {
@@ -23484,99 +20535,6 @@
           "disabled": false
         },
         {
-          "name": "tagrandom",
-          "prefixPath": "tagrandom",
-          "slashPath": "/tags random",
-          "aliases": [],
-          "category": "community",
-          "description": "Send a random server tag",
-          "usage": "tagrandom",
-          "example": "tagrandom",
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "tags random",
-              "description": "Get a random tag",
-              "usage": "tags random"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "tagrename",
-          "prefixPath": "tagrename",
-          "slashPath": null,
-          "aliases": [],
-          "category": "community",
-          "description": "Change the name of your tag",
-          "usage": "tagrename <current> <new>",
-          "example": "tagrename <current> <new>",
-          "parameters": [
-            "current",
-            "new"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "tagreset",
-          "prefixPath": "tagreset",
-          "slashPath": null,
-          "aliases": [],
-          "category": "community",
-          "description": "Delete all server tags after confirming the server ID",
-          "usage": "tagreset <server-id>",
-          "example": "tagreset <server-id>",
-          "parameters": [
-            "server-id"
-          ],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "tagsearch",
-          "prefixPath": "tagsearch",
-          "slashPath": "/tags search",
-          "aliases": [],
-          "category": "community",
-          "description": "Search by tag name or content",
-          "usage": "tagsearch <query>",
-          "example": "tagsearch <query>",
-          "parameters": [
-            "query"
-          ],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "tags search",
-              "description": "Search for tags containing a keyword",
-              "usage": "tags search <query>"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "timezone",
           "prefixPath": "timezone",
           "slashPath": "/timezone view",
@@ -23621,24 +20579,6 @@
           "disabled": false
         },
         {
-          "name": "timezonelist",
-          "prefixPath": "timezonelist",
-          "slashPath": null,
-          "aliases": [],
-          "category": "community",
-          "description": "Local times for cached server members",
-          "usage": "timezonelist",
-          "example": "timezonelist",
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
           "name": "timezoneremove",
           "prefixPath": "timezoneremove",
           "slashPath": null,
@@ -23657,35 +20597,6 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "timezoneset",
-          "prefixPath": "timezoneset",
-          "slashPath": "/timezone set",
-          "aliases": [
-            "tzset",
-            "settimezone"
-          ],
-          "category": "community",
-          "description": "Set your timezone",
-          "usage": "timezoneset <zone>",
-          "example": "timezoneset America/Bogota   |   timezoneset UTC+2   |   timezoneset madrid",
-          "parameters": [
-            "zone"
-          ],
-          "permissions": [],
-          "cooldown": 5000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "timezone set",
-              "description": "Set your timezone",
-              "usage": "timezone set <location>"
-            }
-          ],
           "disabled": false
         },
         {
@@ -23749,76 +20660,6 @@
           "usage": "exportxp",
           "example": "exportxp",
           "parameters": [],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "ignorechannel",
-          "prefixPath": "ignorechannel",
-          "slashPath": null,
-          "aliases": [
-            "xpignorechannel"
-          ],
-          "category": "levels",
-          "description": "Toggle a channel where no XP is earned",
-          "usage": "ignorechannel <channel>",
-          "example": "ignorechannel <channel>",
-          "parameters": [
-            "channel"
-          ],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "ignorelist",
-          "prefixPath": "ignorelist",
-          "slashPath": null,
-          "aliases": [
-            "xpignored"
-          ],
-          "category": "levels",
-          "description": "Show ignored channels and roles",
-          "usage": "ignorelist",
-          "example": "ignorelist",
-          "parameters": [],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "ignorerole",
-          "prefixPath": "ignorerole",
-          "slashPath": null,
-          "aliases": [
-            "xpignorerole"
-          ],
-          "category": "levels",
-          "description": "Toggle a role whose members earn no XP",
-          "usage": "ignorerole <role>",
-          "example": "ignorerole <role>",
-          "parameters": [
-            "role"
-          ],
           "permissions": [
             "ManageGuild"
           ],
@@ -23933,6 +20774,46 @@
           "slash": true,
           "subcommands": [
             {
+              "name": "levels messages",
+              "description": "Turn your own level-up messages on or off (also `levels messages`)",
+              "usage": "levels messages"
+            },
+            {
+              "name": "levels update",
+              "description": "Level settings: rates, stacking, level-up messages (also `levels`)",
+              "usage": "levels update"
+            },
+            {
+              "name": "levels ignore",
+              "description": "Toggle a channel where no XP is earned",
+              "usage": "levels ignore"
+            },
+            {
+              "name": "levels list",
+              "description": "Show ignored channels and roles",
+              "usage": "levels list"
+            },
+            {
+              "name": "levels roles",
+              "description": "View all level roles and the XP left to get them",
+              "usage": "levels roles"
+            },
+            {
+              "name": "levels sync",
+              "description": "Give every member the level reward roles they should already have",
+              "usage": "levels sync"
+            },
+            {
+              "name": "levels stackroles",
+              "description": "Keep every earned reward role (stack) or only the highest (replace)",
+              "usage": "levels stackroles"
+            },
+            {
+              "name": "levels messagemode",
+              "description": "Where level-up messages go: channel, DM or nowhere",
+              "usage": "levels messagemode"
+            },
+            {
               "name": "levels enable",
               "description": "Members earn XP by chatting and unlock role rewards",
               "usage": "levels enable"
@@ -23973,30 +20854,6 @@
               "usage": "levels config"
             }
           ],
-          "disabled": false
-        },
-        {
-          "name": "lvlannounce",
-          "prefixPath": "lvlannounce",
-          "slashPath": null,
-          "aliases": [
-            "levelannounce"
-          ],
-          "category": "levels",
-          "description": "Where level-up messages go: channel, DM or nowhere",
-          "usage": "lvlannounce <mode>",
-          "example": "lvlannounce <mode>",
-          "parameters": [
-            "mode"
-          ],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
           "disabled": false
         },
         {
@@ -24221,56 +21078,6 @@
           "disabled": false
         },
         {
-          "name": "rewardmode",
-          "prefixPath": "rewardmode",
-          "slashPath": null,
-          "aliases": [
-            "rewardstack"
-          ],
-          "category": "levels",
-          "description": "Keep every earned reward role (stack) or only the highest (replace)",
-          "usage": "rewardmode <mode>",
-          "example": "rewardmode <mode>",
-          "parameters": [
-            "mode"
-          ],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "rewards",
-          "prefixPath": "rewards",
-          "slashPath": "/levels roles",
-          "aliases": [
-            "levelrewards"
-          ],
-          "category": "levels",
-          "description": "View all level roles and the XP left to get them",
-          "usage": "rewards",
-          "example": "rewards",
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "levels roles",
-              "description": "View all Level Roles",
-              "usage": "levels roles"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "setlevel",
           "prefixPath": "setlevel",
           "slashPath": "/levels setlevel",
@@ -24320,34 +21127,6 @@
               "name": "levels setxp",
               "description": "Set a member's experience",
               "usage": "levels setxp <member> <amount>"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "syncrewards",
-          "prefixPath": "syncrewards",
-          "slashPath": "/levels sync",
-          "aliases": [
-            "rewardsync"
-          ],
-          "category": "levels",
-          "description": "Give every member the level reward roles they should already have",
-          "usage": "syncrewards",
-          "example": "syncrewards",
-          "parameters": [],
-          "permissions": [
-            "ManageGuild"
-          ],
-          "cooldown": 30000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "levels sync",
-              "description": "Update your members' level roles",
-              "usage": "levels sync"
             }
           ],
           "disabled": false
@@ -26254,37 +23033,6 @@
           "disabled": false
         },
         {
-          "name": "emojiaddmany",
-          "prefixPath": "emojiaddmany",
-          "slashPath": "/emoji addmany",
-          "aliases": [
-            "eaddmany",
-            "emojibulk"
-          ],
-          "category": "emoji",
-          "description": "Add several custom emojis at once (up to 10)",
-          "usage": "emojiaddmany <emoji> <emoji> ...",
-          "example": "emojiaddmany :a: :b:",
-          "parameters": [
-            "emojis"
-          ],
-          "permissions": [
-            "ManageGuildExpressions"
-          ],
-          "cooldown": 10000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "emoji addmany",
-              "description": "Bulk add emotes to the server",
-              "usage": "emoji addmany <emojis>"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "emojidetails",
           "prefixPath": "emojidetails",
           "slashPath": null,
@@ -26376,87 +23124,6 @@
               "usage": "emoji menu"
             }
           ],
-          "disabled": false
-        },
-        {
-          "name": "emojiremove",
-          "prefixPath": "emojiremove",
-          "slashPath": "/emoji remove",
-          "aliases": [
-            "eremove",
-            "emojidelete"
-          ],
-          "category": "emoji",
-          "description": "Delete a server emoji",
-          "usage": "emojiremove <emoji|name|id>",
-          "example": "emojiremove party",
-          "parameters": [
-            "emoji"
-          ],
-          "permissions": [
-            "ManageGuildExpressions"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "emoji remove",
-              "description": "Remove an emote from the server",
-              "usage": "emoji remove <emoji>"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "emojiremoveduplicates",
-          "prefixPath": "emojiremoveduplicates",
-          "slashPath": null,
-          "aliases": [
-            "edupes",
-            "emojidedupe"
-          ],
-          "category": "emoji",
-          "description": "Find emojis with identical images and optionally delete the newer copies",
-          "usage": "emojiremoveduplicates [confirm]",
-          "example": null,
-          "parameters": [
-            "confirm"
-          ],
-          "permissions": [
-            "ManageGuildExpressions"
-          ],
-          "cooldown": 30000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "emojirename",
-          "prefixPath": "emojirename",
-          "slashPath": null,
-          "aliases": [
-            "erename"
-          ],
-          "category": "emoji",
-          "description": "Rename a server emoji",
-          "usage": "emojirename <emoji|name|id> <new name>",
-          "example": "emojirename party fiesta",
-          "parameters": [
-            "emoji",
-            "name"
-          ],
-          "permissions": [
-            "ManageGuildExpressions"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
           "disabled": false
         },
         {
@@ -26587,21 +23254,6 @@
               "name": "feeds youtube menu",
               "description": "youtube alerts · menu",
               "usage": "feeds youtube menu"
-            },
-            {
-              "name": "feeds bluesky add",
-              "description": "bluesky alerts · add",
-              "usage": "feeds bluesky add (account) (channel)"
-            },
-            {
-              "name": "feeds bluesky remove",
-              "description": "bluesky alerts · remove",
-              "usage": "feeds bluesky remove (account)"
-            },
-            {
-              "name": "feeds bluesky menu",
-              "description": "bluesky alerts · menu",
-              "usage": "feeds bluesky menu"
             },
             {
               "name": "feeds subreddit add",
@@ -26923,7 +23575,7 @@
         },
         {
           "name": "connect4",
-          "prefixPath": "connect4",
+          "prefixPath": null,
           "slashPath": "/game connect4 play",
           "aliases": [
             "c4",
@@ -26938,8 +23590,8 @@
           ],
           "permissions": [],
           "cooldown": 5000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -27081,7 +23733,7 @@
         },
         {
           "name": "gamestats",
-          "prefixPath": "gamestats",
+          "prefixPath": null,
           "slashPath": "/game stats",
           "aliases": [],
           "category": "games",
@@ -27093,8 +23745,8 @@
           ],
           "permissions": [],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -27168,7 +23820,7 @@
         },
         {
           "name": "juulcharge",
-          "prefixPath": "juulcharge",
+          "prefixPath": null,
           "slashPath": "/game juul charge",
           "aliases": [
             "chargejuul"
@@ -27180,8 +23832,8 @@
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -27194,7 +23846,7 @@
         },
         {
           "name": "juulconfig",
-          "prefixPath": "juulconfig",
+          "prefixPath": null,
           "slashPath": "/game juul config",
           "aliases": [
             "juulset"
@@ -27210,8 +23862,8 @@
             "ManageGuild"
           ],
           "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
@@ -28263,7 +24915,8 @@
             {
               "name": "crypto convert",
               "description": "Convert an amount between cryptocurrencies and currencies",
-              "usage": "crypto convert <amount> <source> <target>"
+              "usage": "crypto convert <amount> <source> <target>",
+              "prefix": false
             }
           ],
           "disabled": false
@@ -28436,7 +25089,8 @@
             {
               "name": "crypto fees",
               "description": "View the current Bitcoin network fees",
-              "usage": "crypto fees"
+              "usage": "crypto fees",
+              "prefix": false
             }
           ],
           "disabled": false
@@ -33343,65 +29997,6 @@
       "label": "Sticker",
       "commands": [
         {
-          "name": "stickeradd",
-          "prefixPath": "stickeradd",
-          "slashPath": "/sticker add",
-          "aliases": [
-            "sadd"
-          ],
-          "category": "sticker",
-          "description": "Create a sticker from an image or link",
-          "usage": "stickeradd <name> [link|attachment]",
-          "example": "stickeradd wave https://site/img.png",
-          "parameters": [
-            "name",
-            "source"
-          ],
-          "permissions": [
-            "ManageGuildExpressions"
-          ],
-          "cooldown": 8000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "sticker add",
-              "description": "Download a sticker and add it to the server",
-              "usage": "sticker add [name] [url] [attachment]"
-            }
-          ],
-          "disabled": false
-        },
-        {
-          "name": "stickerdelete",
-          "prefixPath": "stickerdelete",
-          "slashPath": "/sticker remove",
-          "aliases": [],
-          "category": "sticker",
-          "description": "Delete a server sticker",
-          "usage": "stickerdelete <sticker>",
-          "example": "stickerdelete <sticker>",
-          "parameters": [
-            "sticker"
-          ],
-          "permissions": [
-            "ManageGuildExpressions"
-          ],
-          "cooldown": 3000,
-          "type": "hybrid",
-          "prefix": true,
-          "slash": true,
-          "subcommands": [
-            {
-              "name": "sticker remove",
-              "description": "Remove a sticker from the server",
-              "usage": "sticker remove <name>"
-            }
-          ],
-          "disabled": false
-        },
-        {
           "name": "stickerdescribe",
           "prefixPath": "stickerdescribe",
           "slashPath": null,
@@ -33452,52 +30047,6 @@
             }
           ],
           "disabled": false
-        },
-        {
-          "name": "stickerrename",
-          "prefixPath": "stickerrename",
-          "slashPath": null,
-          "aliases": [],
-          "category": "sticker",
-          "description": "Rename a server sticker",
-          "usage": "stickerrename <sticker> <name>",
-          "example": "stickerrename <sticker> <name>",
-          "parameters": [
-            "sticker",
-            "name"
-          ],
-          "permissions": [
-            "ManageGuildExpressions"
-          ],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "stickersteal",
-          "prefixPath": "stickersteal",
-          "slashPath": null,
-          "aliases": [
-            "sgrab",
-            "stealsticker"
-          ],
-          "category": "sticker",
-          "description": "Copy the sticker of a message into this server",
-          "usage": "stickersteal (reply to a message with a sticker)",
-          "example": null,
-          "parameters": [],
-          "permissions": [
-            "ManageGuildExpressions"
-          ],
-          "cooldown": 8000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
         }
       ]
     },
@@ -33507,7 +30056,7 @@
       "commands": [
         {
           "name": "ticketmove",
-          "prefixPath": "ticketmove",
+          "prefixPath": null,
           "slashPath": "/tickets move",
           "aliases": [],
           "category": "tickets",
@@ -33519,14 +30068,15 @@
             "ManageChannels"
           ],
           "cooldown": 4000,
-          "type": "hybrid",
-          "prefix": true,
+          "type": "slash",
+          "prefix": false,
           "slash": true,
           "subcommands": [
             {
               "name": "tickets move",
               "description": "Move a ticket to another option, or move a channel to a category",
-              "usage": "tickets move <channel> [reason]"
+              "usage": "tickets move <channel> [reason]",
+              "prefix": false
             }
           ],
           "disabled": false
@@ -33726,46 +30276,6 @@
           "disabled": false
         },
         {
-          "name": "vbitrate",
-          "prefixPath": "vbitrate",
-          "slashPath": null,
-          "aliases": [
-            "vcbitrate"
-          ],
-          "category": "voice",
-          "description": "Set the bitrate of your voice channel",
-          "usage": "vbitrate <8-384|kbps>",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "vclaim",
-          "prefixPath": "vclaim",
-          "slashPath": null,
-          "aliases": [
-            "vcclaim"
-          ],
-          "category": "voice",
-          "description": "Claim your voice channel if the owner left",
-          "usage": "vclaim",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
           "name": "vdc",
           "prefixPath": "vdc",
           "slashPath": null,
@@ -33874,26 +30384,6 @@
           "disabled": false
         },
         {
-          "name": "vghost",
-          "prefixPath": "vghost",
-          "slashPath": null,
-          "aliases": [
-            "vcghost"
-          ],
-          "category": "voice",
-          "description": "Hide your voice channel from everyone",
-          "usage": "vghost",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
           "name": "vkickbots",
           "prefixPath": "vkickbots",
           "slashPath": null,
@@ -33907,26 +30397,6 @@
             "MoveMembers"
           ],
           "cooldown": 15000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "vlimit",
-          "prefixPath": "vlimit",
-          "slashPath": null,
-          "aliases": [
-            "vclimit"
-          ],
-          "category": "voice",
-          "description": "Set the user limit of your voice channel",
-          "usage": "vlimit <0-99>",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
           "type": "prefix",
           "prefix": true,
           "slash": false,
@@ -33978,27 +30448,6 @@
           "disabled": false
         },
         {
-          "name": "vpermit",
-          "prefixPath": "vpermit",
-          "slashPath": null,
-          "aliases": [
-            "vcpermit",
-            "vcallow"
-          ],
-          "category": "voice",
-          "description": "Let a member see and join your voice channel",
-          "usage": "vpermit <member>",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
           "name": "vregion",
           "prefixPath": "vregion",
           "slashPath": null,
@@ -34011,50 +30460,6 @@
           "example": null,
           "parameters": [],
           "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "vreject",
-          "prefixPath": "vreject",
-          "slashPath": null,
-          "aliases": [
-            "vcreject",
-            "vckick"
-          ],
-          "category": "voice",
-          "description": "Block a member from your voice channel",
-          "usage": "vreject <member>",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "vsend",
-          "prefixPath": "vsend",
-          "slashPath": null,
-          "aliases": [],
-          "category": "voice",
-          "description": "Move a member to a voice channel",
-          "usage": "vsend <member> <channel>",
-          "example": "vsend <member> <channel>",
-          "parameters": [
-            "member",
-            "channel"
-          ],
-          "permissions": [
-            "MoveMembers"
-          ],
           "cooldown": 3000,
           "type": "prefix",
           "prefix": true,
@@ -34079,26 +30484,6 @@
             "MoveMembers"
           ],
           "cooldown": 15000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "vtransfer",
-          "prefixPath": "vtransfer",
-          "slashPath": null,
-          "aliases": [
-            "vctransfer"
-          ],
-          "category": "voice",
-          "description": "Give your voice channel to another member",
-          "usage": "vtransfer <member>",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
           "type": "prefix",
           "prefix": true,
           "slash": false,
@@ -34143,27 +30528,6 @@
             "DeafenMembers"
           ],
           "cooldown": 15000,
-          "type": "prefix",
-          "prefix": true,
-          "slash": false,
-          "subcommands": [],
-          "disabled": false
-        },
-        {
-          "name": "vunghost",
-          "prefixPath": "vunghost",
-          "slashPath": null,
-          "aliases": [
-            "vcunghost",
-            "vcreveal"
-          ],
-          "category": "voice",
-          "description": "Make your voice channel visible again",
-          "usage": "vunghost",
-          "example": null,
-          "parameters": [],
-          "permissions": [],
-          "cooldown": 3000,
           "type": "prefix",
           "prefix": true,
           "slash": false,
@@ -34237,8 +30601,8 @@
       ]
     }
   ],
-  "total": 1292,
-  "commands": 1292,
+  "total": 1151,
+  "commands": 1151,
   "slashCommands": 727,
-  "updatedAt": "2026-12-25T16:38:42.212Z"
+  "updatedAt": "2026-12-25T17:19:23.522Z"
 }

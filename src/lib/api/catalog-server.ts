@@ -37,7 +37,7 @@ function command(raw: unknown, category: string): BotCommand | null {
     permissions: list(raw.permissions),
     subcommands: (Array.isArray(raw.subcommands) ? raw.subcommands : []).flatMap(s =>
       isObject(s) && text(s.name)
-        ? [{ name: text(s.name), description: text(s.description), usage: text(s.usage) || undefined }]
+        ? [{ name: text(s.name), description: text(s.description), usage: text(s.usage) || undefined, ...(s.prefix === false ? { prefix: false } : {}) }]
         : [],
     ),
   }

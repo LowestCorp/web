@@ -10,7 +10,7 @@ export interface BotCommand {
   permissions: string[]
   prefix: boolean
   slash: boolean
-  subcommands: { name: string; description: string; usage?: string }[]
+  subcommands: { name: string; description: string; usage?: string; prefix?: boolean }[]
 }
 
 export interface CommandCategory {

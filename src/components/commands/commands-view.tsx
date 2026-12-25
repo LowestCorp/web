@@ -202,7 +202,7 @@ function CommandRow({ cmd, sign, q, open, onToggle }: { cmd: BotCommand; sign: s
   const [sub, setSub] = useState<string | null>(null)
   const path = (sign === "/" ? cmd.slashPath : cmd.prefixPath)?.replace(/^\//, "") || cmd.name
   const usage = path === cmd.name ? cmd.usage : path + (cmd.usage.match(/\s+[<[].*$/)?.[0] ?? "")
-  const subs = cmd.subcommands.map(s => ({ ...s, name: path === cmd.name ? s.name : `${path} ${s.name.split(" ").slice(1).join(" ")}` }))
+  const subs = cmd.subcommands.filter(s => sign === "/" || s.prefix !== false).map(s => ({ ...s, name: path === cmd.name ? s.name : `${path} ${s.name.split(" ").slice(1).join(" ")}` }))
   const matches = q ? subs.filter(s => s.name.includes(q) || s.description.toLowerCase().includes(q)) : []
   const shownSubs = matches.length ? matches : subs
   const expanded = open || (matches.length > 0 && !cmd.name.includes(q))
