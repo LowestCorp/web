@@ -8,7 +8,7 @@ import {
 } from "./ui"
 import { useMessages } from "@/components/site/locale"
 import { extMessages } from "@/lib/i18n/areas/ext"
-import { extSystemsMessages, type ExtSystemsKey } from "@/lib/i18n/areas/extSystems"
+import { extSystemsMessages, type ExtSystemsKey } from "@/lib/i18n/areas/ext-systems"
 
 type ChannelRule = { channelId: string; enabled: boolean; threshold: number | null; action: string | null; length: string }
 type Filter = {

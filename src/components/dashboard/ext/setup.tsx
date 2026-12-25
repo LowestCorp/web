@@ -8,7 +8,7 @@ import {
 } from "./ui"
 import { useMessages } from "@/components/site/locale"
 import { extMessages } from "@/lib/i18n/areas/ext"
-import { extSetupMessages, type ExtSetupKey } from "@/lib/i18n/areas/extSetup"
+import { extSetupMessages, type ExtSetupKey } from "@/lib/i18n/areas/ext-setup"
 
 type Access = { kind: "command" | "module"; target: string; disabled: boolean; allowRoles: string[]; denyRoles: string[]; allowChannels: string[]; denyChannels: string[] }
 type Filter = { enabled?: boolean; punish?: number; list?: string[]; whitelist?: string[]; limit?: number; percent?: number; min?: number; count?: number; seconds?: number; exemptRoles?: string[]; exemptChannels?: string[] }
@@ -40,7 +40,6 @@ function useSetup(guildId: string) { return useSection<Data>(guildId, "setup") }
 const remove = <T,>(list: T[], i: number) => list.filter((_, j) => j !== i)
 const patchAt = <T,>(list: T[], i: number, p: Partial<T>) => list.map((x, j) => (j === i ? { ...x, ...p } : x))
 
-/* ---------------- Access ---------------- */
 export function SetupAccess({ guildId, aliases }: { guildId: string; aliases?: boolean }) {
   const { data, error, reload, save } = useSetup(guildId)
   const t = useMessages(extSetupMessages)
@@ -147,7 +146,6 @@ function Disabled({ data, save }: { data: Data; save: SaveFn }) {
   </Form>
 }
 
-/* ---------------- Channels ---------------- */
 export function SetupChannels({ guildId }: { guildId: string }) {
   const { data, error, reload, save, act } = useSetup(guildId)
   const t = useMessages(extSetupMessages)

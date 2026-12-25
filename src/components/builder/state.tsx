@@ -11,7 +11,6 @@ export interface EditorApi {
   select: (id: string | null) => void
   problems: Map<string, string[]>
   feature: Feature | null
-  /** Id de la parte que se está arrastrando. */
   dragging: string | null
   setDragging: (id: string | null) => void
 }
@@ -19,7 +18,6 @@ export interface EditorApi {
 export const EditorCtx = createContext<EditorApi | null>(null)
 export const useEditor = () => useContext(EditorCtx)!
 
-/** Busca la lista (mensaje o container) donde está una parte. */
 export function locate(msg: Message, id: string): { list: (Part | Child)[]; index: number; container: Container | null } | null {
   const i = msg.parts.findIndex(p => p.id === id)
   if (i !== -1) return { list: msg.parts, index: i, container: null }
@@ -61,7 +59,6 @@ export function create(type: PartType | ChildType): Part {
   }
 }
 
-/** Copia con ids nuevos (para duplicar). */
 export function cloneWithIds<T extends Part | Child>(p: T): T {
   const c = structuredClone(p) as Part
   c.id = uid()

@@ -4,7 +4,6 @@ import { readLimited } from "@/lib/activity/read-limited"
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
-/** Intercambia el `code` de la Actividad por un access_token de Discord. */
 export async function POST(req: Request) {
   if (!/^application\/json(?:;|$)/i.test(req.headers.get("content-type") || ""))
     return new NextResponse(null, { status: 415 })

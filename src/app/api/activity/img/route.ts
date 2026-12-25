@@ -3,7 +3,7 @@ import { readLimited } from "@/lib/activity/read-limited"
 
 export const runtime = "nodejs"
 
-// Discord bloquea hosts externos dentro de la Actividad: las portadas pasan por aquí.
+// Discord blocks external hosts inside Activities, so covers are proxied.
 const HOSTS = ["dzcdn.net", "ytimg.com", "googleusercontent.com", "scdn.co", "mzstatic.com", "sndcdn.com", "discordapp.com", "discordapp.net", "lowest.pro"]
 
 export async function GET(req: Request) {

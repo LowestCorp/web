@@ -9,7 +9,7 @@ import {
 } from "@/app/dashboard/developer-actions"
 import { cn } from "@/lib/utils"
 import { useLocale, useMessages } from "@/components/site/locale"
-import { dashMessages } from "@/lib/i18n/areas/dashcore"
+import { dashMessages } from "@/lib/i18n/areas/dashboard-core"
 import { useServerMessage } from "./msg"
 import type { Guild } from "./account"
 

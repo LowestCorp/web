@@ -4,7 +4,6 @@ export const runtime = "nodejs"
 
 type Hit = { plainLyrics?: string; syncedLyrics?: string; duration?: number }
 
-/** "[01:02.50] text" → { at: 62500, text } */
 function parseLrc(lrc: string) {
   return lrc.split("\n").flatMap(row => {
     const m = row.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s?(.*)$/)
@@ -12,7 +11,6 @@ function parseLrc(lrc: string) {
   })
 }
 
-/** Letras vía LRCLIB (sin clave). */
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams
   const title = (p.get("title") || "").slice(0, 150)

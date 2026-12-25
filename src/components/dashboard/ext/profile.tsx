@@ -4,7 +4,7 @@ import { useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { Upload, Check } from "lucide-react"
 import { Loading, Notice, useSection, useErrorText, dateLocale, type Base } from "./ui"
 import { useLocale, useMessages } from "@/components/site/locale"
-import { extProfileMessages, type ExtProfileKey } from "@/lib/i18n/areas/extProfile"
+import { extProfileMessages, type ExtProfileKey } from "@/lib/i18n/areas/ext-profile"
 import "./profile.css"
 
 type Style = { font_id: number; effect_id: number; colors: number[] }
@@ -21,7 +21,6 @@ const fonts = [[11,"gg sans"],[3,"Sakura"],[4,"Jellybean"],[6,"Modern"],[7,"Medi
   [10,"Vampyre"],[12,"Tempo"],[13,"Monkey Bars"],[14,"Mainframe"],[15,"Headbang"],[16,"Journal"]] as const
 const effects = ["Solid", "Gradient", "Neon", "Toon", "Pop"]
 const palette = [0xffffff, 0xb69aff, 0x818cf8, 0x38bdf8, 0x34d399, 0xfcd34d, 0xfb7185, 0xf472b6]
-// Discord's own default colours for each effect, in the order of `effects`.
 const defaults = [[0xffffff], [2797222, 16762000], [6888941], [0xf42098], [1036166]]
 const standard = { font_id: 11, effect_id: 1, colors: [0xffffff] }
 const hex = (v: number) => `#${v.toString(16).padStart(6, "0")}`
@@ -35,7 +34,6 @@ const field = `w-full rounded-[10px] border border-white/[.08] bg-[#0b0b0e] px-3
 const checker = { backgroundImage: "conic-gradient(#3a3a40 25%,#202024 0 50%,#3a3a40 0 75%,#202024 0)", backgroundSize: "8px 8px" }
 const gg = `"gg sans","Noto Sans","Helvetica Neue",Helvetica,Arial,sans-serif`
 
-// Colour shades, computed the same way Discord does (HSL).
 function shades(v: number) {
   const [r, g, b] = [v >> 16, v >> 8, v].map(x => (x & 255) / 255)
   const max = Math.max(r, g, b), d = max - Math.min(r, g, b), l = max - d / 2

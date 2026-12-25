@@ -22,7 +22,6 @@ const quiet = "flex items-center gap-1.5 text-sm text-white/60 hover:text-white 
 
 type Draft = Omit<SystemMessage, "channelId" | "channelName"> & { channelId: string | null; replaces?: string }
 
-/** Todos los mensajes de un tipo (welcome, goodbye o boost), con los límites que aplica el bot. */
 export function SystemMessagesEditor({ guildId, kind, channels, initial, onModule }: {
   guildId: string
   kind: MessageKind
@@ -45,7 +44,7 @@ export function SystemMessagesEditor({ guildId, kind, channels, initial, onModul
     onModule(res.data.modules[kind])
   }
 
-  // Los ajustes de la página pueden ser viejos (otra sección, el asistente o los comandos del bot).
+  // Page settings may be stale, so reload them.
   useEffect(() => {
     let alive = true
     loadSystemMessages(guildId)
@@ -53,7 +52,6 @@ export function SystemMessagesEditor({ guildId, kind, channels, initial, onModul
       .catch(() => {})
       .finally(() => { if (alive) setBusy(false) })
     return () => { alive = false }
-    // Solo al abrir.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guildId, kind])
 
@@ -74,7 +72,7 @@ export function SystemMessagesEditor({ guildId, kind, channels, initial, onModul
 
   const name = (m: SystemMessage) => `#${m.channelName ?? channels.find(c => c.id === m.channelId)?.name ?? m.channelId}`
   const open = (next: Draft) => { setDraft(next); setResult(undefined) }
-  // Un canal tiene un solo mensaje: los ocupados no se ofrecen. El actual puede ser un hilo que no está en la lista.
+  // One message per channel; the current one may be an unlisted thread.
   const used = new Set(items.map(m => m.channelId).filter(id => id !== draft?.replaces))
   const current = items.find(m => m.channelId === draft?.replaces)
   const choices = [
@@ -123,7 +121,6 @@ export function SystemMessagesEditor({ guildId, kind, channels, initial, onModul
             onChange={e => setDraft({ ...draft, selfDestruct: Math.max(0, Math.min(60, Math.trunc(Number(e.target.value)) || 0)) })} />
         </Field>
         {pingable && <Row title={t("sm.pingable")} hint={t(data.mentionEveryone ? "sm.pingableHint" : "sm.pingLocked")}>
-          {/* Sin Mention Everyone solo se puede apagar. */}
           <Switch label={t("sm.pingable")} checked={draft.pingable} onChange={on => setDraft({ ...draft, pingable: on && data.mentionEveryone })} />
         </Row>}
       </fieldset>

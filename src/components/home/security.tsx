@@ -8,7 +8,6 @@ import { useMessages } from "@/components/site/locale"
 import { homeMessages } from "@/lib/i18n/areas/home"
 import { Card, CardText, MorePill } from "./bits"
 
-/** Filtros: nodos conectados por líneas que se dibujan. */
 function FilterGraph() {
   const m = useMessages(homeMessages)
   const nodes = [

@@ -7,7 +7,7 @@ import {
 } from "./ui"
 import { useMessages } from "@/components/site/locale"
 import { extMessages } from "@/lib/i18n/areas/ext"
-import { extSystemsMessages } from "@/lib/i18n/areas/extSystems"
+import { extSystemsMessages } from "@/lib/i18n/areas/ext-systems"
 
 type Group = { id: string; name: string; channelId: string; enabled: boolean; forum: boolean; events: string[]; messages: Record<string, string>; colors: Record<string, string> }
 type Category = { name: string; events: { key: string; label: string; variables: string[] }[] }

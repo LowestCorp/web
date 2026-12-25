@@ -1,4 +1,3 @@
-/** Se muestra al instante mientras el bot responde con los ajustes del servidor. */
 export default function Loading() {
   return (
     <div className="flex min-h-[100svh] bg-[#0a090c]">

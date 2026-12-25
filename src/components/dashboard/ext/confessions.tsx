@@ -4,7 +4,7 @@ import { useState } from "react"
 import { ActionButton, Card, ChannelSelect, Field, Form, IdList, LineList, Loading, MultiPick, Notice, Page, Row, Select, Switch, Text, ago, ids, input, rolePick, useDraft, useSection, type Base } from "./ui"
 import { NumberInput, changes } from "./community-shared"
 import { useLocale, useMessages } from "@/components/site/locale"
-import { communityMessages } from "@/lib/i18n/areas/extCommunity"
+import { communityMessages } from "@/lib/i18n/areas/ext-community"
 import { extMessages } from "@/lib/i18n/areas/ext"
 import { format } from "@/lib/i18n"
 

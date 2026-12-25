@@ -3,7 +3,7 @@
 import { ChannelSelect, Field, Form, IdList, Loading, MultiPick, Notice, Page, Row, Switch, Text, rolePick, useDraft, useSection, type Base } from "./ui"
 import { changes } from "./community-shared"
 import { useMessages } from "@/components/site/locale"
-import { communityMessages } from "@/lib/i18n/areas/extCommunity"
+import { communityMessages } from "@/lib/i18n/areas/ext-community"
 import { extMessages } from "@/lib/i18n/areas/ext"
 
 type Settings = {

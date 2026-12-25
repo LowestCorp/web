@@ -3,7 +3,7 @@
 import { ActionButton, ChannelSelect, Field, Form, Loading, Page, Row, Switch, Text, useDraft, useSection, type Base } from "./ui"
 import { IgnorePicker, NumberInput, changes } from "./community-shared"
 import { useMessages } from "@/components/site/locale"
-import { communityMessages } from "@/lib/i18n/areas/extCommunity"
+import { communityMessages } from "@/lib/i18n/areas/ext-community"
 import { format } from "@/lib/i18n"
 
 type Kind = "starboard" | "clownboard"

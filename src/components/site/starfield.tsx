@@ -2,10 +2,6 @@
 
 import { useEffect, useRef } from "react"
 
-/**
- * Stars that drift and twinkle. Each layer is painted once; the movement is CSS
- * (transform/opacity), so no frames are drawn from JavaScript.
- */
 export function Starfield({ density = 0.00006 }: { density?: number }) {
   const ref = useRef<HTMLSpanElement>(null)
 
@@ -15,7 +11,7 @@ export function Starfield({ density = 0.00006 }: { density?: number }) {
 
     const paint = () => {
       const { clientWidth: w, clientHeight: h } = layers[0]
-      // Mobile browsers fire "resize" while scrolling: only repaint when the width changes.
+      // Mobile fires resize on scroll: repaint only on width change.
       if (Math.abs(w - width) < 2) return
       width = w
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5)

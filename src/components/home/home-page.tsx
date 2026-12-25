@@ -9,10 +9,9 @@ import { ServerMarquee } from "@/components/home/servers"
 import { DotWave } from "@/components/home/bits"
 import { Reveal } from "@/components/site/reveal"
 import { Fancy, useSite } from "@/components/site/settings"
-import { DEFAULT_SETTINGS } from "@/lib/site-settings"
+import { DEFAULT_SETTINGS } from "@/lib/site/settings"
 import dynamic from "next/dynamic"
 
-// Below the fold: still server rendered, but each block is its own chunk and hydrates in its own task.
 const SecuritySection = dynamic(() => import("@/components/home/security").then(m => m.SecuritySection))
 const IntegrationsSection = dynamic(() => import("@/components/home/integrations").then(m => m.IntegrationsSection))
 const VoicemasterSection = dynamic(() => import("@/components/home/voicemaster").then(m => m.VoicemasterSection))

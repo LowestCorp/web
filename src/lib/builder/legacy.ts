@@ -1,11 +1,9 @@
-/** Lector del formato viejo de lowest ({container color=..}{text}..{/text}{/container}). Solo para importar. */
+/** Imports the old lowest script format. */
 import { Btn, Child, Message, uid } from "./types"
 
 const BLOCK = ["content", "container", "text", "section", "gallery", "buttons", "embed", "title", "description", "author", "footer", "field"]
 const VOID = ["separator", "media", "button", "timestamp", "thumbnail", "image"]
 const TAGS = new Set([...BLOCK, ...VOID])
-
-/* ───────────── leer ───────────── */
 
 interface Node {
   tag: string
@@ -21,7 +19,6 @@ function parseAttrs(raw: string) {
   return out
 }
 
-/** Convierte el texto en un árbol de etiquetas. Lo que no es etiqueta queda como texto. */
 export function parseTree(src: string): Node {
   const root: Node = { tag: "root", attrs: {}, children: [] }
   const stack: Node[] = [root]
@@ -40,7 +37,6 @@ export function parseTree(src: string): Node {
         const [whole, closing, tag, rawAttrs] = m
         flush()
         if (closing) {
-          // Cerrar hasta encontrar la etiqueta (tolerante con scripts mal cerrados).
           const idx = stack.map(n => n.tag).lastIndexOf(tag)
           if (idx > 0) stack.length = idx
         } else {
@@ -151,7 +147,6 @@ export function fromScript(src: string): Message {
     }
   }
 
-  // Texto suelto sin etiquetas = contenido del mensaje.
   if (!msg.content && loose.trim()) msg.content = loose.trim()
   if (msg.content && msg.parts.some(p => p.type !== "embed")) {
     msg.parts.unshift({ id: uid(), type: "text", content: msg.content })

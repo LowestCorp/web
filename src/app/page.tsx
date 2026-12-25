@@ -1,8 +1,8 @@
 import { HomePage } from "@/components/home/home-page"
 import staticCatalog from "@/data/commands.json"
-import type { Catalog } from "@/lib/api/commands"
+import type { Catalog } from "@/lib/commands/catalog"
 
-// Server component: only these three numbers reach the browser, not the whole catalog.
+// Only these three numbers reach the browser, not the whole catalog.
 const catalog = staticCatalog as Catalog
 const count = (...ids: string[]) =>
   catalog.categories.filter(c => ids.includes(c.id)).reduce((n, c) => n + c.commands.length, 0)

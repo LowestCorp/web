@@ -7,10 +7,9 @@ import { Toaster } from "@/components/ui/toaster"
 import { Shell } from "@/components/site/shell"
 import { SiteProvider } from "@/components/site/settings"
 import { LocaleProvider } from "@/components/site/locale"
-import { getSiteSettings } from "@/lib/site-settings"
-import { pageMeta } from "@/lib/meta"
+import { getSiteSettings } from "@/lib/site/settings"
+import { pageMeta } from "@/lib/site/meta"
 
-// Fuentes servidas desde el repositorio (src/app/fonts): el build ya no depende de Google Fonts.
 const inter = localFont({ src: "./fonts/inter-var.woff2", variable: "--font-sans", weight: "100 900", display: "swap" })
 const display = localFont({
   src: [

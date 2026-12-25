@@ -7,7 +7,6 @@ import { getFreshSession } from "@/lib/dashboard/session"
 import type { Modules, Settings, SystemMessages } from "@/components/dashboard/settings-panel"
 
 const id = z.string().regex(/^\d{17,20}$/)
-// El bot valida cada módulo con los canales y roles reales del servidor.
 const MODULES = ["welcome", "goodbye", "boost", "autorole", "logs", "levels", "starboard", "antiraid"] as const
 const patch = z.union([
   z.object({ language: z.string().regex(/^[a-z]{2}$/) }).strict(),
@@ -29,7 +28,6 @@ const messageChange = z.union([
   z.object({ remove: id }).strict(),
 ])
 
-/** Lee o cambia los mensajes de sistema y devuelve cómo quedaron en el bot. */
 async function systemMessages(guildId: string, init?: { method: string; body: string }): Promise<SystemMessageResult> {
   if (!id.safeParse(guildId).success) return { error: "Check your settings and try again." }
   const session = await getFreshSession()
@@ -68,7 +66,6 @@ export async function saveSettings(guildId: string, changes: unknown) {
     revalidatePath(`/dashboard/${guildId}`)
     return null
   } catch (error) {
-    // The bot explains what it rejected (e.g. "Invalid logs settings").
     if (error instanceof BotResponseError && error.status === 400) return error.message
     return "Couldn’t save changes. Check your permissions and the bot connection."
   }

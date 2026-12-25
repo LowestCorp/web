@@ -172,7 +172,6 @@ export const activityMessages = { en, es }
 
 export type ActivityKey = keyof typeof en
 
-/** Errors are stored in English (client, proxy and API routes); translated when shown. Unknown ones pass through. */
 export function translateError(error: string | null, t: (key: ActivityKey) => string) {
   if (!error) return error
   const [, status = "", text = ""] = /^(HTTP \d+: )?([\s\S]*)$/.exec(error) ?? []

@@ -1,7 +1,7 @@
 "use client"
 
 import { useMessages, useT } from "@/components/site/locale"
-import { dashMessages } from "@/lib/i18n/areas/dashcore"
+import { dashMessages } from "@/lib/i18n/areas/dashboard-core"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight, Loader2, Search } from "lucide-react"

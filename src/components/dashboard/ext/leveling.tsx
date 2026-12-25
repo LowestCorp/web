@@ -5,7 +5,7 @@ import { Plus, Trash2 } from "lucide-react"
 import { ActionButton, Card, ChannelSelect, Field, Form, Loading, MultiPick, Page, Row, Select, Switch, Text, btn, chanPick, rolePick, useDraft, useSection, type Base } from "./ui"
 import { NumberInput, changes } from "./community-shared"
 import { useMessages } from "@/components/site/locale"
-import { communityMessages } from "@/lib/i18n/areas/extCommunity"
+import { communityMessages } from "@/lib/i18n/areas/ext-community"
 import { extMessages } from "@/lib/i18n/areas/ext"
 
 type Reward = { level: number; roles: string[] }
@@ -18,7 +18,6 @@ type LevelMessage = { level: number; voice: boolean; message: string }
 type Data = Base & { settings: Settings; levelMessages: LevelMessage[]; themes: { id: string; name: string }[]; channels: { id: string; name: string }[] }
 type SaveFn = (c: unknown) => Promise<string | null>
 
-/** Un formulario sobre una parte de los ajustes; guarda solo lo que cambia. */
 function usePart<K extends keyof Settings>(data: Data, save: SaveFn, keys: readonly K[]) {
   const source = Object.fromEntries(keys.map(k => [k, data.settings[k]])) as Pick<Settings, K>
   const s = useDraft(source, v => save(changes(source, v)))

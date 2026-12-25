@@ -20,13 +20,11 @@ type Data = Base & {
 }
 type Fields = Record<string, unknown>
 
-// Campos comunes de un sorteo y de una plantilla (los mismos que `giveaways menu`).
 const TEXTS = { prize: 256, description: 600, duration: 32, color: 7, image: 500, thumbnail: 500 } as const
 const SCRIPTS = ["message", "endMessage", "winMessage"] as const
 const NUMBERS = { winners: 20, minLevel: 500, maxLevel: 500, accountDays: 3650, serverDays: 3650 } as const
 const LISTS = ["roles", "awardRoles"] as const
 
-/** Valores guardados -> texto para el formulario. */
 function toForm(fields: Fields): Fields {
   const out: Fields = {}
   for (const key of Object.keys(TEXTS)) out[key] = key === "color" ? (fields.color == null ? "" : `#${Number(fields.color).toString(16).padStart(6, "0")}`) : String(fields[key] ?? "")
@@ -109,7 +107,6 @@ function FieldsEditor({ data, value, set, running }: { data: Data; value: Fields
 
 function Edit({ data, act, messageId, fields, hostId }: { data: Data; act: Act; messageId: string; fields: Fields; hostId?: string }) {
   const t = useMessages(extMessages)
-  // La duración es "tiempo desde ahora": empieza vacía.
   const source: Fields = { ...toForm(fields), duration: "", hostId: hostId ?? "" }
   const s = useDraft(source, v => act("edit", { messageId, ...Object.fromEntries(Object.entries(v).filter(([k, value]) => JSON.stringify(value) !== JSON.stringify(source[k]))) }))
   const [open, setOpen] = useState(false)

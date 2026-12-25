@@ -6,7 +6,6 @@ import { useMessages } from "@/components/site/locale"
 import { builderMessages } from "@/lib/i18n/areas/builder"
 import { builderDataMessages } from "@/lib/i18n/areas/builder-data"
 
-/** Markdown de Discord (lo justo para la vista previa) con variables resaltadas. */
 interface Words {
   channel: string
   mention: string

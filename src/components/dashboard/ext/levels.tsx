@@ -20,7 +20,6 @@ type Settings = {
 type Data = Base & { settings: Settings }
 type SaveFn = (c: unknown) => Promise<string | null>
 
-/* ---------------- XP, rewards ---------------- */
 export function LevelsXp({ guildId }: { guildId: string }) {
   const { data, error, reload, save } = useSection<Data>(guildId, "levels")
   const t = useMessages(extMessages)
@@ -68,7 +67,6 @@ function Multipliers({ data, save }: { data: Data; save: SaveFn }) {
   </Form>
 }
 
-/* ---------------- Role restore ---------------- */
 export function LevelsRoles({ guildId }: { guildId: string }) {
   const { data, error, reload, save } = useSection<Data>(guildId, "levels")
   const t = useMessages(extMessages)

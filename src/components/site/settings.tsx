@@ -2,7 +2,7 @@
 
 import { createContext, Fragment, useContext, useState } from "react"
 import { cn } from "@/lib/utils"
-import { DEFAULT_SETTINGS, SiteSettings } from "@/lib/site-settings"
+import { DEFAULT_SETTINGS, SiteSettings } from "@/lib/site/settings"
 
 const Ctx = createContext<SiteSettings>(DEFAULT_SETTINGS)
 
@@ -12,12 +12,10 @@ export function SiteProvider({ value, children }: { value: SiteSettings; childre
 
 export const useSite = () => useContext(Ctx)
 
-/** Logo del bot (sale del avatar actual; se cambia en /admin). */
 export function Logo({ size = 32, className, settings }: { size?: number; className?: string; settings?: SiteSettings }) {
   const ctx = useSite()
   const s = settings ?? ctx
   const [broken, setBroken] = useState(false)
-  // La forma solo aplica a imágenes con fondo (avatar o imagen propia).
   const shape = s.logo.source === "clean" ? "none" : s.logo.shape
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -33,7 +31,6 @@ export function Logo({ size = 32, className, settings }: { size?: number; classN
   )
 }
 
-/** Texto con *palabras* en degradado y saltos de línea. */
 export function Fancy({ text }: { text: string }) {
   return (
     <>
@@ -55,7 +52,6 @@ export function Fancy({ text }: { text: string }) {
   )
 }
 
-/** Avatar del bot tal como se ve en Discord (círculo, con fondo). */
 export function BotAvatar({ size = 40, className }: { size?: number; className?: string }) {
   const s = useSite()
   const [broken, setBroken] = useState(false)

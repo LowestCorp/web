@@ -3,7 +3,6 @@ import { botFetch } from "@/lib/admin/bot"
 const TTL = 30_000
 const memo = new Map<string, { at: number; value: Promise<string[]> }>()
 
-/** IDs de los servidores (de la lista dada) donde está lowest. Caché de 30 s y peticiones en paralelo. */
 export function installedServers(ids: string[]): Promise<string[]> {
   const key = [...ids].sort().join(",")
   const hit = memo.get(key)

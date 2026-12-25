@@ -40,7 +40,6 @@ function Birthday({ data, save }: { data: Data; save: SaveFn }) {
   </Form>
 }
 
-/** Tags (CRUD), recordatorios y highlights (solo lectura). */
 export function CommunityData({ guildId }: { guildId: string }) {
   const { data, error, reload, act } = useSection<Data>(guildId, "community")
   const [name, setName] = useState("")

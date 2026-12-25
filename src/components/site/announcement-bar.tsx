@@ -2,13 +2,11 @@
 
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
-import { useAnnouncements } from "@/lib/api/live"
+import { useAnnouncements } from "@/lib/site/live"
 import dynamic from "next/dynamic"
 
-// The bar only shows once the API answers, so its drawing code is not part of the first load.
 const BannerView = dynamic(() => import("./banner").then(m => m.BannerView), { ssr: false, loading: () => <div className="h-[60px] lg:h-16" /> })
 
-/** Barra superior con el anuncio marcado como "banner" en /admin. */
 export function AnnouncementBar() {
   const { data } = useAnnouncements()
   const banner = data?.banner

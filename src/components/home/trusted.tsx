@@ -7,7 +7,7 @@ import { Heart } from "lucide-react"
 import { SectionHeading } from "@/components/site/reveal"
 import { useLocale, useMessages } from "@/components/site/locale"
 import { homeMessages } from "@/lib/i18n/areas/home"
-import { site } from "@/lib/site"
+import { site } from "@/lib/site/config"
 import { cn } from "@/lib/utils"
 import { Badge, GuildAvatar, useTopGuilds } from "./servers"
 
@@ -39,7 +39,6 @@ function useTestimonials() {
   return list
 }
 
-/** Grupos de 3 (una grande y dos pequeñas, como bleed). */
 function groups<T>(items: T[], size = 3) {
   const out: T[][] = []
   for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size))
@@ -88,7 +87,6 @@ function Testimonials({ list }: { list: Testimonial[] }) {
   const pages = groups(list)
   const [page, setPage] = useState(0)
 
-  // Solo rota si hay más de un grupo; se para al pasar el ratón.
   const [paused, setPaused] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const running = useActive(ref)
@@ -135,7 +133,6 @@ function Testimonials({ list }: { list: Testimonial[] }) {
   )
 }
 
-/** Sección "Loved and Trusted" de bleed: testimonios reales (/testimonial) o, si no hay, los servidores. */
 export function TrustedSection() {
   const m = useMessages(homeMessages)
   const format = useLocale() === "es" ? "es-MX" : "en-US"

@@ -19,7 +19,7 @@ export type DevState = {
 }
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string }
 
-/** Todas las acciones comprueban la sesión; el bot vuelve a validar los permisos del usuario. */
+/** Every action checks the session; the bot re-validates permissions. */
 async function call<T>(guildId: string, path: string, method: "GET" | "POST" | "DELETE", body?: unknown): Promise<Result<T>> {
   if (!id.safeParse(guildId).success) return { ok: false, error: "Invalid server." }
   const session = (method === "GET" ? await getSession() : await getFreshSession())

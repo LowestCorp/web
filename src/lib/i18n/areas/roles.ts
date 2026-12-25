@@ -1,4 +1,3 @@
-// Panel: roles (reaction, button, dropdown, sticky y booster) de src/components/dashboard/ext/roles.tsx.
 const en = {
   "perm.manage": "You need the Manage Server and Manage Roles permissions to change these.",
   "perm.owner": "Only the server owner can change sticky roles.",

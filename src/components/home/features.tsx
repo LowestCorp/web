@@ -38,7 +38,6 @@ const features = [
   { icon: ScrollText, title: "features.11.title", text: "features.11.text" },
 ]
 
-/* Arco de burbujas: la central es la mayor y bajan hacia los extremos. */
 const orbit = [
   { icon: ScrollText, x: -270, y: 128, s: 84, d: 0.3 },
   { icon: MessageSquareReply, x: -140, y: 52, s: 96, d: 0.15 },
@@ -47,7 +46,7 @@ const orbit = [
   { icon: ImageIcon, x: 270, y: 128, s: 84, d: 0.3 },
 ]
 
-/* Partículas fijas (sin Math.random para no romper la hidratación). */
+/* Fixed particles: Math.random would break hydration. */
 const dots = [
   { x: -330, y: 40, r: 3, t: 0 }, { x: -230, y: 10, r: 2, t: 1.2 }, { x: -90, y: -10, r: 2, t: 2.1 },
   { x: -190, y: 170, r: 2, t: 0.6 }, { x: -320, y: 200, r: 3, t: 1.8 }, { x: 90, y: -6, r: 3, t: 0.9 },
@@ -59,14 +58,12 @@ export function FeaturesSection() {
   const t = useT()
   return (
     <section className="relative px-5 py-28">
-      {/* haz de luz */}
       <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-[520px] max-w-4xl bg-[radial-gradient(ellipse_at_top,rgba(124,92,191,0.24),transparent_65%)] [mask-image:linear-gradient(to_bottom,transparent,black_25%,black_60%,transparent)]" />
       <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-[520px] max-w-2xl bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.025)_0_1px,transparent_1px_14px)] [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
 
       <Reveal className="relative mx-auto flex max-w-3xl flex-col items-center text-center">
         <div className="relative h-[170px] w-full sm:h-[290px]">
           <div className="absolute left-1/2 top-0 h-[290px] w-[720px] origin-top -translate-x-1/2 scale-[0.5] sm:scale-100">
-            {/* halo */}
             <div className="absolute left-1/2 top-[-60px] h-[420px] w-[720px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(124,92,191,0.24),transparent)]" />
             {dots.map((p, i) => (
               <span
@@ -121,7 +118,6 @@ export function FeaturesSection() {
   )
 }
 
-/** "Over N+ Commands" con línea a los lados y botón a la lista completa. */
 export function CommandsDivider({ total }: { total: string }) {
   const t = useT()
   return (

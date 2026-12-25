@@ -9,9 +9,7 @@ export interface Template {
   name: string
   description: string
   category: TemplateCategory
-  /** Nombre del icono (ver TEMPLATE_ICONS en la página del builder). */
   icon: string
-  /** Feature del builder que se elige al abrirla (ver FEATURES). */
   feature: string
   script: string
   build: () => Message
@@ -20,7 +18,6 @@ export interface Template {
 const t = (x: Omit<Template, "build">): Template => ({ ...x, build: () => fromScript(x.script) })
 
 export const TEMPLATES: Template[] = [
-  /* ───────── Members ───────── */
   t({
     id: "welcome",
     name: "Welcome",
@@ -70,7 +67,6 @@ export const TEMPLATES: Template[] = [
       "{container}{color: #7c5cbf}{content: ### 🎉 {guild.count} members!\n{user.mention} just became member **#{guild.count}** of **{guild.name}**. Thanks for being here.}{thumbnail: {guild.icon}}{/container}",
   }),
 
-  /* ───────── Channels ───────── */
   t({
     id: "auto-responder",
     name: "Auto Responder",
@@ -111,7 +107,6 @@ export const TEMPLATES: Template[] = [
       "{container}{color: #7c5cbf}{content: ### Your own channel\nJoin **Join to Create** and a voice channel is made for you. Use the panel to lock, hide, rename or set a limit.}{separator}{content: -# The channel is deleted when everyone leaves}{/container}",
   }),
 
-  /* ───────── Community ───────── */
   t({
     id: "rules",
     name: "Rules",
@@ -173,7 +168,6 @@ export const TEMPLATES: Template[] = [
       "{embed}$v{color: #7c5cbf}$v{author: {guild.name} && {guild.icon}}$v{title: Title}$v{description: Write something here.}$v{field: Field && Value && inline}$v{field: Another && Value && inline}$v{footer: {guild.name}}$v{timestamp}",
   }),
 
-  /* ───────── Moderation ───────── */
   t({
     id: "lockdown",
     name: "Lockdown",
@@ -204,7 +198,6 @@ export const TEMPLATES: Template[] = [
       "{embed}$v{color: #5865f2}$v{title: Appeal a ban}$v{description: Think your ban was a mistake? Fill the form and a moderator will review it within 48 hours.}$v{button: link && Appeal && 📝 && https://forms.gle}",
   }),
 
-  /* ───────── Tickets ───────── */
   t({
     id: "ticket-panel",
     name: "Support panel",

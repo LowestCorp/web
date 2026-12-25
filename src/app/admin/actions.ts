@@ -2,10 +2,10 @@
 
 import { headers } from "next/headers"
 import { assertAdmin, clearAdminSession, createAdminSession } from "@/lib/admin/auth"
-import { safeLink } from "@/lib/banner"
+import { safeLink } from "@/lib/site/banner"
 import { adminSetupIssue, botFetch, validateAdminKey } from "@/lib/admin/bot"
-import type { Announcement } from "@/lib/api/live"
-import type { SiteSettings } from "@/lib/site-settings"
+import type { Announcement } from "@/lib/site/live"
+import type { SiteSettings } from "@/lib/site/settings"
 
 const attempts = new Map<string, { count: number; at: number }>()
 const WINDOW = 15 * 60_000

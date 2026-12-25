@@ -2,15 +2,13 @@ export interface Track {
   title: string
   artist: string
   artwork?: string | null
-  /** milisegundos */
+  /** milliseconds */
   length: number
   url?: string
   requestedBy?: string | null
-  /** Artista que motivó la recomendación */
   because?: string
 }
 
-/** Recomendaciones e historial del propio usuario. */
 export interface Feed {
   basis: "history" | "lastfm" | "queue" | "popular"
   tracks: Track[]
@@ -32,13 +30,9 @@ export interface ActivityState {
   autodj: boolean
   queue: Track[]
   color: string | null
-  /** Lo que sonará cuando se acabe la cola (si ya se sabe) */
   upcoming: Track | null
-  /** La música seguirá sola al acabar la cola */
   autoNext: boolean
-  /** En el mismo canal que la música: puede controlarla */
   inCall: boolean
-  /** Suena en otro canal del servidor */
   elsewhere: boolean
 }
 

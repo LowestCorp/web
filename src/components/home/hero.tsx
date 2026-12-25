@@ -2,14 +2,14 @@
 
 import { useMessages, useT } from "@/components/site/locale"
 import { homeMessages } from "@/lib/i18n/areas/home"
-import { DEFAULT_SETTINGS } from "@/lib/site-settings"
+import { DEFAULT_SETTINGS } from "@/lib/site/settings"
 import Link from "next/link"
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
 import { useActive } from "./motion"
 import { BarChart3, ChevronRight, Eye, Gift, Headphones, Music2, ScrollText, ShieldCheck, SmilePlus, Sparkles, Star, Ticket } from "lucide-react"
 import { useSite } from "@/components/site/settings"
-import { useLive } from "@/lib/api/live"
+import { useLive } from "@/lib/site/live"
 import { Counter } from "./counter"
 import { PREFIX_NOTICE_ENABLED, PrefixPill } from "@/components/site/prefix-notice"
 
@@ -28,7 +28,6 @@ const chips: { icon: typeof Eye; label: string; key?: keyof typeof homeMessages.
 const X = [-70, 60, -40, 80, -80, 30]
 const delay = (s: number) => ({ "--d": `${s}s` }) as CSSProperties
 
-/** Title word by word. Keeps the *highlight* and line-break syntax of the site settings. */
 function HeroTitle({ text }: { text: string }) {
   let n = 0
   return (
@@ -51,7 +50,6 @@ function HeroTitle({ text }: { text: string }) {
   )
 }
 
-/** Columna de comandos que va subiendo en zigzag, como la de bleed. */
 function ChipColumn() {
   const m = useMessages(homeMessages)
   const [tick, setTick] = useState(0)
@@ -62,7 +60,6 @@ function ChipColumn() {
     const t = setInterval(() => setTick(v => v + 1), 2200)
     return () => clearInterval(t)
   }, [active])
-  // posiciones -1..3: la -1 sale por arriba, la 3 entra por abajo
   const slots = [-1, 0, 1, 2, 3]
   return (
     <div ref={ref} className="relative h-[300px] [mask-image:linear-gradient(transparent,black_18%,black_82%,transparent)]">
@@ -111,7 +108,6 @@ export function Hero({ fallbackCommands }: { fallbackCommands: number }) {
 
   return (
     <section className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-10 pt-16 md:grid-cols-[1.15fr_1fr] md:pt-28">
-      {/* Como bleed: centrado en móvil, a la izquierda en escritorio. */}
       <motion.div style={reduced ? undefined : { y: lift, opacity: fade }} className="flex flex-col items-center text-center md:items-start md:text-left">
         <div className="rise max-w-full">
         {PREFIX_NOTICE_ENABLED ? <PrefixPill className="mb-6" /> : <Link href="/changelog" className="group mb-6 inline-flex items-center gap-2 rounded-full border border-brand-300/20 bg-brand-400/5 px-4 py-2 text-xs text-brand-200 transition hover:bg-brand-400/15">
@@ -145,7 +141,6 @@ export function Hero({ fallbackCommands }: { fallbackCommands: number }) {
         </div>
       </motion.div>
 
-      {/* Comandos subiendo */}
       <div className="relative hidden md:block">
         <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 glow-orb opacity-50" />
         <ChipColumn />

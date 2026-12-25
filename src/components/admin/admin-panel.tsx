@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import { Check, KeyRound, Loader2, LogOut, Megaphone, Pencil, Server, Terminal, Trash2, TriangleAlert, Users, Wrench } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Announcement, compact, useLive } from "@/lib/api/live"
+import { Announcement, compact, useLive } from "@/lib/site/live"
 import { Counter } from "@/components/home/counter"
 import { SiteEditor } from "@/components/admin/site-editor"
 import { BannerView } from "@/components/site/banner"
-import { BANNER_TEXT_MAX, BANNER_THEMES, type BannerTheme, normalizeTheme, safeLink } from "@/lib/banner"
+import { BANNER_TEXT_MAX, BANNER_THEMES, type BannerTheme, normalizeTheme, safeLink } from "@/lib/site/banner"
 import {
   createOutage,
   deleteOutage,

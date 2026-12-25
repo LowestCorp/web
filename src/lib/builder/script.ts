@@ -1,25 +1,9 @@
-/**
- * Scripts del builder en el mismo formato que bleed (el bot lo entiende con ,ce,
- * ,welcome add, ,goodbye add, ,boosts add, ,levels message y ,autoresponder add).
- *
- * Mensaje normal (embed + botones):
- *   {embed}$v{color: #7c5cbf}$v{message: Hi {user.mention}}$v{title: Welcome}$v{description: ...}
- *   $v{field: Name && Value && inline}$v{thumbnail: {user.avatar}}$v{footer: text && icon}$v{timestamp}
- *   $v{button: green && Say hi && 👋 && reply: Hey {user.mention}!}
- *
- * Components V2:
- *   {container}{color: #7c5cbf}{content: Hello}{thumbnail: {user.avatar}}{/container}
- *   {image: url && url}{separator}{button1}{button: gray && row && 1 && Click && && reply: Hi}
- *   {select1}{select: 1 && Pick one && 1 && 1 && enabled}{option: 1 && Option && desc && && reply: ...}
- */
+/** Builder scripts use bleed's format: {embed}$v{...} or Components V2 tags. */
 import { Btn, BtnStyle, Child, Container, Embed, Message, Opt, Part, isV2, uid } from "./types"
 import { fromScript as fromLegacy } from "./legacy"
 
-/* ───────────── generar ───────────── */
-
 const clean = (v?: string) => (v ?? "").trim()
 
-/** Valor de un botón: style && [row && n &&] label && emoji && action */
 function btn(b: Btn, row?: number) {
   const action = b.style === "link" ? clean(b.url) : b.reply ? `reply: ${b.reply}` : ""
   const parts = [b.style, ...(row ? ["row", String(row)] : []), clean(b.label), ...(clean(b.emoji) ? [clean(b.emoji)] : []), action]
@@ -78,7 +62,6 @@ function embed(e: Embed, content?: string): string[] {
   return out
 }
 
-/** Líneas del script (para mostrarlo); `toScript` las une sin saltos. */
 export function scriptLines(msg: Message): string[] {
   if (!msg.parts.length) return clean(msg.content) ? [msg.content] : []
 
@@ -107,8 +90,6 @@ export function scriptLines(msg: Message): string[] {
 }
 
 export const toScript = (msg: Message) => scriptLines(msg).join("")
-
-/* ───────────── leer ───────────── */
 
 interface Token {
   name: string
@@ -180,7 +161,6 @@ function parseBtn(value: string | null): Btn {
   return b
 }
 
-/** ¿Parece un script de bleed? */
 export const isBleedScript = (src: string) =>
   src.includes("$v{") || (/\{(embed|message|content|title|description|image|thumbnail|button|select\d*|option|separator|color|field|author|footer)\s*[:}]/.test(src) && !/\{\/(content|text|section|embed)\}/.test(src))
 
@@ -328,9 +308,6 @@ export function fromScript(src: string): Message {
   return msg
 }
 
-/* ───────────── utilidades ───────────── */
-
-/** Caracteres "visibles" (texto que Discord cuenta). */
 export function charCount(msg: Message) {
   let n = msg.content.length
   const btn = (b?: Btn) => (b ? b.label.length : 0)
@@ -355,7 +332,6 @@ export interface Problem {
   text: string
 }
 
-/** Lo que Discord rechazaría (se muestra en rojo en el esquema). */
 export function problems(msg: Message): Problem[] {
   const out: Problem[] = []
   const linkOk = (v?: string) => !!v && isUrl(v.trim())
@@ -391,7 +367,6 @@ export function problems(msg: Message): Problem[] {
   return out
 }
 
-/* Enlace para compartir: script comprimido en el hash (#s=...). */
 async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionStream) {
   const res = new Response(new Blob([new Uint8Array(data)]).stream().pipeThrough(stream))
   return new Uint8Array(await res.arrayBuffer())

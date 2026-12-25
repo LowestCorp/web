@@ -5,7 +5,7 @@ import * as Popover from "@radix-ui/react-popover"
 import { Command } from "cmdk"
 import { Check, ChevronDown, Search, X } from "lucide-react"
 import { useMessages } from "@/components/site/locale"
-import { dashMessages } from "@/lib/i18n/areas/dashcore"
+import { dashMessages } from "@/lib/i18n/areas/dashboard-core"
 
 export type Option = { id: string; name: string; color?: string; disabled?: boolean }
 

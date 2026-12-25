@@ -34,7 +34,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { BotCommand, Catalog, prettyPermission } from "@/lib/api/commands"
+import { BotCommand, Catalog, prettyPermission } from "@/lib/commands/catalog"
 import { useSite } from "@/components/site/settings"
 import { PREFIX_NOTICE_ENABLED, PrefixWarning } from "@/components/site/prefix-notice"
 import { useLocale, useMessages } from "@/components/site/locale"
@@ -43,7 +43,6 @@ import { CATEGORY_ES, commandsMessages, PERMISSION_ES } from "@/lib/i18n/areas/c
 type Mode = "slash" | "prefix"
 const PREFIX = ","
 
-/* ── Módulos: icono y grupo del menú (como bleed) ── */
 const META: Record<string, { icon: LucideIcon; group: string }> = {
   config: { icon: Settings2, group: "Server Management" },
   roles: { icon: Users, group: "Server Management" },
@@ -74,7 +73,6 @@ const META: Record<string, { icon: LucideIcon; group: string }> = {
 const GROUPS = ["Server Management", "Moderation & Security", "Music", "Integrations", "Fun & Utility"]
 const meta = (id: string) => META[id] ?? { icon: Command, group: "Fun & Utility" }
 
-/* ── Utilidades ── */
 function usePermissionLabel() {
   const locale = useLocale()
   return (p: string) => (locale === "es" && PERMISSION_ES[p]) || prettyPermission(p)
@@ -112,7 +110,6 @@ function CopyButton({ value, icon: Icon = Copy, label }: { value: string; icon?:
   )
 }
 
-/** Sintaxis con los parámetros en cajitas: ,ban [member] [reason] */
 function Syntax({ usage, sign }: { usage: string; sign: string }) {
   const t = useMessages(commandsMessages)
   const clean = usage.replace(/^[,./!?$]/, "")
@@ -278,7 +275,6 @@ function CommandRow({ cmd, sign, q, open, onToggle }: { cmd: BotCommand; sign: s
   )
 }
 
-/* ── Filtro de permisos ── */
 const NONE = "__none__"
 function PermissionsFilter({ all, value, onChange }: { all: string[]; value: string[]; onChange: (v: string[]) => void }) {
   const t = useMessages(commandsMessages)
@@ -353,7 +349,6 @@ function PermissionsFilter({ all, value, onChange }: { all: string[]; value: str
   )
 }
 
-/* ── Página ── */
 export function CommandsView({ catalog }: { catalog: Catalog }) {
   const site = useSite()
   const t = useMessages(commandsMessages)
@@ -386,7 +381,6 @@ export function CommandsView({ catalog }: { catalog: Catalog }) {
     return () => window.removeEventListener("keydown", onKey)
   }, [])
 
-  // URL al día (sin recargar)
   useEffect(() => {
     const p = new URLSearchParams()
     if (mode === "prefix") p.set("type", "prefix")
@@ -401,7 +395,6 @@ export function CommandsView({ catalog }: { catalog: Catalog }) {
     [catalog],
   )
 
-  // Comandos por módulo según el modo, permisos y búsqueda.
   const filtered = useMemo(() => {
     const ok = (cmd: BotCommand) => {
       if (mode === "slash" ? !cmd.slash : !cmd.prefix) return false
@@ -439,7 +432,6 @@ export function CommandsView({ catalog }: { catalog: Catalog }) {
   return (
     <div className="relative min-h-screen">
       <div className="relative z-10 mx-auto max-w-[980px] px-5 pb-24 pt-12">
-        {/* Cabecera */}
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
             <div className="grid h-[54px] w-[54px] place-items-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-brand-200">
@@ -482,7 +474,6 @@ export function CommandsView({ catalog }: { catalog: Catalog }) {
         <div className="mt-8 h-px bg-white/[0.07]" />
 
         <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10">
-          {/* Menú */}
           <aside className="min-w-0 md:sticky md:top-24 md:max-h-[calc(100vh-7rem)] md:self-start md:overflow-y-auto md:pb-6 scrollbar-hide">
             <div className="relative grid grid-cols-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-1">
               {(["slash", "prefix"] as Mode[]).map(m => (
@@ -543,7 +534,6 @@ export function CommandsView({ catalog }: { catalog: Catalog }) {
             </nav>
           </aside>
 
-          {/* Lista */}
           <section className="min-w-0">
             {mode === "prefix" && PREFIX_NOTICE_ENABLED && (
               <PrefixWarning

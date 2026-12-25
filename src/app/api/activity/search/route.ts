@@ -11,7 +11,6 @@ export async function GET(req: Request) {
     const res = await fetch(`https://api.deezer.com/search?limit=25&q=${encodeURIComponent(q)}`, { next: { revalidate: 120 } })
     if (!res.ok) throw new Error(String(res.status))
     const json = await res.json()
-    // Deezer repite la misma canción en varios álbumes: se deja la primera de cada una.
     const seen = new Set<string>()
     const tracks = (json?.data ?? []).map(mapDeezerTrack).filter((t: Track | null) => {
       const key = t && `${t.title}|${t.artist}`.toLowerCase()

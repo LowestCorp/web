@@ -7,7 +7,6 @@ export class BotResponseError extends Error {
   constructor(public status: number, message: string) { super(message) }
 }
 
-// Una sola conexión TLS reutilizable (keep-alive) evita repetir el handshake con el bot en cada petición.
 let pinned: { cert: string; agent: Agent } | undefined
 function agentFor(cert: string) {
   if (pinned?.cert !== cert) pinned = { cert, agent: new Agent({
@@ -17,7 +16,7 @@ function agentFor(cert: string) {
   return pinned.agent
 }
 
-// Trust this installation's certificate only. Keep Next's public fetch and global TLS settings unchanged.
+// Trust only this certificate; global TLS settings stay unchanged.
 function privateRequest(url: URL, init: RequestInit, cert: string): Promise<Response> {
   return new Promise((resolve, reject) => {
     const req = request(url, {
@@ -47,10 +46,7 @@ function privateRequest(url: URL, init: RequestInit, cert: string): Promise<Resp
   })
 }
 
-/**
- * Llamadas servidor→bot. Añade la API key del bot solo aquí; el cliente
- * jamás recibe Authorization ni la key.
- */
+/** The API key is added server-side only. */
 export async function botFetch<T = unknown>(
   path: string,
   init: RequestInit = {},
@@ -74,7 +70,7 @@ export async function botFetch<T = unknown>(
     },
   }
   const send = () => transport(url, options)
-  // Lecturas: un único reintento si la conexión se cae (no al agotar el tiempo ni si el bot responde con error).
+  // Reads retry once on a dropped connection, not on timeouts or errors.
   const method = (init.method || "GET").toUpperCase()
   const res = await send().catch(error => {
     if (method !== "GET" || options.signal?.aborted || (error as { name?: string })?.name === "TimeoutError") throw error
@@ -93,7 +89,7 @@ function transport(url: URL, init: RequestInit) {
   return cert && url.protocol === "https:" ? privateRequest(url, init, cert) : fetch(url, init)
 }
 
-/** Misma conexión privada que el dashboard, sin la API key: las cabeceras las pone quien llama. */
+/** Same private connection, without the API key. */
 export async function botUserRequest(path: string, init: RequestInit) {
   return transport(new URL(`/lowest${path}`, privateOrigin().origin), { ...init, redirect: "error", cache: "no-store" })
 }

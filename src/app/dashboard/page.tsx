@@ -22,7 +22,6 @@ export default async function Servers({ searchParams }: { searchParams: Promise<
   </div>
 }
 
-/** La lista llega al instante; solo el estado "lowest instalado" espera al bot. */
 async function Grid({ guilds }: { guilds: { id: string; name: string; icon: string | null; role: "Owner" | "Manager" }[] }) {
   const installed = await installedServers(guilds.map(g => g.id)).catch(() => null)
   return <ServerGrid guilds={guilds} installed={installed} />

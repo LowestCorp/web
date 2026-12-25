@@ -27,7 +27,6 @@
   }
 
   .dark {
-    /* Paleta morada, a juego con el avatar del bot */
     --background: 258 30% 3%;
     --foreground: 260 20% 97%;
     --card: 258 24% 6%;
@@ -61,7 +60,6 @@
   }
 }
 
-/* Custom scrollbar styles */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
 }
@@ -86,7 +84,6 @@
   scrollbar-color: rgba(255, 255, 255, 0.2) rgba(255, 255, 255, 0.05);
 }
 
-/* Avatar glow effect */
 .avatar-glow {
   position: relative;
 }
@@ -105,7 +102,6 @@
   z-index: -1;
 }
 
-/* Documentation styles */
 .doc-content h1 {
   @apply text-2xl font-bold mb-4 mt-6;
 }
@@ -145,7 +141,6 @@
 }
 
 
-/* ───────── lowest ───────── */
 .text-gradient {
   background: linear-gradient(120deg, #f5f3fa 10%, #c4b5fd 45%, #9b7fe0 70%, #7c5cbf 100%);
   -webkit-background-clip: text;
@@ -174,7 +169,6 @@
   to { transform: translateX(-100%); }
 }
 
-/* Scrollbars finos en todo el sitio (sin flechas de subir/bajar), como bleed */
 * {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
@@ -205,12 +199,10 @@
   background: transparent;
 }
 
-/* La página 404 no lleva footer (como bleed) */
 body[data-not-found] .site-footer {
   display: none;
 }
 
-/* Luz del borde de las píldoras y cinta de puntos (bleed) */
 @keyframes beam-spin { to { transform: rotate(360deg); } }
 @keyframes dash-flow { to { stroke-dashoffset: -50; } }
 @keyframes chip-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -218,14 +210,12 @@ body[data-not-found] .site-footer {
   [class*="animate-[beam-spin"], [class*="animate-[dash-flow"] { animation: none !important; }
 }
 
-/* Latido del estado, como el de bleed. */
 @keyframes status-lub { 0%, 42%, 100% { transform: scale(1); } 10% { transform: scale(1.32); } 20% { transform: scale(1); } 30% { transform: scale(1.18); } }
 @keyframes status-ring { 0% { opacity: .55; transform: scale(1); } 55%, 100% { opacity: 0; transform: scale(2.6); } }
 .status-lub { animation: status-lub 2.4s ease-in-out infinite; }
 .status-ring { opacity: 0; animation: status-ring 2.4s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .status-lub, .status-ring { animation: none; } }
 
-/* Burbujas y part�culas de Features: flotaci�n suave. */
 @keyframes feat-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes feat-twinkle { 0%,100% { opacity: .2; transform: translateY(0); } 50% { opacity: .9; transform: translateY(-6px); } }
 .feat-bubble { animation: feat-float 6s ease-in-out infinite; }
@@ -233,9 +223,7 @@ body[data-not-found] .site-footer {
 @media (prefers-reduced-motion: reduce) { .feat-bubble, .feat-dot { animation: none; } }
 
 
-/* Page backgrounds: soft glows that drift (transform only, no filters). */
 .bg-fade { animation: bg-fade 1s ease-out both; }
-/* The gradient is drawn at a quarter of its size and scaled up: same soft light, 16x less texture. */
 .bg-glow {
   position: absolute;
   width: 17.5vmax;
@@ -245,7 +233,6 @@ body[data-not-found] .site-footer {
   will-change: transform;
   background: radial-gradient(closest-side, rgba(124, 92, 191, var(--glow, 0.2)), transparent);
   transform: scale(4);
-  /* ~4 updates a second: it drifts a few pixels per second */
   animation: bg-drift 26s steps(104) infinite alternate;
 }
 .bg-glow-left { left: -42vmax; top: calc(50% - 35vmax); --glow: 0.26; }
@@ -256,7 +243,6 @@ body[data-not-found] .site-footer {
 @keyframes bg-drift { from { transform: translate3d(-3vmax, -2vmax, 0) scale(3.76); } to { transform: translate3d(5vmax, 4vmax, 0) scale(4.32); } }
 @media (prefers-reduced-motion: reduce) { .bg-fade, .bg-glow { animation: none; } }
 
-/* Home stars: two layers painted once, drifting and twinkling out of phase. */
 .stars { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform, opacity; animation: stars-drift 40s steps(80) infinite alternate, stars-twinkle 5s steps(10) infinite; }
 .stars-b { animation-duration: 56s, 7s; animation-direction: alternate-reverse, normal; animation-delay: 0s, -3.5s; }
 [data-off] .stars, [data-off] .bg-glow { animation-play-state: paused; }

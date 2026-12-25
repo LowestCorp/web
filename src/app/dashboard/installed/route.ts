@@ -2,7 +2,6 @@ import { NextResponse } from "next/server"
 import { getSession } from "@/lib/dashboard/session"
 import { installedServers } from "@/lib/dashboard/installed"
 
-/** IDs de tus servidores donde está lowest (lo usa el selector de servidor del dashboard). */
 export async function GET() {
   const headers = { "Cache-Control": "private, no-store" }
   const session = await getSession()

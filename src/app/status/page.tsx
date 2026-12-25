@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { Activity, Gauge, Info, Server, ShieldAlert, SignalHigh, TriangleAlert, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { compact, ShardInfo, useStatus } from "@/lib/api/live"
+import { compact, ShardInfo, useStatus } from "@/lib/site/live"
 import { Counter } from "@/components/home/counter"
 import { useMessages, useT } from "@/components/site/locale"
 import { statusMessages } from "@/lib/i18n/areas/status"
@@ -27,7 +27,7 @@ function useNow(every = 1000) {
   }, [every])
 }
 
-/** Shard según el ID del servidor: (id >> 22) % total. */
+/** Discord shard formula: (id >> 22) % total. */
 function shardFor(guildId: string, total: number) {
   try {
     return Number((BigInt(guildId) >> BigInt(22)) % BigInt(total))
@@ -151,7 +151,6 @@ export default function StatusPage() {
 
       <div className="mt-8 h-px bg-white/[0.07]" />
 
-      {/* Estado general */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -227,7 +226,6 @@ export default function StatusPage() {
         )}
       </motion.div>
 
-      {/* Números */}
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat icon={Server} label={tr("status.servers")} value={data ? <Counter value={data.servers} /> : "—"} sub={tr("status.acrossShards", { n: data?.totalShards ?? "—" })} delay={0.05} />
         <Stat icon={Users} label={tr("status.members")} value={data ? compact(data.users) : "—"} sub={tr("status.acrossServers")} delay={0.1} />
@@ -249,7 +247,6 @@ export default function StatusPage() {
         <Stat icon={Gauge} label={tr("status.latency")} value={data ? `${data.latency}ms` : "—"} sub={data ? tr("status.speed", { fastest: data.fastest, slowest: data.slowest }) : "—"} delay={0.2} />
       </div>
 
-      {/* Shards */}
       <section className="mt-12">
         <h2 className="font-display text-lg font-semibold">Shards</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

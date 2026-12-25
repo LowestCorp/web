@@ -1,5 +1,5 @@
 import type React from "react"
-import { pageMeta } from "@/lib/meta"
+import { pageMeta } from "@/lib/site/meta"
 
 export const generateMetadata = () => pageMeta("Admin")
 

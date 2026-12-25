@@ -64,6 +64,5 @@ export type ChildType = Child["type"]
 
 export const uid = () => Math.random().toString(36).slice(2, 9)
 
-/** Un mensaje es V2 si tiene alguna parte que no sea embed ni botón clásico. */
 export const isV2 = (m: Message) => m.parts.some(p => p.type !== "embed" && p.type !== "button")
 export const isClassic = (m: Message) => m.parts.some(p => p.type === "embed" || p.type === "button")

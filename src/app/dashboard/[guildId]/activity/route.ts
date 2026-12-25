@@ -4,7 +4,7 @@ import { botFetch, BotResponseError } from "@/lib/admin/bot"
 
 const RANGES = ["day", "week", "month", "year"]
 
-/** Estadísticas del overview: el bot vuelve a comprobar los permisos del usuario. */
+/** The bot re-checks the user's permissions. */
 export async function GET(request: Request, { params }: { params: Promise<{ guildId: string }> }) {
   const { guildId } = await params
   const range = new URL(request.url).searchParams.get("range") ?? "week"

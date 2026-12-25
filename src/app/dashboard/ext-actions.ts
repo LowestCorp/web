@@ -12,7 +12,7 @@ const payload = z.record(z.string(), z.unknown()).refine(v => Buffer.byteLength(
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string }
 
-/** Todas las llamadas comprueban la sesion; el bot vuelve a validar permisos y cada campo. */
+/** Every call checks the session; the bot re-validates permissions and fields. */
 async function call<T>(guildId: string, name: string, method: "GET" | "PATCH" | "POST", path: string, body?: unknown): Promise<Result<T>> {
   if (!id.safeParse(guildId).success || !section.safeParse(name).success) return { ok: false, error: "Invalid request." }
   const session = (method === "GET" ? await getSession() : await getFreshSession())

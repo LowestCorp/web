@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { site } from "@/lib/site"
+import { site } from "@/lib/site/config"
 import { useLocale, useMessages } from "@/components/site/locale"
 import { homeMessages } from "@/lib/i18n/areas/home"
 import { Marquee } from "./marquee"
@@ -20,7 +20,6 @@ const BADGE = {
   discoverable: { color: "#eb459f", glyph: "M8.5 15.5v-3.5L12 9l3.5 3v3.5z" },
 } as const
 
-/** Insignia en forma de roseta, como las de Discord. */
 export function Badge({ type }: { type: keyof typeof BADGE }) {
   const b = BADGE[type]
   const m = useMessages(homeMessages)
@@ -35,7 +34,6 @@ export function Badge({ type }: { type: keyof typeof BADGE }) {
   )
 }
 
-/** Icono del servidor o, si no tiene, su inicial (como Discord). */
 export function GuildAvatar({ name, icon, size = 64 }: { name: string; icon: string | null; size?: number }) {
   const style = { width: size, height: size }
   if (icon) {
@@ -52,7 +50,6 @@ export function GuildAvatar({ name, icon, size = 64 }: { name: string; icon: str
 
 let request: Promise<Guild[]> | null = null
 
-/** Servidores que usan el bot (de /guilds/top); una sola petición para toda la página. */
 export function useTopGuilds() {
   const [guilds, setGuilds] = useState<Guild[]>([])
 
@@ -70,7 +67,6 @@ export function useTopGuilds() {
   return guilds
 }
 
-/** Cinta con los servidores que usan el bot, como la de bleed. */
 export function ServerMarquee() {
   const guilds = useTopGuilds()
 
@@ -79,7 +75,6 @@ export function ServerMarquee() {
 
   if (!guilds.length) return <div className="h-[104px]" />
 
-  // Con pocos servidores se repiten para que la cinta llene la pantalla.
   const list = Array.from({ length: Math.max(1, Math.ceil(8 / guilds.length)) }, () => guilds).flat()
 
   return (

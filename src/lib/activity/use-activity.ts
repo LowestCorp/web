@@ -19,13 +19,11 @@ export interface ActivityApi {
   channelName: string | null
   state: ActivityState
   position: number
-  /** `expect`: enlace o título de la canción de la cola sobre la que se actúa */
+  /** expect: link or title of the targeted queue song */
   control: (action: ControlAction, value?: unknown, expect?: string) => void
   enqueue: (t: Track | string, position?: "end" | "next" | number) => void
-  /** null mientras carga */
   feed: Feed | null
   clearHistory: () => void
-  /** Título recién añadido a la cola */
   added: string | null
 }
 
@@ -47,7 +45,7 @@ export function useActivity(): ActivityApi {
   const base = useRef({ pos: 0, at: 0 })
   const modeRef = useRef<"discord" | "demo">("demo")
 
-  // Orden de las lecturas: una respuesta anterior a la última escritura no pisa lo que ya se ve.
+  // A read older than the last write must not overwrite the view.
   const sync = useRef({ sent: 0, applied: 0, barrier: 0 })
   const volumeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const pollError = useRef<string | null>(null)
@@ -101,7 +99,6 @@ export function useActivity(): ActivityApi {
     }
   }, [bot, commit])
 
-  // Inicio: Discord SDK o demo.
   useEffect(() => {
     let dead = false
     const q = new URLSearchParams(window.location.search)
@@ -164,7 +161,6 @@ export function useActivity(): ActivityApi {
     return () => { dead = true }
   }, [commit, refresh])
 
-  // Sondeo cada 2 s + interpolación local.
   useEffect(() => {
     if (phase !== "ready") return
     const poll = setInterval(refresh, 2000)
@@ -180,12 +176,10 @@ export function useActivity(): ActivityApi {
     return () => { clearInterval(poll); clearInterval(tick) }
   }, [phase, refresh, nowPos, commit])
 
-  // Recomendaciones: al abrir y cada vez que cambia la canción.
   const trackKey = state.current ? state.current.url || state.current.title : ""
   useEffect(() => {
     if (phase !== "ready") return
     let dead = false
-    // Se espera un poco para que el bot anote la canción que acaba de empezar.
     const timer = setTimeout(async () => {
       try {
         const next: Feed = mode === "demo"
@@ -227,7 +221,7 @@ export function useActivity(): ActivityApi {
       .catch(e => { setOnline(e instanceof BotHttpError); setError(failure(e)) })
       .finally(() => { sync.current.barrier = sync.current.sent; setTimeout(refresh, 300) })
     if (action !== "volume") { send(); return }
-    // Arrastrar el volumen genera decenas de cambios: solo se envía el último.
+    // Volume dragging fires many changes: send only the last.
     clearTimeout(volumeTimer.current)
     volumeTimer.current = setTimeout(() => { volumeTimer.current = undefined; send() }, 250)
   }, [bot, commit, nowPos, refresh])

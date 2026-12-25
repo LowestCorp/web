@@ -1,10 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from "crypto"
 import { cookies } from "next/headers"
 
-/**
- * Sesión firmada para /admin. La API key del bot nunca llega al navegador:
- * solo vive en process.env.ADMIN_API_KEY y se añade en las server actions.
- */
+/** Signed /admin session. The bot API key never reaches the browser. */
 const COOKIE = "lowest_admin"
 const MAX_AGE_MS = 8 * 60 * 60 * 1000
 

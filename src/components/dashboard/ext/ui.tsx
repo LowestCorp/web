@@ -8,7 +8,7 @@ import { Picker, type Option as Opt } from "../picker"
 import { cn } from "@/lib/utils"
 import { useLocale, useMessages, useT } from "@/components/site/locale"
 import { extMessages } from "@/lib/i18n/areas/ext"
-import { translateError } from "@/lib/i18n/areas/extErrors"
+import { translateError } from "@/lib/i18n/areas/ext-errors"
 
 export type Meta = {
   channels: { id: string; name: string }[]
@@ -18,7 +18,6 @@ export type Meta = {
 }
 export type Base = { meta: Meta }
 
-/** Traduce los errores conocidos al mostrarlos (el estado guarda el texto original en inglés). */
 export function useErrorText() {
   const locale = useLocale()
   return useCallback((message: string) => translateError(locale, message), [locale])
@@ -37,7 +36,7 @@ async function saveProfile<T>(guildId: string, changes: unknown): Promise<Result
     return res.json()
   }
   const patch = { ...changes as Record<string, unknown> }
-  // Stay below serverless request limits even with two full-size GIFs.
+  // Stay below serverless request limits.
   for (const key of ["avatar", "banner"]) {
     const value = patch[key]
     if (typeof value !== "string" || value.length < 1400000) continue
@@ -54,9 +53,7 @@ async function saveProfile<T>(guildId: string, changes: unknown): Promise<Result
 
 const seen = new Map<string, unknown>()
 
-/** Carga una seccion del bot y expone guardar / ejecutar accion. Cada respuesta del bot trae el estado completo. */
 export function useSection<T extends Base>(guildId: string, section: string) {
-  // Revisiting a section paints what was last seen at once, then refreshes it from the bot.
   const key = `${guildId}:${section}`
   const reuseSeen = section !== "setup" && section !== "security"
   const [data, update] = useState<T | null>(() => reuseSeen ? (seen.get(key) as T | undefined) ?? null : null)
@@ -77,7 +74,6 @@ export function useSection<T extends Base>(guildId: string, section: string) {
     }).catch(() => live && setError("Connection interrupted. Please try again."))
     return () => { live = false }
   }, [guildId, section, setData])
-  /** Devuelve null si todo fue bien, o el mensaje de error. */
   const save = useCallback(async (changes: unknown) => {
     try {
       const res: Result<T> = section === "profile"
@@ -97,7 +93,6 @@ export function useSection<T extends Base>(guildId: string, section: string) {
   return { data, error, reload, save, act }
 }
 
-/** Borrador local con guardado: se reinicia cuando cambia lo guardado en el bot. */
 export function useDraft<T>(source: T, onSave: (value: T) => Promise<string | null>) {
   const sig = JSON.stringify(source)
   const [prev, setPrev] = useState(sig)
@@ -142,7 +137,6 @@ export function Card({ title, hint, children }: { title?: string; hint?: string;
   </section>
 }
 
-/** Tarjeta con barra de guardado, para un borrador. */
 export function Form<T>({ title, hint, state, children }: { title?: string; hint?: string; state: Draft<T>; children: ReactNode }) {
   const shared = useT()
   const errorText = useErrorText()
@@ -232,7 +226,6 @@ export function IdList(props: { value: string[]; onChange: (v: string[]) => void
   return <Picker {...props} users single={props.max === 1} options={props.options ?? []} placeholder={t(props.max === 1 ? "chooseUser" : "chooseUsers")} />
 }
 
-/** Una linea de texto por elemento. */
 export function LineList({ value, onChange, max, itemMax, placeholder }: { value: string[]; onChange: (v: string[]) => void; max: number; itemMax: number; placeholder?: string }) {
   const t = useMessages(extMessages)
   const [raw, setRaw] = useState(value.join("\n"))
@@ -252,7 +245,6 @@ export function Notice({ children, tone = "info" }: { children: ReactNode; tone?
   return <p className={cn("rounded-xl px-4 py-3 text-sm", tone === "warn" ? "bg-amber-500/10 text-amber-200" : "bg-white/[.04] text-white/60")}>{children}</p>
 }
 
-/** Boton que ejecuta una accion del bot y muestra el error. */
 export function ActionButton({ run, children, danger, confirm, icon }: {
   run: () => Promise<string | null>; children: ReactNode; danger?: boolean; confirm?: string; icon?: "add" | "delete"
 }) {

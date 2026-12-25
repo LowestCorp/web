@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import { ArrowLeft } from "lucide-react"
 
-/** 404 como el de bleed: número grande, "Page not found" y volver atrás (sin footer). */
 export default function NotFound() {
   const router = useRouter()
   const t = useT()

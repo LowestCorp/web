@@ -5,7 +5,6 @@ export interface Variable {
   description: string
   example: string
   group: VarGroup
-  /** Sale en la lista corta (sin feature elegida). */
   common?: boolean
 }
 
@@ -15,7 +14,6 @@ const AVATAR = "https://cdn.discordapp.com/embed/avatars/0.png"
 const ICON = "/api/lowest/logo.png?variant=avatar"
 
 export const VARIABLES: Variable[] = [
-  // Member
   v("Member", "user.mention", "Pings the member", "@ilicitar", true),
   v("Member", "user.name", "Their username", "ilicitar", true),
   v("Member", "user.display_name", "The name shown in the server", "ilicitar", true),
@@ -42,7 +40,6 @@ export const VARIABLES: Variable[] = [
   v("Member", "user.boost", "Yes if they boost the server", "No"),
   v("Member", "user.boost_since", "Since when they boost", "Never"),
   v("Member", "user.boost_since_timestamp", "Boost start as a Unix number", ""),
-  // Server
   v("Server", "guild.name", "The server's name", "lowest", true),
   v("Server", "guild.icon", "Link to the server icon", ICON, true),
   v("Server", "guild.count", "How many members there are", "1,204", true),
@@ -78,7 +75,6 @@ export const VARIABLES: Variable[] = [
   v("Server", "channel.mention", "Pings the channel", "#general"),
   v("Server", "channel.name", "The channel's name", "general"),
   v("Server", "channel.id", "The channel ID", "1282883440248750123"),
-  // Date
   v("Date", "date.now", "Today's date", "Tuesday, December 15, 2026", true),
   v("Date", "date.now_short", "Today's date, short", "12/15/2026"),
   v("Date", "date.now_shorter", "Month and day", "12/15"),
@@ -93,13 +89,10 @@ export const VARIABLES: Variable[] = [
   v("Date", "time.now_military", "Current time, 24 hours", "10:31"),
   v("Date", "time.utc_now", "Current UTC time", "3:31 PM"),
   v("Date", "time.utc_now_military", "Current UTC time, 24 hours", "15:31"),
-  // Level
   v("Level", "level", "The level they just reached", "12"),
 ]
 
 export const ALL_VARIABLES = VARIABLES
-
-/* ───────────── features (Pick a Feature) ───────────── */
 
 export interface Feature {
   id: string
@@ -123,13 +116,11 @@ export const FEATURES: Feature[] = [
 
 export const FEATURE_CATEGORIES = ["Messages", "Members", "Channels"] as const
 
-/** Variables que tiene cada feature (sin feature = la lista corta). */
 export function variablesFor(feature?: Feature | null) {
   if (!feature) return VARIABLES.filter(x => x.common)
   return VARIABLES.filter(x => x.group !== "Level" || feature.extra === "Level")
 }
 
-/** Reemplaza variables por sus ejemplos (para la vista previa). */
 export function preview(text: string) {
   return text.replace(/\{([a-z_]+(?:\.[a-z_]+)?)\}/g, (m, k) => {
     const found = VARIABLES.find(x => x.key === k)

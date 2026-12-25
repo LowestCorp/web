@@ -13,7 +13,6 @@ export const MUSIC_BOTS = [
   { name: "lowest 4", initial: "4", id: "1584604389413494876", icon: "a_f36a40510acbcb737ec28ff53f07a325", banner: "a_46868c3fdfea91a776ed43357abad140", invite: INVITE("1584604389413494876") },
 ] as const
 
-// Avatar del bot desde la CDN de Discord (gif si el hash es animado).
 const avatar = (b: { id: string; icon: string }) =>
   `https://cdn.discordapp.com/avatars/${b.id}/${b.icon}.${b.icon.startsWith("a_") ? "gif" : "png"}?size=128`
 

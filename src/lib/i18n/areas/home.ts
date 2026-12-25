@@ -63,7 +63,6 @@ const en = {
   "trusted.subtitle": "Some of the servers that run lowest every day.",
   "trusted.page": "Testimonials {n}",
 
-  // Default site texts (lib/site-settings); texts customized in /admin are shown as written.
   "default.hero.title": "lowest is the\n*all-in-one* bot\nyour server needs",
   "default.hero.subtitle": "Moderation, security, voice channels, music and Last.fm in one bot. Clean messages, slash and prefix commands, and a setup that takes seconds.",
   "default.cta.title": "Get *lowest* in your server today.",

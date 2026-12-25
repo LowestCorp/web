@@ -26,7 +26,7 @@ type Modules = {
   levels: Message
   starboard: { enabled: boolean; channelId: string | null; emoji: string; threshold: number; selfStar: boolean }
   antiraid: {
-    // Los campos opcionales solo llegan de un bot actualizado: sin ellos no se muestran ni se envían.
+    // Optional fields only come from an updated bot.
     massJoin: { enabled: boolean; threshold: number; seconds: number; lock?: boolean; punish?: boolean; action?: RaidAction | null }
     accountAge: { enabled: boolean; days: number; action?: RaidAction | null }
     noAvatar: { enabled: boolean; action?: RaidAction | null }
@@ -55,7 +55,6 @@ export type Settings = {
   intents?: { members: boolean; messageContent: boolean }
   welcome?: Message
   modules?: Modules
-  // Solo de un bot actualizado: sin ellos se usa el editor de un solo mensaje.
   mentionEveryone?: boolean
   systemMessages?: SystemMessageLists
 }
@@ -88,7 +87,6 @@ export function isOn(key: Key, m: Modules) {
   return (v as { enabled: boolean }).enabled
 }
 
-/** Editores de cada sistema. La pestaña la controla el marco del dashboard (DashboardShell). */
 export function SettingsPanel({ guild, settings, tab, onSaved }: {
   guild: Guild
   settings: Settings
@@ -110,7 +108,6 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
   const channels = settings.channels
   const roles = settings.roles ?? []
 
-  // Al cambiar de sección se descartan los cambios sin guardar.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { setDraft(saved); setResult(undefined) }, [tab])
 
@@ -171,7 +168,6 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
   const actions = <>
     <option value="kick">{t("set.kick")}</option><option value="ban">{t("set.ban")}</option><option value="timeout">{t("set.timeout")}</option>
   </>
-  /** Per-module punishment; "" means the general one. */
   const ownAction = (value: RaidAction | null | undefined, onChange: (v: RaidAction | null) => void) =>
     value !== undefined && <Field label={t("set.action")}>
       <select className={input} value={value ?? ""} onChange={e => onChange((e.target.value || null) as RaidAction | null)}>
@@ -281,7 +277,6 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
     }
   }
 
-  // Los registros se editan por grupos, como /logs.
   if (tab === "logs") return <Logs guildId={guild.id} />
 
   const current = tabs.find(x => x.id === tab)

@@ -20,7 +20,6 @@ const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms 
 export function Music({ guildId }: { guildId: string }) {
   const { data, error, reload, save, act } = useSection<Data>(guildId, "music")
   const t = useMessages(extMessages)
-  // El panel "Now playing" se refresca solo mientras esta abierto.
   useEffect(() => {
     const timer = setInterval(() => { if (!document.hidden) void reload().catch(() => {}) }, 15000)
     return () => clearInterval(timer)

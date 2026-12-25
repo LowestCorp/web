@@ -6,10 +6,7 @@ import { cn } from "@/lib/utils"
 
 const Ctx = createContext<{ locale: string; setLocale: (id: string) => void }>({ locale: DEFAULT_LOCALE, setLocale: () => {} })
 
-/**
- * The cookie is read in the browser, not with cookies() on the server: pages stay static/cacheable
- * and the server always renders English (Spanish applies right after hydration).
- */
+/** Cookie read client-side so pages stay static. */
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
   const [locale, setState] = useState(DEFAULT_LOCALE)
 
@@ -33,12 +30,10 @@ export function useT() {
   return useCallback((key: string, vars?: Record<string, string | number>) => translate(locale, key, vars), [locale])
 }
 
-/** Current language id ("en" | "es"), e.g. for toLocaleDateString. */
 export function useLocale() {
   return useContext(Ctx).locale
 }
 
-/** Like useT, for an area dictionary: keys are type-checked and English is the fallback. */
 export function useMessages<K extends string>(messages: Messages<K>) {
   const { locale } = useContext(Ctx)
   return useCallback((key: K, vars?: Record<string, string | number>) =>

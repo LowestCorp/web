@@ -116,7 +116,6 @@ const es: Record<keyof typeof en, string> = {
 
 export const commandsMessages = { en, es }
 
-/** Spanish labels by category id / Discord permission; anything missing shows what the catalog sends. */
 export const CATEGORY_ES: Record<string, string> = {
   information: "Información",
   moderation: "Moderación",

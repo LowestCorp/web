@@ -1,8 +1,8 @@
 "use client"
 
-import { usePoll, type Announcement } from "@/lib/api/live"
-import { safeLink } from "@/lib/banner"
-import { site } from "@/lib/site"
+import { usePoll, type Announcement } from "@/lib/site/live"
+import { safeLink } from "@/lib/site/banner"
+import { site } from "@/lib/site/config"
 import { useLocale, useMessages } from "@/components/site/locale"
 import { changelogMessages } from "@/lib/i18n/areas/changelog"
 

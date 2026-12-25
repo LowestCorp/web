@@ -39,7 +39,6 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 const iconBtn = "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/15 disabled:opacity-30"
 
-/** Canción que se puede pedir: tocarla la añade al final; el botón la pone la siguiente. */
 function PickRow({ api, track, note }: { api: ActivityApi; track: Track; note?: string }) {
   const t = useMessages(activityMessages)
   return (
@@ -223,7 +222,6 @@ export function SearchView({ api, q, setQ }: { api: ActivityApi; q: string; setQ
   const t = useMessages(activityMessages)
   const [debounced, setDebounced] = useState(q)
   useEffect(() => { const t = setTimeout(() => setDebounced(q.trim()), 350); return () => clearTimeout(t) }, [q])
-  // Un enlace (Deezer, Spotify, SoundCloud, YouTube) lo resuelve el bot, no la búsqueda.
   const link = /^https?:\/\/\S+$/i.test(q.trim())
   const term = !link && debounced.length >= 2 ? debounced : null
   const { tracks, loading } = useTracks(term ? `/api/activity/search?q=${encodeURIComponent(term)}` : null)
@@ -262,7 +260,6 @@ export function LyricsPanel({ api, onClose }: { api: ActivityApi; onClose: () =>
     return () => { dead = true }
   }, [title, artist, length])
 
-  // Line being sung; it is kept in the middle of the panel.
   const active = lines ? lines.findLastIndex((l) => l.at <= api.position + 300) : -1
   const activeRef = useRef<HTMLParagraphElement>(null)
   useEffect(() => { activeRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }) }, [active, lines])

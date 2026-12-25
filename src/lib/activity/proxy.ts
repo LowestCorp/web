@@ -7,7 +7,7 @@ function reply(status: number, body: string) {
 }
 const fail = (status: number, error: string) => reply(status, JSON.stringify({ error }))
 
-/** Reenvía /api/activity/{state,control,queue,foryou} al bot con el Bearer de Discord del usuario, solo por el canal privado. */
+/** Forwards to the bot with the user's Discord token, private channel only. */
 export async function forwardActivity(req: Request, op: "state" | "control" | "queue" | "foryou") {
   const authorization = req.headers.get("authorization") || ""
   if (!/^Bearer [A-Za-z0-9._~+/=-]{8,512}$/.test(authorization)) return fail(401, "Invalid or missing token")
@@ -26,7 +26,7 @@ export async function forwardActivity(req: Request, op: "state" | "control" | "q
     headers["Content-Type"] = "application/json"
   }
   try {
-    // El bot puede tardar hasta 20 s (búsqueda, unirse al canal, workers).
+    // The bot can take up to 20 s.
     const res = await botUserRequest(path, { method: req.method, headers, body, signal: AbortSignal.timeout(op === "state" ? 10000 : 25000) })
     return reply(res.status, await res.text())
   } catch (error) {

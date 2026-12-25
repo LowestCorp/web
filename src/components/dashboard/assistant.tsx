@@ -7,9 +7,9 @@ import { saveSettings } from "@/app/dashboard/actions"
 import { askAssistant } from "@/app/dashboard/ai-action"
 import { reply, suggestions, type Change, type Pending } from "@/lib/dashboard/assistant"
 import { useLocale } from "@/components/site/locale"
-import { dashAssistantMessages } from "@/lib/i18n/areas/dashassistant"
+import { dashAssistantMessages } from "@/lib/i18n/areas/dashboard-assistant"
 import { useMessages } from "@/components/site/locale"
-import { dashMessages } from "@/lib/i18n/areas/dashcore"
+import { dashMessages } from "@/lib/i18n/areas/dashboard-core"
 import { useServerMessage } from "./msg"
 import { cn } from "@/lib/utils"
 import type { Guild } from "./account"
@@ -19,7 +19,6 @@ type Status = "pending" | "applying" | "applied" | "discarded" | "error"
 type Item = { change: Change; status: Status; error?: string }
 type Message = { id: number; role: "user" | "assistant"; text: string; items?: Item[] }
 
-// Its text is translated while rendering, so it follows the selected language.
 const GREETING: Message = { id: 0, role: "assistant", text: "" }
 
 export function Assistant({ guild, settings, onSaved }: {
@@ -49,11 +48,9 @@ export function Assistant({ guild, settings, onSaved }: {
     const userMessage: Message = { id: next.current++, role: "user", text: input }
     setMessages(m => [...m, userMessage])
     setThinking(true)
-    // Una pausa corta para que se lea como una conversación.
     setTimeout(async () => {
       const r = reply(input, { channels: settings.channels, roles: settings.roles, prefix, modules }, pending.current, locale)
       pending.current = r.pending ?? null
-      // Lo que las reglas no entienden va a la IA; si falla, queda la respuesta de siempre.
       let answer = r.text
       if (r.unknown) {
         const ai = await askAssistant(guild.id, input).catch(() => ({ answer: undefined, issue: "AI is not available right now." }))

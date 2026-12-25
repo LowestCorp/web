@@ -25,7 +25,6 @@ export function Social({ guildId }: { guildId: string }) {
   const errorText = useErrorText()
   if (!data) return <Loading error={error} retry={reload} />
   const current = data.platforms.find(p => p.id === platform) ?? data.platforms[0]
-  // El bot manda la pista en inglés; se traduce si la conocemos.
   const accountHint = errorText(current.hint)
 
   return <Page title={t("social.title")} hint={t("social.hint")}>

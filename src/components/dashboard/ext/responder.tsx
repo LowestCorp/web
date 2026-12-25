@@ -4,7 +4,7 @@ import { useState } from "react"
 import { ActionButton, Card, Field, Loading, MultiPick, Notice, Num, Page, Row, Switch, Text, btn, chanPick, rolePick, useSection, type Base } from "./ui"
 import { useMessages } from "@/components/site/locale"
 import { extMessages } from "@/lib/i18n/areas/ext"
-import { extSystemsMessages } from "@/lib/i18n/areas/extSystems"
+import { extSystemsMessages } from "@/lib/i18n/areas/ext-systems"
 
 type Item = {
   trigger: string; response: string; strict: boolean; reply: boolean; deleteTrigger: boolean; ignoreCommandCheck: boolean

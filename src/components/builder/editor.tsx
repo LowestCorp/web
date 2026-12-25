@@ -42,8 +42,6 @@ import { cloneWithIds, create, findPart, locate, newButton, useEditor } from "./
 import { useLocale, useMessages } from "@/components/site/locale"
 import { builderMessages, type BuilderKey } from "@/lib/i18n/areas/builder"
 
-/* ───────────── catálogo para "Add" ───────────── */
-
 type Kind = PartType | ChildType
 interface KindInfo {
   type: Kind
@@ -65,7 +63,6 @@ export const KINDS: KindInfo[] = [
 ]
 export const kindInfo = (t: string) => KINDS.find(k => k.type === t)!
 
-/** Qué se puede añadir y por qué no. */
 function availability(msg: Message, inContainer: boolean, k: KindInfo): BuilderKey | null {
   if (inContainer) {
     if (k.group === "Message" || k.type === "container") return "add.notInContainer"
@@ -100,7 +97,6 @@ export function AddMenu({ containerId, className, label, variant = "pill" }: { c
         const box = d.parts.find(p => p.id === containerId) as Container | undefined
         box?.children.push(part as Child)
       } else {
-        // Al pasar a V2 el texto del mensaje se convierte en un Text.
         if (k.group !== "Message" && d.content.trim() && !d.parts.length) {
           d.parts.push({ id: uid(), type: "text", content: d.content })
           d.content = ""
@@ -198,7 +194,6 @@ export function AddMenu({ containerId, className, label, variant = "pill" }: { c
   )
 }
 
-/** Dibujito de cada parte en el menú Add. */
 function PartIllustration({ type }: { type: Kind }) {
   const tr = useMessages(builderMessages)
   const bar = (w: string, o = "bg-white/15") => <span className={cn("block h-1.5 rounded-full", o)} style={{ width: w }} />
@@ -257,8 +252,6 @@ function PartIllustration({ type }: { type: Kind }) {
     </div>
   )
 }
-
-/* ───────────── marco de una parte (selección, barra y arrastre) ───────────── */
 
 function PartShell({ id, tools, children, className, inline = false }: { id: string; tools?: ReactNode; children: ReactNode; className?: string; inline?: boolean }) {
   const { msg, edit, selected, select, problems, dragging, setDragging } = useEditor()
@@ -378,7 +371,6 @@ function PartShell({ id, tools, children, className, inline = false }: { id: str
   )
 }
 
-/** Cambia una parte en el borrador. */
 function usePatch<T extends Part | Child>(id: string) {
   const { edit } = useEditor()
   return (fn: (p: T) => void, merge = true) =>
@@ -391,8 +383,6 @@ function usePatch<T extends Part | Child>(id: string) {
     )
 }
 
-/* ───────────── botones ───────────── */
-
 const STYLE_DOTS: { style: Btn["style"]; color: string }[] = [
   { style: "blurple", color: "#5865f2" },
   { style: "gray", color: "#4e5058" },
@@ -400,7 +390,6 @@ const STYLE_DOTS: { style: Btn["style"]; color: string }[] = [
   { style: "red", color: "#da373c" },
 ]
 
-/** Botón editable: la etiqueta se escribe encima, el resto va en la barra. */
 function ButtonEditor({ b, onChange, selected }: { b: Btn; onChange: (fn: (b: Btn) => void) => void; selected: boolean }) {
   const tr = useMessages(builderMessages)
   const width = Math.max(4, (b.label || tr("btn.button")).length + 1)
@@ -425,7 +414,6 @@ function ButtonEditor({ b, onChange, selected }: { b: Btn; onChange: (fn: (b: Bt
   )
 }
 
-/** Herramientas de un botón (estilo, emoji, enlace, respuesta). */
 function ButtonTools({ b, onChange }: { b: Btn; onChange: (fn: (b: Btn) => void) => void }) {
   const [open, setOpen] = useState<"emoji" | "link" | "reply" | null>(null)
   const tr = useMessages(builderMessages)
@@ -481,8 +469,6 @@ function ButtonTools({ b, onChange }: { b: Btn; onChange: (fn: (b: Btn) => void)
     </>
   )
 }
-
-/* ───────────── piezas V2 ───────────── */
 
 function Thumb({ url, onPick }: { url?: string; onPick: () => void }) {
   const src = url ? preview(url) : ""
@@ -818,8 +804,6 @@ export function ChildPart({ c }: { c: Child }) {
   }
 }
 
-/* ───────────── embed ───────────── */
-
 function EmbedPart({ e }: { e: Embed }) {
   const patch = usePatch<Embed>(e.id)
   const [pick, setPick] = useState<"author" | "thumbnail" | "image" | "footer" | null>(null)
@@ -962,8 +946,6 @@ function ClassicButton({ id, b }: { id: string; b: Btn }) {
     </PartShell>
   )
 }
-
-/* ───────────── mensaje completo ───────────── */
 
 export function MessageCanvas() {
   const { msg, edit, select } = useEditor()

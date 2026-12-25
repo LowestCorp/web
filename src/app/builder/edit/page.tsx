@@ -56,8 +56,6 @@ const FEATURE_ICON: Record<string, typeof UserPlus> = {
   reply: Reply,
 }
 
-/* ───────────── Pick a Feature ───────────── */
-
 function FeaturePicker({ value, onChange }: { value: Feature | null; onChange: (f: Feature | null) => void }) {
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState("")
@@ -134,8 +132,6 @@ function FeaturePicker({ value, onChange }: { value: Feature | null; onChange: (
   )
 }
 
-/* ───────────── editor ───────────── */
-
 function Editor() {
   const params = useSearchParams()
   const tr = useMessages(builderMessages)
@@ -162,7 +158,7 @@ function Editor() {
     setTimeout(() => setToast(x => (x === t ? null : x)), 1800)
   }
 
-  // Refs para que varias ediciones seguidas no se pisen (y sin efectos dentro de los updaters).
+  // Refs keep quick consecutive edits from overwriting each other.
   const cur = useRef<Message>(EMPTY)
   const hist = useRef<{ past: Message[]; future: Message[] }>({ past: [], future: [] })
   const commit = useCallback((next: Message, pushHistory: boolean) => {
@@ -196,7 +192,6 @@ function Editor() {
     [commit],
   )
 
-  /** Carga sin historial (al abrir la página). */
   const load = (m: Message) => {
     cur.current = m
     setMsg(m)
@@ -233,7 +228,6 @@ function Editor() {
     } catch {}
   }
 
-  /* carga: plantilla, enlace compartido, import o borrador */
   useEffect(() => {
     if (loaded.current) return
     loaded.current = true
@@ -268,7 +262,6 @@ function Editor() {
     })()
   }, [params]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* borrador */
   useEffect(() => {
     if (!loaded.current) return
     const t = setTimeout(() => {
@@ -279,7 +272,6 @@ function Editor() {
     return () => clearTimeout(t)
   }, [msg])
 
-  /* atajos */
   useEffect(() => {
     const typing = (t: EventTarget | null) => {
       const el = t as HTMLElement | null
@@ -380,7 +372,6 @@ function Editor() {
         </div>
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_330px]">
-          {/* editor */}
           <section aria-label={tr("edit.message")} className="flex h-[72vh] min-h-[520px] flex-col overflow-hidden rounded-[20px] border border-white/[0.07] bg-[#0f0f11] lg:h-[calc(100vh-170px)] lg:max-h-[860px]">
             <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-3 py-2.5">
               <div className="min-w-0 basis-full sm:basis-auto">
@@ -429,7 +420,6 @@ function Editor() {
             <VariableBar onAll={() => setTab("variables")} count={count} limit={limit} />
           </section>
 
-          {/* panel derecho */}
           <aside className="flex h-[60vh] min-h-[420px] flex-col overflow-hidden rounded-[20px] border border-white/[0.07] bg-[#0f0f11] lg:h-[calc(100vh-170px)] lg:max-h-[860px]">
             <div role="tablist" className="m-2 grid grid-cols-3 gap-1 rounded-full border border-white/[0.06] bg-black/30 p-1">
               {TABS.map(t => (
@@ -452,7 +442,6 @@ function Editor() {
         </div>
       </div>
 
-      {/* Import Script */}
       <Modal open={importOpen} onClose={() => setImportOpen(false)} title={tr("import.title")} icon={<FileInput className="h-4 w-4" />} className="max-w-lg">
         <textarea
           aria-label={tr("import.label")}
@@ -489,7 +478,6 @@ function Editor() {
         </div>
       </Modal>
 
-      {/* Script copiado */}
       <Modal open={copiedOpen} onClose={() => setCopiedOpen(false)} title={tr("copied.title")} icon={<Check className="h-4 w-4" />}>
         <ol className="space-y-3 text-[13px]">
           <li className="flex gap-3">
@@ -535,7 +523,6 @@ function Editor() {
         </div>
       </Modal>
 
-      {/* Cómo se usa */}
       <Modal open={helpOpen} onClose={() => setHelpOpen(false)} title={tr("edit.howTo")} icon={<HelpCircle className="h-4 w-4" />} className="max-w-lg">
         <ol className="space-y-2.5 text-[13px] text-white/75">
           {([
@@ -569,7 +556,6 @@ function Editor() {
         </div>
       </Modal>
 
-      {/* Reemplazar borrador */}
       <Modal open={Boolean(pending)} onClose={() => setPending(null)} title={tr("draft.title")} icon={<CircleAlert className="h-4 w-4" />}>
         <p className="text-[13px] text-white/60">{tr("draft.text")}</p>
         <div className="mt-4 flex justify-end gap-2">

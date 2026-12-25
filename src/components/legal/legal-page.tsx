@@ -10,11 +10,8 @@ import { legalMessages } from "@/lib/i18n/areas/legal"
 
 export interface LegalSection {
   title: string
-  /** Párrafos sueltos */
   body?: React.ReactNode[]
-  /** Lista con viñetas */
   bullets?: React.ReactNode[]
-  /** Puntos numerados (1.1, 1.2…) */
   points?: React.ReactNode[]
 }
 
@@ -23,7 +20,6 @@ const TABS = [
   { href: "/privacy", label: "legal.privacy" },
 ] as const
 
-/** Página legal como la de bleed: índice numerado fijo a la izquierda y secciones numeradas. */
 export function LegalPage({ title, effective, current, sections }: { title: string; effective: string; current: string; sections: LegalSection[] }) {
   const msg = useMessages(legalMessages)
   const [active, setActive] = useState(0)

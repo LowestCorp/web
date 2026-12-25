@@ -4,10 +4,7 @@ import Link from "next/link"
 import { useT } from "@/components/site/locale"
 import { ChevronRight, TriangleAlert } from "lucide-react"
 
-/**
- * Prefix-commands notice: home pill + warning on /commands. Texts: the "prefix.*" keys in src/lib/i18n.
- * To retire it, set this to false (or delete this file, its two usages and those keys).
- */
+/** Set to false to retire the prefix-commands notice. */
 export const PREFIX_NOTICE_ENABLED = true
 
 export function PrefixPill({ className = "" }: { className?: string }) {

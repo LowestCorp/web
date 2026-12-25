@@ -8,8 +8,6 @@ import { Markdown } from "./markdown"
 import { useMessages } from "@/components/site/locale"
 import { builderMessages } from "@/lib/i18n/areas/builder"
 
-/* ───────────── dónde se inserta una variable ───────────── */
-
 let target: ((v: string) => void) | null = null
 export const insertVariable = (v: string) => {
   if (target) {
@@ -19,8 +17,6 @@ export const insertVariable = (v: string) => {
   return false
 }
 export const clearInsertTarget = () => (target = null)
-
-/* ───────────── textos ───────────── */
 
 export function AutoText({
   value,
@@ -89,7 +85,6 @@ export function AutoText({
   )
 }
 
-/** Texto formateado (markdown) que pasa a editarse al hacer clic. */
 export function RichText({ value, onChange, placeholder, className, autoFocus = false }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string; autoFocus?: boolean }) {
   const [editing, setEditing] = useState(false)
   if (editing || !value.trim()) {
@@ -140,8 +135,6 @@ export function Input({
     </label>
   )
 }
-
-/* ───────────── popover / modal ───────────── */
 
 export function Popover({ open, onClose, children, className }: { open: boolean; onClose: () => void; children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -216,8 +209,6 @@ export function Modal({ open, onClose, title, icon, children, className }: { ope
   )
 }
 
-/* ───────────── barra flotante de una parte ───────────── */
-
 export function Toolbar({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <motion.div
@@ -285,8 +276,6 @@ export function Tool({
 
 export const ToolSep = () => <span className="mx-0.5 h-4 w-px bg-white/[0.08]" />
 
-/* ───────────── selector de imagen ───────────── */
-
 export const IMAGE_PRESETS = [
   { label: "image.userDisplay", value: "{user.display_avatar}", color: "bg-emerald-500" },
   { label: "image.userGuild", value: "{user.guild_avatar}", color: "bg-emerald-500" },
@@ -328,7 +317,6 @@ export function ImagePicker({ value, onChange, onClose, open, className, onRemov
   )
 }
 
-/** Paleta de colores rápida + selector nativo. */
 export const COLORS = ["#7c5cbf", "#5865f2", "#57f287", "#fee75c", "#eb459e", "#ed4245", "#f47fff", "#2b2d31"]
 export function ColorPicker({ value, onChange, onClose, open, className, allowNone = true }: { value?: string; onChange: (v?: string) => void; onClose: () => void; open: boolean; className?: string; allowNone?: boolean }) {
   const tr = useMessages(builderMessages)

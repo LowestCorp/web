@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { ActionButton, Card, ChannelSelect, Field, Loading, Page, Row, Select, Switch, Text, useSection, type Base } from "./ui"
 import { useMessages } from "@/components/site/locale"
-import { extSystemsMessages } from "@/lib/i18n/areas/extSystems"
+import { extSystemsMessages } from "@/lib/i18n/areas/ext-systems"
 
 type Hook = { identifier: string; channelId: string; channelName: string | null; owner: string; locked: boolean; canUse: boolean; canLock: boolean }
 type Data = Base & { items: Hook[]; limit: number }

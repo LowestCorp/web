@@ -1,4 +1,3 @@
-/** Strings of src/lib/builder (variables, features, templates, problems). English comes from the data itself. */
 import { TEMPLATES, TEMPLATE_CATEGORIES } from "@/lib/builder/templates"
 import { FEATURES, FEATURE_CATEGORIES, VARIABLES } from "@/lib/builder/variables"
 
@@ -183,7 +182,6 @@ const es: Record<string, string> = {
 
 export const builderDataMessages = { en, es }
 
-/** script.ts returns problems in English; translated when shown. */
 export function problemText(text: string, t: (key: string) => string) {
   const key = Object.keys(en).find(k => k.startsWith("problem.") && en[k] === text)
   return key ? t(key) : text

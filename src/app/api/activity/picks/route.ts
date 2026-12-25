@@ -5,7 +5,6 @@ export const runtime = "nodejs"
 
 const GENRES = new Set(["0", "132", "116", "152", "113", "165", "85", "106", "129"])
 
-/** Listas de éxitos de Deezer (sin clave), cache 10 min. */
 export async function GET(req: Request) {
   const g = new URL(req.url).searchParams.get("genre") || "0"
   const genre = GENRES.has(g) ? g : "0"

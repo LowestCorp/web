@@ -1,7 +1,7 @@
 "use client"
 
 import { useMessages, useT } from "@/components/site/locale"
-import { dashMessages } from "@/lib/i18n/areas/dashcore"
+import { dashMessages } from "@/lib/i18n/areas/dashboard-core"
 import { useServerMessage } from "./msg"
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils"
 import { GuildIcon, type Guild, type Identity } from "./account"
 import dynamic from "next/dynamic"
 import { SettingsPanel, isOn, tabs, type Key, type Modules, type Settings, type Tab } from "./settings-panel"
-import { loadActivity } from "./activity"
+import { loadActivity } from "@/lib/dashboard/activity"
 import { ExtPanel, extTabs, isExtTab, type ExtTab } from "./ext"
 
 const Skeleton = () => <div className="h-64 animate-pulse rounded-2xl bg-white/[.04]" />
@@ -27,7 +27,6 @@ const Board = dynamic(() => import("./ext/boards").then(m => m.Board), { loading
 type AnyTab = Tab | ExtTab
 type NavItem = { id: AnyTab; label: string; icon: typeof Server; group: string; keywords?: string }
 const allTabs: NavItem[] = [...tabs, ...extTabs]
-// Orden de los grupos de la barra lateral.
 const GROUP_ORDER = ["Server", "Security", "Configuration", "Integrations", "Tools"]
 
 function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
@@ -35,7 +34,6 @@ function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
   const [installed, setInstalled] = useState<string[] | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const t = useT()
-  // La lista de servidores con lowest se pide al abrir el selector, no al cargar la página.
   useEffect(() => {
     if (!open || installed) return
     fetch("/dashboard/installed", { cache: "no-store" })
@@ -161,17 +159,15 @@ export function DashboardShell({ initialRange, guild, guilds, user, settings, er
   const serverMessage = useServerMessage()
   const [tab, setTab] = useState<AnyTab>("overview")
   const [mobile, setMobile] = useState(false)
-  // Ajustes vivos: lo guardado sigue ahí aunque el panel se vuelva a montar al cambiar de sección.
+  // Live settings survive the panel remounting.
   const [live, setLive] = useState(settings)
   const modules = live?.modules ?? null
   const saved = (next: Modules & { prefix: string; language?: string }) => {
     const { prefix, language, ...rest } = next
     setLive(s => s && { ...s, prefix, language: language && s.language ? language : s.language, modules: s.modules ? { ...s.modules, ...rest } : s.modules, welcome: rest.welcome ?? s.welcome })
   }
-  // Ask for the statistics while the overview chunk is still on its way.
   useEffect(() => {
     if (settings) loadActivity(guild.id, initialRange ?? "week").catch(() => {})
-    // Only on first load; the overview handles range changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guild.id])
   const select = (next: AnyTab) => { setTab(next); setMobile(false) }

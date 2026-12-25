@@ -5,11 +5,9 @@ import { AnimatePresence, motion } from "framer-motion"
 import { Loader2 } from "lucide-react"
 import { useT } from "@/components/site/locale"
 
-/** "Continue with Discord": shrinks into a spinner while Discord opens, like "Open dashboard". */
 export function DiscordButton({ href, children }: { href: string; children: React.ReactNode }) {
   const [loading, setLoading] = useState(false)
   const t = useT()
-  // Coming back with the browser's back button restores the page as it was left.
   useEffect(() => {
     const reset = () => setLoading(false)
     window.addEventListener("pageshow", reset)

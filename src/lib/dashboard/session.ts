@@ -31,11 +31,10 @@ async function discord(token: string, path: string): Promise<unknown> {
 
 async function load(token: string): Promise<Session | null> {
   try {
-    // Usuario y primera página de servidores en paralelo.
     const [rawUser, firstPage] = await Promise.all([discord(token, ""), discord(token, "/guilds?limit=200&after=0")])
     const user = userSchema.parse(rawUser)
     const guilds: Session["guilds"] = []
-    const manage = BigInt(0x08 | 0x20) // ADMINISTRATOR or MANAGE_GUILD
+    const manage = BigInt(0x08 | 0x20)
     let after = "0"
     let raw: unknown = firstPage
     while (true) {
@@ -56,7 +55,7 @@ async function load(token: string): Promise<Session | null> {
   }
 }
 
-// Cache corta en memoria (por token) con deduplicación de peticiones simultáneas: evita 2+ llamadas a Discord en cada navegación.
+// Short per-token cache with request deduplication.
 const TTL = 20_000
 const memo = new Map<string, { at: number; value: Promise<Session | null> }>()
 
@@ -73,13 +72,12 @@ async function cached(token: string, fresh: boolean) {
 
 const readToken = async () => readCookie(SESSION, (await cookies()).get(SESSION)?.value)
 
-/** Lectura de páginas: una sola resolución por petición (React cache) y máx. 20 s de antigüedad. */
 export const getSession = cache(async (): Promise<Session | null> => {
   const token = await readToken()
   return token ? cached(token, false) : null
 })
 
-/** Para acciones que escriben: siempre consulta Discord de nuevo. */
+/** Writes always re-check Discord. */
 export async function getFreshSession(): Promise<Session | null> {
   const token = await readToken()
   return token ? cached(token, true) : null

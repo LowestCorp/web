@@ -21,7 +21,6 @@ export function redirect(url: URL) {
 
 export const NEXT = "lowest_next"
 
-/** The only pages a sign-in may return to. */
 export const returnPath = (name?: string | null) => (name === "transcripts" ? "/transcripts" : "/dashboard")
 
 export function servers(request: NextRequest, error?: "config" | "state" | "denied" | "discord" | "origin", next?: string | null) {

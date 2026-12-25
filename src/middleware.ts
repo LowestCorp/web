@@ -1,12 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
 
-/**
- * api.lowest.pro → la API del bot (la misma que /api/lowest en lowest.pro).
- * Así los transcripts quedan en https://api.lowest.pro/transcripts/<id>.
- */
+/** api.lowest.pro proxies the bot API. */
 const API = process.env.LOWEST_API_URL || "http://nc.lynxnodes.es:25578"
 
-// Por instancia; complementar con el firewall de Vercel para límites globales.
+// Per instance; use Vercel's firewall for global limits.
 const buckets = new Map<string, number>()
 let minute = 0
 function limited(req: NextRequest, group: string, max: number, id?: string) {
@@ -23,9 +20,8 @@ function limited(req: NextRequest, group: string, max: number, id?: string) {
 export function middleware(req: NextRequest) {
   const host = (req.headers.get("host") || "").toLowerCase()
   const path = req.nextUrl.pathname
-  // Old privacy address, still registered in places like the Discord portal.
+  // Old privacy URL, still registered in places like the Discord portal.
   if (path === "/policy") return NextResponse.redirect(new URL("/privacy", req.url), 308)
-  // transcripts.lowest.pro opens the transcripts page.
   if (host.startsWith("transcripts.") && (path === "/" || path === "/dashboard")) {
     const url = req.nextUrl.clone()
     url.pathname = "/transcripts"
@@ -39,8 +35,7 @@ export function middleware(req: NextRequest) {
     if (origin !== req.nextUrl.origin && !((!origin || origin === "null") && req.headers.get("sec-fetch-site") === "same-origin"))
       return new NextResponse(null, { status: 403 })
   }
-  // Dentro de la Actividad todo llega por el proxy de Discord (IPs compartidas entre usuarios):
-  // el estado/control se limita por usuario (token) y el resto con un margen amplio.
+  // Activity IPs are shared by Discord's proxy, so limit by user token.
   const bearer = !host.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue|foryou)\/?$/.test(path)
     ? req.headers.get("authorization") : null
   const shared = !host.startsWith("api.") && path.startsWith("/api/activity/")
@@ -52,13 +47,12 @@ export function middleware(req: NextRequest) {
     : path.startsWith("/api/") && limited(req, "api", 300))
     return new NextResponse(null, { status: 429, headers: { "Retry-After": "60", "Cache-Control": "no-store" } })
   if (token) return NextResponse.next()
-  // Actividad de Discord: la URL raiz mapeada (<app>.discordsays.com/?frame_id=...) abre /activity.
+  // The Activity's mapped root URL opens /activity.
   if (path === "/" && req.nextUrl.searchParams.has("frame_id") && req.nextUrl.searchParams.has("instance_id")) {
     const url = req.nextUrl.clone()
     url.pathname = "/activity"
     return NextResponse.rewrite(url)
   }
-  // API de la Actividad hacia el bot (route handlers con conexión privada): el Bearer del usuario SI pasa.
   if (!host.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue|foryou)\/?$/.test(path)) {
     if (!["GET", "POST", "OPTIONS"].includes(req.method)) return new NextResponse(null, { status: 405 })
     const h = new Headers(req.headers)
@@ -66,7 +60,7 @@ export function middleware(req: NextRequest) {
     return NextResponse.next({ request: { headers: h } })
   }
   if (!host.startsWith("api.") && !path.startsWith("/api/")) return NextResponse.next()
-  // User sessions belong to the site. Never pass them through the public bot proxy.
+  // Never pass user sessions through the public bot proxy.
   const headers = new Headers(req.headers)
   for (const name of ["cookie", "authorization", "x-discord-user-id", "x-api-key", "api_key", "x-admin-key"]) headers.delete(name)
   const request = { headers }

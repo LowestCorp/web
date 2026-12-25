@@ -6,7 +6,7 @@ import { motion } from "framer-motion"
 import { Check, Eye, EyeOff, Gavel, Headphones, Lock, LockOpen, Mic, Minus, MonitorSmartphone, Plus, ScrollText, Volume2, Wand2 } from "lucide-react"
 import { SectionHeading } from "@/components/site/reveal"
 import { cn } from "@/lib/utils"
-import { site } from "@/lib/site"
+import { site } from "@/lib/site/config"
 import { useMessages } from "@/components/site/locale"
 import { homeMessages } from "@/lib/i18n/areas/home"
 import { Card, CardText, MorePill } from "./bits"
@@ -53,7 +53,6 @@ function ButtonGrid() {
 function SetupSteps() {
   const m = useMessages(homeMessages)
   const steps = [m("voice.step.server"), m("voice.step.channels"), m("voice.step.done")]
-  // Starts complete: that is what stays on screen with reduced motion.
   const [done, setDone] = useState(steps.length)
   const ref = useRef<HTMLDivElement>(null)
   const running = useActive(ref)
@@ -122,7 +121,6 @@ function Channels() {
       <p className="mt-2 flex items-center gap-2 font-medium text-white/90">
         <Volume2 className="h-4 w-4" /> {PEOPLE[0].name}&apos;s channel
       </p>
-      {/* Altura fija: las filas siempre ocupan su sitio, solo cambia la opacidad (no mueve la página). */}
       <div className="ml-6 mt-1.5 grid h-[124px] content-start gap-2">
         {PEOPLE.map((p, i) => (
           <motion.div

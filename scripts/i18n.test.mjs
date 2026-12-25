@@ -1,4 +1,4 @@
-// node --test scripts/i18n.test.mjs  (Node >= 22.18: loads .ts directly)
+// node --test scripts/i18n.test.mjs (Node >= 22.18)
 import test from "node:test"
 import assert from "node:assert/strict"
 import { readdirSync } from "node:fs"

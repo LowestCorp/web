@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { ActionButton, Card, Field, Form, Loading, Notice, Page, Row, Select, Switch, Text, ago, btn, useDraft, useSection, type Base } from "./ui"
 import { useLocale, useMessages } from "@/components/site/locale"
-import { extSystemsMessages } from "@/lib/i18n/areas/extSystems"
+import { extSystemsMessages } from "@/lib/i18n/areas/ext-systems"
 
 type Backup = { name: string; label: string; by: string | null; createdAt: string; auto: boolean; sticky: boolean; stats: { channels: number; roles: number; bans: number } | null }
 type Saves = { layout: string[]; server: string[]; features: string[]; bans: boolean }

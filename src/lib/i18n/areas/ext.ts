@@ -1,4 +1,3 @@
-// Panel: textos comunes y secciones de src/components/dashboard/ext (setup y profile tienen su propio archivo).
 const en = {
   "loading": "Loading…",
   "chooseChannel": "Choose a channel",

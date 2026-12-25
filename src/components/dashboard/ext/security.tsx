@@ -84,7 +84,6 @@ function Trusted({ data, act }: { data: Data; act: ActFn }) {
   </Card>
 }
 
-/* ---------------- Tickets ---------------- */
 export function TicketsExtra({ guildId }: { guildId: string }) {
   const { data, error, reload, save, act } = useSection<Data>(guildId, "security")
   const t = useMessages(extMessages)

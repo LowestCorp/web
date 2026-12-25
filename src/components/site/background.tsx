@@ -3,10 +3,6 @@
 import { useEffect, useRef } from "react"
 import { Starfield } from "./starfield"
 
-/**
- * Two backgrounds: the home has side glows and drifting stars over the first screen;
- * every other page gets a calm violet gradient that breathes slowly (no canvas).
- */
 export function SiteBackground({ home }: { home: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {

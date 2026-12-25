@@ -2,15 +2,14 @@
 
 import { usePathname, useSelectedLayoutSegment } from "next/navigation"
 import { AnimatePresence, motion } from "framer-motion"
-import { SiteHeader } from "@/components/site-header"
-import { SiteFooter } from "@/components/site-footer"
+import { SiteHeader } from "@/components/site/header"
+import { SiteFooter } from "@/components/site/footer"
 import { AnnouncementBar } from "./announcement-bar"
 import { SiteBackground } from "./background"
 
-/** Estructura común de todas las páginas: anuncio, header, contenido animado y footer. */
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  // En Discord la Actividad se sirve reescrita en "/", asi que la URL no basta: manda el segmento renderizado.
+  // Discord serves the Activity rewritten at "/", so check the segment, not the URL.
   const segment = useSelectedLayoutSegment()
   if (segment === "activity") return <>{children}</>
   const dashboard = pathname === "/servers" || pathname === "/dashboard" || pathname.startsWith("/dashboard/") || pathname === "/transcripts"

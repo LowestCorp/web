@@ -13,8 +13,6 @@ import { useLocale, useMessages } from "@/components/site/locale"
 import { builderMessages, type BuilderKey } from "@/lib/i18n/areas/builder"
 import { builderDataMessages, problemText } from "@/lib/i18n/areas/builder-data"
 
-/* ───────────── Outline ───────────── */
-
 type Tr = (key: BuilderKey, vars?: Record<string, string | number>) => string
 
 function summary(p: Part | Child, tr: Tr): { title: string; note?: string } {
@@ -157,8 +155,6 @@ export function Outline() {
   )
 }
 
-/* ───────────── Variables ───────────── */
-
 const GROUP_ICON: Record<VarGroup, typeof User> = { Member: User, Server: Server, Date: Calendar, Level: Trophy }
 
 async function copy(text: string) {
@@ -249,9 +245,6 @@ export function Variables() {
   )
 }
 
-/* ───────────── Script ───────────── */
-
-/** Colorea {nombre: valor}, && y variables. */
 function highlight(line: string) {
   const out: React.ReactNode[] = []
   const re = /(\$v)|(\{[a-z_]+\.[a-z_]+\}|\{(?:user|level)\})|(\{\/?[a-z_]+\d*)(:?)|(\s&&\s)|(\})/g
@@ -317,8 +310,6 @@ export function ScriptView() {
     </div>
   )
 }
-
-/* ───────────── barra inferior: Into Text + contador ───────────── */
 
 export function VariableBar({ onAll, count, limit }: { onAll: () => void; count: number; limit: number }) {
   const { feature } = useEditor()

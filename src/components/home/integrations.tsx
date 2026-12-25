@@ -9,7 +9,6 @@ import { homeMessages } from "@/lib/i18n/areas/home"
 
 type Icon = { path: string; title: string }
 
-/** Texto con *partes* resaltadas en el color de la plataforma. */
 const items: { icon: Icon; name: string; color: string; glow: string; tile: string; text: Extract<keyof typeof homeMessages.en, `integrations.${string}`> }[] = [
   {
     icon: siLastdotfm,

@@ -5,10 +5,7 @@ import { useInView, useReducedMotion } from "framer-motion"
 import { cn } from "@/lib/utils"
 import "./home.css"
 
-/**
- * A block of the home page. While it is off screen its CSS animations are paused;
- * `lazy` blocks (below the fold) are also skipped by layout and paint until they get close.
- */
+/** Pauses off-screen animations; lazy blocks also skip layout and paint. */
 export function Scene({ lazy, height, children }: { lazy?: boolean; height?: number; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -20,7 +17,6 @@ export function Scene({ lazy, height, children }: { lazy?: boolean; height?: num
   return <div ref={ref} className={cn("scene", lazy && "scene-lazy")} style={height ? { containIntrinsicSize: `auto ${height}px` } : undefined}>{children}</div>
 }
 
-/** True while `ref` is on screen and motion is allowed: gate for timers that move things. */
 export function useActive(ref: RefObject<Element | null>) {
   const inView = useInView(ref)
   const reduced = useReducedMotion()

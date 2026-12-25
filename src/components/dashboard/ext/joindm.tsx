@@ -3,7 +3,7 @@
 import { ActionButton, Field, Form, Loading, Notice, Page, Row, Switch, Text, useDraft, useSection, type Base } from "./ui"
 import { changes } from "./community-shared"
 import { useMessages } from "@/components/site/locale"
-import { communityMessages } from "@/lib/i18n/areas/extCommunity"
+import { communityMessages } from "@/lib/i18n/areas/ext-community"
 import { format } from "@/lib/i18n"
 
 type Settings = { enabled: boolean; message: string }
@@ -27,7 +27,7 @@ export function JoinDm({ guildId }: { guildId: string }) {
 
 function JoinForm({ data, save }: { data: Data; save: (c: unknown) => Promise<string | null> }) {
   const t = useMessages(communityMessages)
-  // A first message turns itself on, so the untouched switch is not sent.
+  // A first message enables itself, so the untouched switch is not sent.
   const s = useDraft(data.settings, v => save(changes(data.settings, v)))
   const set = (p: Partial<Settings>) => s.set(x => ({ ...x, ...p }))
   return <Form state={s}>

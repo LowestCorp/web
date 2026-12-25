@@ -5,7 +5,7 @@ import { servers, tokenRequest } from "@/lib/dashboard/oauth"
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin")
   const site = request.headers.get("sec-fetch-site")
-  // Forms on pages with no-referrer may submit Origin: null.
+  // Forms on no-referrer pages may send Origin: null.
   const sameOriginForm = (!origin || origin === "null") && site === "same-origin"
   if (site === "cross-site" || (origin !== request.nextUrl.origin && !sameOriginForm))
     return servers(request, "origin")
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   clearCookie(response, STATE)
   const token = readCookie(SESSION, request.cookies.get(SESSION)?.value)
   if (token) {
-    // Local logout must succeed even when Discord is unavailable.
+    // Local logout must succeed even if Discord is down.
     await tokenRequest("revoke", { token, token_type_hint: "access_token" }).catch(() => null)
   }
   return response

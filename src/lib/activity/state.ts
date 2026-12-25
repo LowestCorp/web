@@ -36,7 +36,6 @@ export function normalizeState(raw: Partial<ActivityState> & Record<string, unkn
   }
 }
 
-/** Aplica una acción localmente (modo demo y actualización optimista). */
 export function applyControl(s: ActivityState, action: ControlAction, value: unknown, pos: number): ActivityState {
   switch (action) {
     case "pause": return { ...s, paused: true, position: pos }
@@ -75,7 +74,6 @@ export function applyControl(s: ActivityState, action: ControlAction, value: unk
   }
 }
 
-/** Acciones que se pueden predecir en cliente sin esperar al bot. */
 export const OPTIMISTIC: ControlAction[] = ["pause", "resume", "shuffle", "loop", "volume", "seek", "autodj", "automix", "remove", "move"]
 
 export const DEMO_STATE: ActivityState = {

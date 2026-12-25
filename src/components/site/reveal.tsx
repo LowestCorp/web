@@ -2,7 +2,6 @@
 
 import { motion, type HTMLMotionProps } from "framer-motion"
 
-/** Aparece desde abajo al entrar en pantalla. */
 export function Reveal({ delay = 0, y = 18, className, children, ...rest }: HTMLMotionProps<"div"> & { delay?: number; y?: number }) {
   return (
     <motion.div
@@ -18,7 +17,6 @@ export function Reveal({ delay = 0, y = 18, className, children, ...rest }: HTML
   )
 }
 
-/** Título de sección con icono en burbuja y palabras resaltadas entre *asteriscos*. */
 export function SectionHeading({ icon, title, subtitle }: { icon: React.ReactNode; title: string; subtitle?: string }) {
   const parts = title.split(/(\*[^*]+\*)/g)
   return (

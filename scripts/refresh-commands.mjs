@@ -1,4 +1,4 @@
-// node scripts/refresh-commands.mjs [optional path to a local bot catalog export]
+// node scripts/refresh-commands.mjs [local catalog export]
 import { readFile, writeFile } from "node:fs/promises"
 
 const file = new URL("../src/data/commands.json", import.meta.url)

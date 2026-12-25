@@ -1,12 +1,8 @@
 import type { Modules, Settings } from "@/components/dashboard/settings-panel"
 import { format } from "@/lib/i18n"
-import { dashAssistantMessages } from "@/lib/i18n/areas/dashassistant"
+import { dashAssistantMessages } from "@/lib/i18n/areas/dashboard-assistant"
 
-/**
- * Asistente del dashboard: entiende frases en inglés o español y las convierte en
- * cambios concretos que el usuario aprueba antes de aplicarse (se guardan con la
- * misma validación que los formularios). Las reglas corren en el navegador; solo lo que no entienden va a la IA del bot (ai-action.ts).
- */
+/** Rules run in the browser; unknown phrases go to the bot's AI. Changes need approval. */
 
 type Key = keyof Modules
 export type Change = { id: string; key: Key | "prefix"; title: string; lines: string[]; value: unknown }
@@ -97,7 +93,6 @@ function summary(ctx: Context, t: T) {
   ]
 }
 
-// Secciones con editor propio: el asistente no las cambia, indica dónde están y sus comandos.
 const SECTIONS: [RegExp, MessageKey, string][] = [
   [/\b(bump\w*|disboard)\b/, "section.bump", "bumpreminder channel, message, thankyou, autoclean, disable, config"],
   [/\bclown ?board\b/, "section.clownboard", "clownboard set, emoji, threshold, ignore, config, reset"],
@@ -129,7 +124,6 @@ export function reply(input: string, ctx: Context, pending: Pending | null, loca
   const changes: Change[] = []
   const notes: string[] = []
 
-  // Prefix
   const prefix = text.match(/\b(?:prefix|prefijo)\b(?:\s+(?:to|a|as|=|:|is|es))?\s+(\S{1,3})\s*$/i)
   if (prefix) {
     const value = prefix[1]
@@ -145,13 +139,11 @@ export function reply(input: string, ctx: Context, pending: Pending | null, loca
     return { text: guides.map(([, title, commands]) => t("guide", { title: t(title), commands })).join("\n") }
   }
 
-  // Respuesta a una pregunta pendiente ("¿en qué canal?")
   if (pending && !mentioned.length && channel) {
     const r = build(pending.key, { ...pending.patch, channelId: channel.id }, pending.enabling, ctx, true, false, t)
     return r.changes ? { ...r, text: t("approveOne") } : r
   }
 
-  // Logging
   if (mentioned.includes("logs")) {
     const kinds = LOG_KINDS.filter(k => new RegExp(`\\b${k.slice(0, -1)}\\w*|\\b${k}\\b|\\b${LOG_KINDS_ES[k]}\\b`).test(n))
     const all = /\b(all|every|todo\w*|todos)\b/.test(n) || !kinds.length
@@ -166,7 +158,6 @@ export function reply(input: string, ctx: Context, pending: Pending | null, loca
     })
   }
 
-  // Antiraid
   if (mentioned.includes("antiraid") || /\b(raiders?|new accounts?|cuentas nuevas)\b/.test(n)) {
     const a = structuredClone(ctx.modules.antiraid)
     const lines: string[] = []
@@ -191,7 +182,6 @@ export function reply(input: string, ctx: Context, pending: Pending | null, loca
     if (lines.length) changes.push({ id: uid(), key: "antiraid", title: t("raid.update"), lines, value: a })
   }
 
-  // Autoroles
   if (mentioned.includes("autorole") || /\b(give|add|assign|anade|agrega|da|quita|remove)\b.*@/.test(n)) {
     const roles = findRoles(text, ctx)
     if (!roles.length) {
@@ -214,7 +204,6 @@ export function reply(input: string, ctx: Context, pending: Pending | null, loca
     }
   }
 
-  // Módulos con mensaje y starboard
   for (const key of mentioned.filter((k): k is Pending["key"] => ["welcome", "goodbye", "boost", "levels", "starboard"].includes(k))) {
     const patch: Record<string, unknown> = {}
     if (channel && !mentioned.includes("logs")) patch.channelId = channel.id

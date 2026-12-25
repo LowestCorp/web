@@ -4,7 +4,6 @@ import { animate, useInView, useMotionValue, useReducedMotion, useTransform, mot
 import { useEffect, useRef } from "react"
 import { useLocale } from "@/components/site/locale"
 
-/** Número que sube animado hasta `value` y se actualiza en vivo. */
 export function Counter({ value, className }: { value: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true })

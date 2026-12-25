@@ -1,4 +1,4 @@
-/* Fuentes y efectos originales de los display name styles de Discord (ver src/app/fonts/discord/README.md). */
+/* Discord's fonts, see src/app/fonts/discord/README.md. */
 @font-face{font-family:'gg sans';font-weight:400;font-display:swap;src:url('../../../app/fonts/discord/gg-sans-400.woff2') format('woff2')}
 @font-face{font-family:'gg sans';font-weight:500;font-display:swap;src:url('../../../app/fonts/discord/gg-sans-500.woff2') format('woff2')}
 @font-face{font-family:'gg sans';font-weight:600;font-display:swap;src:url('../../../app/fonts/discord/gg-sans-600.woff2') format('woff2')}

@@ -6,7 +6,7 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Identity } from "./account"
 import { useMessages } from "@/components/site/locale"
-import { dashMessages } from "@/lib/i18n/areas/dashcore"
+import { dashMessages } from "@/lib/i18n/areas/dashboard-core"
 
 const links = [
   ["menu.servers", "/dashboard", LayoutGrid],

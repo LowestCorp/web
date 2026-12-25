@@ -2,23 +2,21 @@
 
 import { IdList, MultiPick, Field, chanPick, input, rolePick, type Meta } from "./ui"
 import { useMessages } from "@/components/site/locale"
-import { communityMessages } from "@/lib/i18n/areas/extCommunity"
+import { communityMessages } from "@/lib/i18n/areas/ext-community"
 import { extMessages } from "@/lib/i18n/areas/ext"
 
 type Channel = { id: string; name: string }
 
-/** Solo lo que cambi\u00f3: el bot no vuelve a validar ni reescribe lo dem\u00e1s. */
+/** Send only changes so the bot does not rewrite the rest. */
 export function changes<T extends object>(source: T, draft: T): Partial<T> {
   return Object.fromEntries(Object.entries(draft).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(source[k as keyof T]))) as Partial<T>
 }
 
-/** Sin recortar mientras se escribe; el navegador valida el rango al enviar. */
 export function NumberInput({ value, min, max, step = 1, onChange }: { value: number; min: number; max: number; step?: number; onChange: (v: number) => void }) {
   return <input type="number" className={`${input} w-28 text-center`} min={min} max={max} step={step} required value={Number.isNaN(value) ? "" : value}
     onChange={e => onChange(e.target.valueAsNumber)} />
 }
 
-/** Una lista mixta de IDs (canales, roles y miembros) repartida en sus selectores. */
 export function IgnorePicker({ value, onChange, channels, meta, max }: { value: string[]; onChange: (v: string[]) => void; channels: Channel[]; meta: Meta; max: number }) {
   const t = useMessages(communityMessages)
   const e = useMessages(extMessages)

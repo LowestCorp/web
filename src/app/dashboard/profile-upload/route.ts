@@ -1,7 +1,7 @@
 import { botFetch, BotResponseError } from "@/lib/admin/bot"
 import { getFreshSession } from "@/lib/dashboard/session"
 
-// Keep the small Server Action limit for every other editor.
+// Keeps the Server Action limit small for other editors.
 export async function PATCH(request: Request) {
   const id = new URL(request.url).searchParams.get("guild")
   const size = Number(request.headers.get("content-length"))

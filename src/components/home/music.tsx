@@ -10,7 +10,6 @@ import { Card, CardText, MorePill } from "./bits"
 import { useMessages } from "@/components/site/locale"
 import { homeMessages } from "@/lib/i18n/areas/home"
 
-/** Puntitos que flotan dentro de las tarjetas. */
 function Particles({ count = 14, color = "rgba(196,181,253,0.55)" }: { count?: number; color?: string }) {
   return (
     <>
@@ -31,7 +30,6 @@ function Particles({ count = 14, color = "rgba(196,181,253,0.55)" }: { count?: n
 
 const FILTERS = ["8D", "NIGHTCORE", "BASSBOOST", "VAPORWAVE", "KARAOKE"]
 
-/** Onda de audio con el cabezal del filtro en el medio. */
 function PresetWave() {
   const m = useMessages(homeMessages)
   const [f, setF] = useState(0)
@@ -68,7 +66,6 @@ function PresetWave() {
           )
         })}
       </div>
-      {/* cabezal */}
       <div className="absolute left-1/2 top-[14%] bottom-[14%] w-px bg-gradient-to-b from-brand-100 via-brand-200 to-brand-100/40 shadow-[0_0_14px_rgba(214,204,255,0.9)]" />
       <div className="absolute left-1/2 top-[6%] -translate-x-1/2">
         <AnimatePresence mode="wait">
@@ -89,7 +86,6 @@ function PresetWave() {
   )
 }
 
-// Portadas: Apple Music (iTunes). Mezcla de éxitos latinos y gringos.
 const COVER = (path: string) => `https://is1-ssl.mzstatic.com/image/thumb/${path}/160x160bb.jpg`
 const TRACKS = [
   { t: "DtMF", a: "Bad Bunny", d: "3:57", cover: COVER("Music211/v4/e7/3d/ca/e73dca71-449b-7c65-bbe6-6d3f1edee4cc/1155852.jpg") },
@@ -108,7 +104,6 @@ function Art({ src, size }: { src: string; size: number }) {
   )
 }
 
-/** Cola: la tarjeta de arriba suena y las de atrás esperan su turno. */
 function QueueStack() {
   const [i, setI] = useState(0)
   const at = (k: number) => TRACKS[(i + k) % TRACKS.length]
@@ -159,7 +154,6 @@ function QueueStack() {
   )
 }
 
-/** Logo de Spotify con anillos que laten. */
 function SpotifyRings() {
   return (
     <div className="relative mx-auto mt-2 grid h-[230px] w-full place-items-center overflow-hidden">

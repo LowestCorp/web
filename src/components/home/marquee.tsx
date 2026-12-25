@@ -2,7 +2,6 @@
 
 import { cn } from "@/lib/utils"
 
-/** Cinta infinita con bordes difuminados. */
 export function Marquee({
   children,
   speed = 40,

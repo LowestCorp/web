@@ -5,12 +5,11 @@ import { type ReactNode } from "react"
 import { ChevronRight, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useT } from "@/components/site/locale"
-import { BANNER_TEXT_MAX, daysLeft, highlightParts, normalizeTheme, safeLink } from "@/lib/banner"
-import type { Announcement } from "@/lib/api/live"
+import { BANNER_TEXT_MAX, daysLeft, highlightParts, normalizeTheme, safeLink } from "@/lib/site/banner"
+import type { Announcement } from "@/lib/site/live"
 import { Edge, Ornament, Particles } from "./banner-art"
 import "./banner.css"
 
-/** The bar never shows the full announcement (`description`): only the title and the short `bannerText`. */
 export type BannerContent = Pick<Announcement, "title" | "link" | "theme" | "highlight" | "deadline" | "buttonText" | "bannerText">
 
 const shine = "bg-gradient-to-b from-white via-brand-100 to-brand-300 bg-clip-text text-transparent"
@@ -65,7 +64,6 @@ export function BannerView({ banner, onDismiss, preview }: { banner: BannerConte
     <section
       aria-label={banner.title}
       className={cn("banner relative isolate h-[60px] overflow-hidden px-6 lg:h-16 lg:px-5", `banner-${theme}`)}
-      // In the admin preview links are shown but must not navigate away from the form.
       onClickCapture={preview ? e => e.preventDefault() : undefined}
     >
       <Particles theme={theme} />

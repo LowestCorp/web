@@ -141,7 +141,6 @@ export default function BuilderLanding() {
     router.push("/builder/edit?import=1")
   }
 
-  // "/" busca, Ctrl V importa (fuera de los campos de texto).
   useEffect(() => {
     const typing = (el: EventTarget | null) => el instanceof HTMLElement && (/input|textarea/i.test(el.tagName) || el.isContentEditable)
     const key = (e: KeyboardEvent) => {
@@ -184,7 +183,6 @@ export default function BuilderLanding() {
         <p className="mt-2 text-[15px] text-white/50">{tr("land.subtitle", { name: site.name })}</p>
       </motion.div>
 
-      {/* Empezar */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -236,7 +234,6 @@ export default function BuilderLanding() {
 
       <div className="mt-10 h-px bg-white/[0.06]" />
 
-      {/* Plantillas */}
       <h2 className="mt-9 text-[19px] font-semibold">{tr("land.templates")}</h2>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full border border-white/[0.06] bg-white/[0.02] p-1 [scrollbar-width:none]">

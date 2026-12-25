@@ -10,7 +10,6 @@ import dynamic from "next/dynamic"
 import { useMessages, useT } from "@/components/site/locale"
 import { extMessages, type ExtKey } from "@/lib/i18n/areas/ext"
 
-// Cada sección se descarga solo al abrirla.
 const Skeleton = () => <div className="h-64 animate-pulse rounded-2xl bg-white/[.04]" />
 const Community = dynamic(() => import("./community").then(m => m.Community), { loading: Skeleton })
 const CommunityData = dynamic(() => import("./community").then(m => m.CommunityData), { loading: Skeleton })
@@ -39,7 +38,6 @@ const SetupChannels = dynamic(() => import("./setup").then(m => m.SetupChannels)
 const ChatFilters = dynamic(() => import("./filters").then(m => m.ChatFilters), { loading: Skeleton })
 const Webhooks = dynamic(() => import("./webhooks").then(m => m.Webhooks), { loading: Skeleton })
 
-/** Secciones de los sistemas nuevos. Cada una edita lo mismo que usan los comandos del bot (core/dashboardExt.js). */
 export const extTabs = [
   { id: "leaderboard", label: "Leaderboard", icon: ListOrdered, group: "Server", keywords: "xp rank" },
   { id: "permissions", label: "Fake Permissions", icon: Shield, group: "Security", keywords: "role commands" },

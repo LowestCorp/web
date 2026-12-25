@@ -2,9 +2,7 @@
 
 import { useEffect, useId, useRef } from "react"
 import { Logo } from "@/components/site/settings"
-import type { BannerTheme } from "@/lib/banner"
-
-/* ───────── Bottom edge: irregular ground, generated once as a seamless 1800×16 SVG tile ───────── */
+import type { BannerTheme } from "@/lib/site/banner"
 
 const W = 1800
 const H = 16
@@ -13,7 +11,6 @@ function rng(seed: number) {
   return () => (seed = (seed * 16807) % 2147483647) / 2147483647
 }
 
-/** Crest points: a few waves (whole cycles, so the tile repeats), mounds and fine grain. */
 function crest(seed: number, base: number, waves: [number, number][], mounds: number, lift: number, grain: number) {
   const r = rng(seed)
   const phases = waves.map(() => r() * Math.PI * 2)
@@ -42,7 +39,6 @@ function drift(pts: [number, number][], top: string, bottom: string, shine: stri
     `<path d='${area(pts)}' fill='url(#g)'/>` +
     `<path d='${line(pts, 2.6)}' fill='none' stroke='${shine}' stroke-width='1.6' opacity='.16' filter='url(#b)'/>` +
     `<path d='${line(pts, 0.5)}' fill='none' stroke='${shine}' stroke-width='1' opacity='.7' filter='url(#b)'/>` +
-    // brighter patches where the light catches the crest
     `<path d='${line(pts, 0.4)}' fill='none' stroke='#fff' stroke-width='1.2' stroke-linecap='round' opacity='.38' stroke-dasharray='38 29 17 21 56 44 11 26' filter='url(#b)'/>` +
     extra
   )
@@ -105,7 +101,6 @@ function halloweenEdge() {
 const tile = (body: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'>${body}</svg>`)}")`
 
-// Built the first time a theme is shown, not on every page load.
 const BUILD: Record<BannerTheme, () => string> = { normal: normalEdge, christmas: snowEdge, halloween: halloweenEdge }
 const EDGES: Partial<Record<BannerTheme, string>> = {}
 
@@ -118,8 +113,6 @@ export function Edge({ theme }: { theme: BannerTheme }) {
     />
   )
 }
-
-/* ───────── Hanging ornament with the lowest logo ───────── */
 
 export function Ornament({ theme }: { theme: BannerTheme }) {
   const id = useId().replace(/:/g, "")
@@ -182,8 +175,6 @@ export function Ornament({ theme }: { theme: BannerTheme }) {
   )
 }
 
-/* ───────── Particles (canvas) ───────── */
-
 type P = { x: number; y: number; r: number; a: number; phase: number; v: number; kind: number }
 
 function flake(ctx: CanvasRenderingContext2D, r: number) {
@@ -237,7 +228,6 @@ export function Particles({ theme }: { theme: BannerTheme }) {
       a: 0.2 + Math.random() * 0.55,
       phase: Math.random() * Math.PI * 2,
       v: 0.4 + Math.random() * 0.8,
-      // christmas: 1 = six-armed flake · halloween: 1 = bat · normal: 1 = four-point sparkle
       kind: i % (theme === "halloween" ? 8 : 6) === 0 ? 1 : 0,
     })
 
@@ -273,7 +263,6 @@ export function Particles({ theme }: { theme: BannerTheme }) {
             ctx.fillStyle = "#a78bfa"
             bat(ctx, 4 + p.r * 3, Math.sin(t * 11 * p.v + p.phase))
           } else {
-            // embers rising from the ground
             p.y -= p.v * 9 * dt
             p.x += wave * 6 * dt
             if (p.y < -3) Object.assign(p, { y: h - 6, x: Math.random() * w })
@@ -302,7 +291,6 @@ export function Particles({ theme }: { theme: BannerTheme }) {
       }
     }
 
-    // ~20 fps is enough for slow particles
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop)
       if (now - last < 48) return
@@ -323,7 +311,6 @@ export function Particles({ theme }: { theme: BannerTheme }) {
     }
 
     resize()
-    // no frames while the bar is scrolled out of view
     const visibility = new IntersectionObserver(([e]) => {
       cancelAnimationFrame(raf)
       if (e.isIntersecting && !reduce) raf = requestAnimationFrame(loop)

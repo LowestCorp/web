@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react"
 import { Check, ImageIcon, Link2, Loader2, RotateCcw, Sparkles, Type } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { site as staticSite } from "@/lib/site"
-import { DEFAULT_SETTINGS, SiteSettings } from "@/lib/site-settings"
+import { site as staticSite } from "@/lib/site/config"
+import { DEFAULT_SETTINGS, SiteSettings } from "@/lib/site/settings"
 import { Fancy, Logo } from "@/components/site/settings"
 import { getSiteSettings, saveSiteSettings } from "@/app/admin/actions"
 
@@ -29,7 +29,6 @@ function Section({ icon: Icon, title, hint, children }: { icon: typeof Type; tit
 
 const Label = ({ children }: { children: React.ReactNode }) => <span className="mb-1.5 block text-xs text-white/45">{children}</span>
 
-/** Ajustes de la web: logo, nombre, textos de la portada, enlaces y footer. */
 export function SiteEditor() {
   const [saved, setSaved] = useState<SiteSettings | null>(null)
   const [form, setForm] = useState<SiteSettings>(DEFAULT_SETTINGS)
@@ -52,7 +51,6 @@ export function SiteEditor() {
 
   const dirty = useMemo(() => saved && JSON.stringify({ ...saved, logoUrl: "" }) !== JSON.stringify({ ...form, logoUrl: "" }), [saved, form])
 
-  // Vista previa del logo según la opción elegida.
   const preview: SiteSettings = {
     ...form,
     logoUrl: form.logo.source === "custom" ? form.logo.url || "/lowest.png" : `${staticSite.api}/logo.png?variant=${form.logo.source}&t=${stamp}`,
@@ -196,7 +194,6 @@ export function SiteEditor() {
         </Section>
       </div>
 
-      {/* Vista previa + guardar */}
       <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
         <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0b0a10]">
           <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-3">

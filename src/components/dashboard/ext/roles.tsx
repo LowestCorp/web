@@ -54,7 +54,6 @@ export function Roles({ guildId, view }: { guildId: string; view: RolesView }) {
   </Page>
 }
 
-/* ---------------- shared ---------------- */
 function MessageCard({ guildId, data, entry, kind, act, children }: { guildId: string; data: Data; entry: Set_; kind: Kind; act: Act; children: React.ReactNode }) {
   const t = useMessages(rolesMessages)
   const channel = data.meta.all.find(c => c.id === entry.channelId)
@@ -95,7 +94,6 @@ function RolePick({ data, value, onChange }: { data: Data; value: string | null;
   return <Field label={t("role")}><RoleSelect assignable roles={data.meta.roles} value={value} onChange={onChange} /></Field>
 }
 
-/* ---------------- reaction roles ---------------- */
 function ReactionForm({ data, act, messageId }: { data: Data; act: Act; messageId?: string }) {
   const t = useMessages(rolesMessages)
   const [link, setLink] = useState("")
@@ -137,7 +135,6 @@ function Reactions({ data, act, guildId }: Api) {
   </>
 }
 
-/* ---------------- button roles ---------------- */
 const STYLES = ["blurple", "gray", "green", "red"] as const
 const STYLE_COLOR: Record<number, string> = { 1: "#5865f2", 2: "#4e5058", 3: "#248046", 4: "#da373c" }
 
@@ -181,7 +178,6 @@ function Buttons({ data, act, guildId }: Api) {
   </>
 }
 
-/* ---------------- dropdown roles ---------------- */
 type Choice = { title: string; emoji: string; description: string }
 function ChoiceFields({ value, onChange }: { value: Choice; onChange: (v: Choice) => void }) {
   const t = useMessages(rolesMessages)
@@ -263,7 +259,6 @@ function Dropdowns({ data, act, guildId }: Api) {
   </>
 }
 
-/* ---------------- sticky roles ---------------- */
 function Sticky({ data, act }: Api) {
   const t = useMessages(rolesMessages)
   const x = useMessages(extMessages)
@@ -291,12 +286,11 @@ function Sticky({ data, act }: Api) {
   </>
 }
 
-/* ---------------- booster roles ---------------- */
 function Boosters({ data, act, save }: Api) {
   const t = useMessages(rolesMessages)
   const x = useMessages(extMessages)
   const source = data.booster.settings
-  // Solo se envía lo que cambia: el rol premio pide más permisos que el resto.
+  // Send only changes: the reward role needs extra permissions.
   const s = useDraft(source, v => save({ booster: Object.fromEntries(Object.entries(v).filter(([k, value]) => JSON.stringify(value) !== JSON.stringify(source[k as keyof Booster]))) }))
   const set = (p: Partial<Booster>) => s.set(d => ({ ...d, ...p }))
   const limits = data.limits.booster

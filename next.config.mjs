@@ -2,7 +2,6 @@ let userConfig = undefined
 try {
   userConfig = await import('./v0-user-next.config')
 } catch (e) {
-  // ignore error
 }
 
 /** @type {import('next').NextConfig} */
@@ -53,7 +52,7 @@ const nextConfig = {
   },
 
   async redirects() {
-    // Los docs viven en Mintlify con dominio propio.
+    // Docs are hosted on Mintlify.
     const docs = process.env.NEXT_PUBLIC_DOCS_URL || 'https://docs.lowest.pro'
     return [
       { source: '/docs', destination: docs, permanent: false },
@@ -65,7 +64,7 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        // API del bot (api.js en el panel). Cambia LOWEST_API_URL si mueves el bot.
+        // Bot API.
         destination: `${process.env.LOWEST_API_URL || 'http://nc.lynxnodes.es:25578'}/:path*`,
       },
     ]

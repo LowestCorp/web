@@ -132,7 +132,6 @@ export function PartView({ p }: { p: Part }) {
   return <ChildView c={p} />
 }
 
-/** Mensaje de Discord completo (avatar, nombre, APP) para vistas previas de solo lectura. */
 export function MessagePreview({ msg, className }: { msg: Message; className?: string }) {
   const site = useSite()
   const tr = useMessages(builderMessages)

@@ -6,9 +6,9 @@ import { motion } from "framer-motion"
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { cn } from "@/lib/utils"
 import { useLocale, useMessages } from "@/components/site/locale"
-import { dashMessages } from "@/lib/i18n/areas/dashcore"
+import { dashMessages } from "@/lib/i18n/areas/dashboard-core"
 import type { Guild, Identity } from "./account"
-import { loadActivity } from "./activity"
+import { loadActivity } from "@/lib/dashboard/activity"
 
 type Range = "day" | "week" | "month" | "year"
 type Totals = { messages: number; reactions: number; voiceHours: number; communicators: number }

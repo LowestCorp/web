@@ -7,7 +7,6 @@ import { Reveal } from "@/components/site/reveal"
 import { useMessages } from "@/components/site/locale"
 import { homeMessages } from "@/lib/i18n/areas/home"
 
-/** Tarjeta del bento con borde suave y brillo que sigue al mouse. */
 export function Card({ className, children, delay = 0 }: { className?: string; children: React.ReactNode; delay?: number }) {
   return (
     <Reveal delay={delay} className={cn("h-full", className)}>
@@ -34,7 +33,6 @@ export function CardText({ title, text, className }: { title: string; text: stri
   )
 }
 
-/** Luz que da vueltas por el borde de una píldora (como en bleed). */
 export function BorderBeam({ color = "#c4b5fd" }: { color?: string }) {
   return (
     <span
@@ -50,7 +48,6 @@ export function BorderBeam({ color = "#c4b5fd" }: { color?: string }) {
   )
 }
 
-/** Píldora "N+ more commands →" con la luz recorriendo el borde. */
 export function MorePill({ count, href }: { count: string; href: string }) {
   const m = useMessages(homeMessages)
   return (
@@ -73,13 +70,11 @@ export function MorePill({ count, href }: { count: string; href: string }) {
   )
 }
 
-/** Cinta de puntos ondulada que separa secciones (como los divisores de bleed). */
 export function DotWave({ flip = false }: { flip?: boolean }) {
   const rows = 14
   const curve = (o: number) => {
     const y = (x: number) => 60 + o * 4 + Math.sin((x / 1200) * Math.PI * 2 + (flip ? Math.PI : 0) + o * 0.05) * 38
     let d = `M0 ${y(0).toFixed(1)}`
-    // two wave lengths: the drawing slides one of them and starts again
     for (let x = 20; x <= 2400; x += 20) d += ` L${x} ${y(x).toFixed(1)}`
     return d
   }
