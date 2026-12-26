@@ -21,7 +21,7 @@ export async function linkRole(token: string) {
   const { early } = await botFetch<{ early: boolean }>(`/dashboard/early/${id}`)
   await discord(token, `/applications/${client().client_id}/role-connection`, {
     method: "PUT",
-    body: JSON.stringify({ platform_name: "lowest", platform_username: id, metadata: { early_dashboard: early ? 1 : 0 } }),
+    body: JSON.stringify({ platform_name: "lowest bot", platform_username: id, metadata: { early_dashboard: early ? 1 : 0 } }),
   })
   return early
 }
