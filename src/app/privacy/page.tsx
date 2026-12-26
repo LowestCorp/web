@@ -51,6 +51,10 @@ export default function PrivacyPage() {
           ],
         },
         {
+          title: t("privacy.stats.title"),
+          body: [t("privacy.stats.body")],
+        },
+        {
           title: t("privacy.playback.title"),
           body: [
             t("privacy.playback.body"),
