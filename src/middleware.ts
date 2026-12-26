@@ -22,6 +22,8 @@ export function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname
   // Old privacy URL, still registered in places like the Discord portal.
   if (path === "/policy") return NextResponse.redirect(new URL("/privacy", req.url), 308)
+  // dash.lowest.pro opens the dashboard.
+  if (host.startsWith("dash.") && path === "/") return NextResponse.redirect(new URL("/dashboard", req.url))
   if (host.startsWith("transcripts.") && (path === "/" || path === "/dashboard")) {
     const url = req.nextUrl.clone()
     url.pathname = "/transcripts"

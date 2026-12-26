@@ -21,7 +21,8 @@ export function redirect(url: URL) {
 
 export const NEXT = "lowest_next"
 
-export const returnPath = (name?: string | null) => (name === "transcripts" ? "/transcripts" : "/dashboard")
+export const returnPath = (name?: string | null) =>
+  name === "transcripts" ? "/transcripts" : name === "linked" ? "/linked" : "/dashboard"
 
 export function servers(request: NextRequest, error?: "config" | "state" | "denied" | "discord" | "origin", next?: string | null) {
   const url = new URL(returnPath(next), request.nextUrl.origin)

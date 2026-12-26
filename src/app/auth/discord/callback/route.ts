@@ -1,7 +1,8 @@
 import type { NextRequest } from "next/server"
 import { z } from "zod"
 import { clearCookie, readCookie, SESSION, STATE, writeCookie } from "@/lib/dashboard/cookies"
-import { callbackUrl, NEXT, servers, tokenRequest } from "@/lib/dashboard/oauth"
+import { linkRole } from "@/lib/dashboard/linked"
+import { callbackUrl, NEXT, redirect, servers, tokenRequest } from "@/lib/dashboard/oauth"
 
 const tokenSchema = z.object({
   access_token: z.string().min(1),
@@ -28,6 +29,13 @@ export async function GET(request: NextRequest) {
       redirect_uri: callbackUrl(request),
     })
     const { access_token, expires_in } = tokenSchema.parse(await result.json())
+    // Linked roles only need the token once: no dashboard session.
+    if (request.cookies.get(NEXT)?.value === "linked") {
+      const early = await linkRole(access_token)
+      const done = redirect(new URL(`/linked?status=${early ? "ok" : "none"}`, request.nextUrl.origin))
+      clearCookie(done, STATE)
+      return done
+    }
     const response = finish()
     writeCookie(response, SESSION, access_token, Math.min(expires_in, 8 * 3600))
     return response
