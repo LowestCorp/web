@@ -26,7 +26,7 @@ export async function Preferences() {
     "use server"
     const value = form.get("range")
     if (typeof value !== "string" || !["day", "week", "month", "year"].includes(value)) return
-    ;(await cookies()).set("lowest-range", value, { path: "/dashboard", maxAge: 31536000, sameSite: "lax", httpOnly: true })
+    ;(await cookies()).set("lowest-range", value, { path: "/", maxAge: 31536000, sameSite: "lax", httpOnly: true })
     redirect("/dashboard/settings?saved=1")
   }
   return <form action={save} className="space-y-5">

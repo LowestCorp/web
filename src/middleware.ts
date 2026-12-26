@@ -25,8 +25,13 @@ export function middleware(req: NextRequest) {
   // The dashboard lives on dash.lowest.pro only.
   if (/^(www\.)?lowest\.pro$/.test(host) && /^\/dashboard(\/|$)/.test(path) && ["GET", "HEAD"].includes(req.method))
     return NextResponse.redirect(new URL(path + req.nextUrl.search, "https://dash.lowest.pro"))
-  // dash.lowest.pro opens the dashboard.
-  if (host.startsWith("dash.") && path === "/") return NextResponse.redirect(new URL("/dashboard", req.url))
+  // On dash.lowest.pro the dashboard has no /dashboard prefix: /dashboard/x is shown as /x.
+  const dash = host.startsWith("dash.")
+  const page = /^\/(?:\d{17,20}|premium|settings|studio|white-label)?$/
+  const clean = path.replace(/^\/dashboard\/?/, "/")
+  if (dash && clean !== path && page.test(clean) && ["GET", "HEAD"].includes(req.method))
+    return NextResponse.redirect(new URL(clean + req.nextUrl.search, req.url))
+  const inner = dash && page.test(path) && !req.nextUrl.searchParams.has("frame_id") ? `/dashboard${path === "/" ? "" : path}` : null
   if (host.startsWith("transcripts.") && (path === "/" || path === "/dashboard")) {
     const url = req.nextUrl.clone()
     url.pathname = "/transcripts"
@@ -34,7 +39,7 @@ export function middleware(req: NextRequest) {
   }
   const token = !host.startsWith("api.") && /^\/api\/activity\/token\/?$/.test(path)
   const action = req.method === "POST" && !host.startsWith("api.") &&
-    (req.headers.has("next-action") || /^\/(dashboard|admin)(\/|$)/.test(path))
+    (req.headers.has("next-action") || /^\/(dashboard|admin)(\/|$)/.test(inner || path))
   if (action) {
     const origin = req.headers.get("origin")
     if (origin !== req.nextUrl.origin && !((!origin || origin === "null") && req.headers.get("sec-fetch-site") === "same-origin"))
@@ -52,6 +57,13 @@ export function middleware(req: NextRequest) {
     : path.startsWith("/api/") && limited(req, "api", 300))
     return new NextResponse(null, { status: 429, headers: { "Retry-After": "60", "Cache-Control": "no-store" } })
   if (token) return NextResponse.next()
+  if (inner) {
+    const response = NextResponse.rewrite(new URL(inner + req.nextUrl.search, req.url))
+    response.headers.set("X-Robots-Tag", "noindex, nofollow")
+    response.headers.set("Referrer-Policy", "no-referrer")
+    response.headers.set("Cache-Control", "private, no-store")
+    return response
+  }
   // The Activity's mapped root URL opens /activity.
   if (path === "/" && req.nextUrl.searchParams.has("frame_id") && req.nextUrl.searchParams.has("instance_id")) {
     const url = req.nextUrl.clone()
