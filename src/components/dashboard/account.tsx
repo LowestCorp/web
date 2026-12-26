@@ -51,14 +51,3 @@ export function SignIn({ error, href = "/auth/discord", lead, home = "/" }: { er
     </div>
   </section>
 }
-
-export function Locked({ user }: { user: Identity }) {
-  return <div className="mx-auto max-w-[1180px] px-5 pb-20">
-    <AccountBar user={user} />
-    <section className="mx-auto mt-16 max-w-[460px] rounded-[34px] border border-brand-200/10 bg-gradient-to-b from-[#110d1b] to-[#0c0914] px-6 py-14 text-center sm:px-12">
-      <h1 className="font-display text-2xl font-semibold"><Msg k="locked.title" /></h1>
-      <p className="mt-3 text-sm leading-6 text-white/60"><Msg k="locked.lead" /></p>
-      <Link href="/donator" className="mt-8 inline-block rounded-full bg-brand-500 px-7 py-3 text-sm font-semibold transition hover:bg-brand-600"><Msg k="locked.how" /></Link>
-    </section>
-  </div>
-}

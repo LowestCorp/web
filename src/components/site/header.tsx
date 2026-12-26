@@ -161,7 +161,6 @@ export function SiteHeader() {
               </a>
               <Link href="/dashboard" onClick={() => setOpen(false)} className="col-span-2 flex items-center justify-center gap-2 rounded-full bg-[#3b3a87] py-3 text-sm font-medium text-white">
                 <DiscordIcon className="h-[18px] w-[18px]" /> {t("common.dashboard")}
-                <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-white/80">{t("common.soon")}</span>
               </Link>
             </motion.div>
           </motion.div>

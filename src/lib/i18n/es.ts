@@ -12,7 +12,6 @@ export const es: Dictionary = {
   "common.invite": "Invitar",
   "common.support": "Soporte",
   "common.dashboard": "Panel",
-  "common.soon": "Pronto",
   "footer.bot": "Bot",
   "footer.help": "Ayuda",
   "footer.legal": "Legal",
