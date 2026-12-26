@@ -10,6 +10,7 @@ export const en = {
   "common.invite": "Invite",
   "common.support": "Support",
   "common.dashboard": "Dashboard",
+  "common.soon": "Soon",
   "footer.bot": "Bot",
   "footer.help": "Help",
   "footer.legal": "Legal",

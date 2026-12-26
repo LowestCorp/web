@@ -32,7 +32,7 @@ export default function DonatorPage() {
         </a>
       </div>
 
-      {(["how", "refund"] as const).map(id => (
+      {(["how"] as const).map(id => (
         <section key={id} className="mt-10">
           <h2 className="text-[19px] font-semibold">{t(`donator.${id}.title`)}</h2>
           <p className="mt-3 text-[14.5px] leading-relaxed text-white/70">{t(`donator.${id}.body`)}</p>
