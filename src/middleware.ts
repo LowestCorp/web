@@ -22,6 +22,9 @@ export function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname
   // Old privacy URL, still registered in places like the Discord portal.
   if (path === "/policy") return NextResponse.redirect(new URL("/privacy", req.url), 308)
+  // The dashboard lives on dash.lowest.pro only.
+  if (/^(www\.)?lowest\.pro$/.test(host) && /^\/dashboard(\/|$)/.test(path) && ["GET", "HEAD"].includes(req.method))
+    return NextResponse.redirect(new URL(path + req.nextUrl.search, "https://dash.lowest.pro"))
   // dash.lowest.pro opens the dashboard.
   if (host.startsWith("dash.") && path === "/") return NextResponse.redirect(new URL("/dashboard", req.url))
   if (host.startsWith("transcripts.") && (path === "/" || path === "/dashboard")) {
