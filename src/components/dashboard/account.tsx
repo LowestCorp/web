@@ -29,14 +29,14 @@ export function SignIn({ error, href = "/auth/discord", lead, home = "https://lo
   const legal = "transition hover:text-white"
   return <section className="relative grid min-h-[100svh] place-items-center overflow-hidden px-5 py-12 text-center">
     <Starfield density={0.00003} />
-    <div className="relative w-full max-w-[460px]">
+    <div className="relative w-full max-w-[474px]">
       <Link href={home} className="mb-10 inline-flex items-center gap-3 font-display text-3xl font-semibold">
         <Logo size={40} className="drop-shadow-[0_0_22px_#9577dc66]" />lowest
       </Link>
-      <div className="rounded-[40px] border border-white/[0.03] bg-white/[0.01] p-2 shadow-2xl">
-        <div className="relative grid min-h-[470px] place-content-center justify-items-center rounded-[34px] border border-brand-200/10 bg-gradient-to-b from-[#110d1b] to-[#0c0914] px-6 py-12 sm:px-12">
+      <div className="rounded-[40px] border border-white/[0.03] bg-white/[0.01] p-[11px] shadow-2xl">
+        <div className="relative grid min-h-[550px] place-content-center justify-items-center rounded-[35px] border border-brand-200/10 bg-gradient-to-b from-[#110d1b] to-[#0c0914] px-6 py-12 sm:px-8">
           {["left-7 top-7", "right-7 top-7", "bottom-7 left-7", "bottom-7 right-7"].map(corner => <span key={corner} aria-hidden="true" className={`${dot} ${corner}`} />)}
-          <h1 className="text-[17px] font-semibold leading-7 text-white/85">{lead ?? <Msg k="signin.lead" />}</h1>
+          <h1 className="text-base font-semibold leading-7 text-white/85">{lead ?? <Msg k="signin.lead" />}</h1>
           {error && <p role="alert" className="mt-5 rounded-xl bg-amber-300/10 p-3 text-sm text-amber-100">
             <Msg k={error === "unavailable" || error === "config" ? "signin.unconfigured" : "signin.failed"} />
           </p>}
@@ -44,7 +44,7 @@ export function SignIn({ error, href = "/auth/discord", lead, home = "https://lo
           <p className="mt-5 text-xs text-white/45"><Msg k="signin.new" /> <Link className="font-semibold text-brand-200 hover:text-brand-100" href="/invite"><Msg k="signin.add" /></Link></p>
         </div>
       </div>
-      <nav className="mt-7 flex justify-center gap-4 text-xs font-medium text-white/45">
+      <nav className="mt-[11px] flex justify-center gap-5 text-xs font-bold text-white/45">
         <Link className={legal} href="/terms"><Msg k="signin.terms" /></Link><span aria-hidden="true">•</span>
         <Link className={legal} href="/privacy"><Msg k="signin.privacy" /></Link>
       </nav>

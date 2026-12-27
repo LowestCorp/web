@@ -114,7 +114,7 @@ const en = {
   "signin.agree": "By continuing you agree to our",
   "signin.terms": "Terms",
   "signin.and": "and",
-  "signin.privacy": "Privacy Policy",
+  "signin.privacy": "Privacy",
   "signin.home": "Back to home",
 
   "servers.title": "Your servers",
@@ -274,7 +274,7 @@ const es: Record<keyof typeof en, string> = {
   "signin.agree": "Al continuar aceptas nuestros",
   "signin.terms": "Términos",
   "signin.and": "y la",
-  "signin.privacy": "Política de privacidad",
+  "signin.privacy": "Privacidad",
   "signin.home": "Volver al inicio",
 
   "servers.title": "Tus servidores",
