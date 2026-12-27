@@ -9,14 +9,14 @@ import { SiteBackground } from "./background"
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  // Discord serves the Activity rewritten at "/", so check the segment, not the URL.
+  // The Activity and dash.lowest.pro are rewritten, so check the segment, not the URL.
   const segment = useSelectedLayoutSegment()
   if (segment === "activity") return <>{children}</>
-  const dashboard = pathname === "/servers" || pathname === "/dashboard" || pathname.startsWith("/dashboard/") || pathname === "/transcripts"
+  const dashboard = segment === "servers" || segment === "dashboard" || pathname === "/transcripts"
 
   return (
     <>
-      <SiteBackground home={pathname === "/"} />
+      <SiteBackground home={segment === null} />
       {!dashboard && <AnnouncementBar />}
       {!dashboard && <SiteHeader />}
       <AnimatePresence mode="wait">
