@@ -5984,12 +5984,12 @@
           "slashPath": "/utility quote",
           "aliases": [],
           "category": "utility",
-          "description": "Quote a message from this channel",
-          "usage": "quote <message id>",
-          "example": null,
+          "description": "Turn a message into a quote picture",
+          "usage": "quote <reply, message link or text>",
+          "example": "quote (replying to a message)",
           "parameters": [],
           "permissions": [],
-          "cooldown": 2500,
+          "cooldown": 5000,
           "type": "hybrid",
           "prefix": true,
           "slash": true,
@@ -30355,5 +30355,5 @@
   "total": 1148,
   "commands": 1148,
   "slashCommands": 732,
-  "updatedAt": "2026-12-28T21:36:15.098Z"
+  "updatedAt": "2026-12-28T22:27:16.857Z"
 }
