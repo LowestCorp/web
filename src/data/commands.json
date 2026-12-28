@@ -279,7 +279,7 @@
         },
         {
           "name": "ping",
-          "prefixPath": null,
+          "prefixPath": "ping",
           "slashPath": "/ping",
           "aliases": [
             "latency"
@@ -291,8 +291,8 @@
           "parameters": [],
           "permissions": [],
           "cooldown": 3000,
-          "type": "slash",
-          "prefix": false,
+          "type": "hybrid",
+          "prefix": true,
           "slash": true,
           "subcommands": [],
           "disabled": false
@@ -30235,5 +30235,5 @@
   "total": 1144,
   "commands": 1144,
   "slashCommands": 726,
-  "updatedAt": "2026-12-26T19:12:23.034Z"
+  "updatedAt": "2026-12-28T21:17:13.516Z"
 }
