@@ -5240,10 +5240,11 @@
         {
           "name": "avatarhistory",
           "prefixPath": "avatarhistory",
-          "slashPath": null,
+          "slashPath": "/avatars view",
           "aliases": [
             "avh",
-            "pfps"
+            "pfps",
+            "avatars"
           ],
           "category": "utility",
           "description": "View a user's previous avatars",
@@ -5252,10 +5253,43 @@
           "parameters": [],
           "permissions": [],
           "cooldown": 5000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
-          "subcommands": [],
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "avatars view",
+              "description": "View the avatar history of a member or yourself",
+              "usage": "avatars view [member]"
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "bannerhistory",
+          "prefixPath": "bannerhistory",
+          "slashPath": "/banners view",
+          "aliases": [
+            "banners",
+            "bnh"
+          ],
+          "category": "utility",
+          "description": "View a user's previous banners",
+          "usage": "bannerhistory [user]",
+          "example": "bannerhistory @user",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 5000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "banners view",
+              "description": "View the banner history of a member or yourself",
+              "usage": "banners view [member]"
+            }
+          ],
           "disabled": false
         },
         {
@@ -5358,22 +5392,54 @@
         {
           "name": "clearavatars",
           "prefixPath": "clearavatars",
-          "slashPath": null,
+          "slashPath": "/avatars clear",
           "aliases": [
             "clearavh",
             "resetavatars"
           ],
           "category": "utility",
           "description": "Clear your saved avatar history",
-          "usage": "clearavatars",
-          "example": null,
+          "usage": "clearavatars [user]",
+          "example": "clearavatars @user",
           "parameters": [],
           "permissions": [],
           "cooldown": 5000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
-          "subcommands": [],
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "avatars clear",
+              "description": "Clear your avatar history",
+              "usage": "avatars clear"
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "clearbanners",
+          "prefixPath": "clearbanners",
+          "slashPath": "/banners clear",
+          "aliases": [
+            "resetbanners"
+          ],
+          "category": "utility",
+          "description": "Clear your saved banner history",
+          "usage": "clearbanners [user]",
+          "example": "clearbanners @user",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 5000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "banners clear",
+              "description": "Clear your banner history",
+              "usage": "banners clear"
+            }
+          ],
           "disabled": false
         },
         {
@@ -5386,8 +5452,8 @@
           ],
           "category": "utility",
           "description": "Clear your saved name history",
-          "usage": "clearnames [all]",
-          "example": null,
+          "usage": "clearnames [user]",
+          "example": "clearnames @user",
           "parameters": [],
           "permissions": [],
           "cooldown": 5000,
@@ -5399,6 +5465,33 @@
               "name": "names clear",
               "description": "Reset your name history or the server's",
               "usage": "names clear [scope]"
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "cleartags",
+          "prefixPath": "cleartags",
+          "slashPath": "/tags clear",
+          "aliases": [
+            "resettags",
+            "clearusernames"
+          ],
+          "category": "utility",
+          "description": "Clear your saved tag history",
+          "usage": "cleartags [user]",
+          "example": "cleartags @user",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 5000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "tags clear",
+              "description": "Clear your tag history",
+              "usage": "tags clear"
             }
           ],
           "disabled": false
@@ -5867,7 +5960,7 @@
             "nicks"
           ],
           "category": "utility",
-          "description": "View a user's previous usernames and display names",
+          "description": "View a user's previous names and nicknames",
           "usage": "namehistory [user]",
           "example": "namehistory @user",
           "parameters": [],
@@ -6109,6 +6202,33 @@
           "prefix": true,
           "slash": true,
           "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "taghistory",
+          "prefixPath": "taghistory",
+          "slashPath": "/tags view",
+          "aliases": [
+            "usernames",
+            "pastusernames"
+          ],
+          "category": "utility",
+          "description": "View a user's previous usernames",
+          "usage": "taghistory [user]",
+          "example": "taghistory @user",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 5000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "tags view",
+              "description": "View the tag history of a member or yourself",
+              "usage": "tags view [member]"
+            }
+          ],
           "disabled": false
         },
         {
@@ -30232,8 +30352,8 @@
       ]
     }
   ],
-  "total": 1144,
-  "commands": 1144,
-  "slashCommands": 726,
-  "updatedAt": "2026-12-28T21:17:13.516Z"
+  "total": 1148,
+  "commands": 1148,
+  "slashCommands": 732,
+  "updatedAt": "2026-12-28T21:36:15.098Z"
 }
