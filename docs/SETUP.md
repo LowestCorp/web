@@ -12,7 +12,7 @@ lowest website (Next.js 15 + Tailwind), with a purple palette matching the bot's
 - `/status` shard and database status, announcements
 - `/builder`, `/builder/edit` embed builder
 - `/admin/outages` incidents and site settings (HttpOnly session; the bot API key never reaches the browser)
-- `/invite`, `/faq`, `/privacy`, `/terms`, `/transcripts/[id]`
+- `/invite`, `/faq`, `/privacy`, `/terms`, `/transcripts` (transcripts.lowest.pro)
 
 ## Bot API
 

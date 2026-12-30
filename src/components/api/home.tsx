@@ -16,7 +16,6 @@ const text = {
     title: "lowest API", lead: "A small public API with the live state of the bot. No key needed.",
     servers: "Servers", users: "Users", latency: "Latency", endpoints: "Endpoints",
     root: "Name, state and version of the API.", status: "Servers, users, commands, latency and every shard.",
-    transcript: "A saved ticket transcript. The ID comes with the link lowest sends when a ticket closes.",
     run: "Try it", again: "Run again", copy: "Copy URL", copied: "Copied", failed: "The request failed.",
     mine: "Your transcripts",
   },
@@ -25,7 +24,6 @@ const text = {
     title: "API de lowest", lead: "Una API pública y pequeña con el estado del bot en vivo. No pide clave.",
     servers: "Servidores", users: "Usuarios", latency: "Latencia", endpoints: "Rutas",
     root: "Nombre, estado y versión de la API.", status: "Servidores, usuarios, comandos, latencia y cada shard.",
-    transcript: "La transcripción guardada de un ticket. El ID viene en el enlace que lowest envía al cerrarlo.",
     run: "Probar", again: "Repetir", copy: "Copiar URL", copied: "Copiado", failed: "La petición falló.",
     mine: "Tus transcripciones",
   },
@@ -164,10 +162,9 @@ export function ApiHome() {
       <div className="mt-4 grid gap-3">
         <Endpoint path="/" about={t.root} live t={t} delay={0.25} />
         <Endpoint path="/status" about={t.status} live t={t} delay={0.32} />
-        <Endpoint path="/transcripts/{id}" about={t.transcript} live={false} t={t} delay={0.39} />
       </div>
       <p className="mt-6 text-center text-sm">
-        <a className={link} href="https://lowest.pro/transcripts">{t.mine}<ArrowUpRight className="h-3.5 w-3.5" /></a>
+        <a className={link} href="https://transcripts.lowest.pro">{t.mine}<ArrowUpRight className="h-3.5 w-3.5" /></a>
       </p>
     </div>
   )

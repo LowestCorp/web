@@ -35,6 +35,26 @@ export function middleware(req: NextRequest) {
   }
   // Old privacy URL, still registered in places like the Discord portal.
   if (path === "/policy") return NextResponse.redirect(new URL("/privacy", req.url), 308)
+  // Transcripts live on transcripts.lowest.pro only; older links are redirected there.
+  const old = /^\/transcripts(?:\/([a-z0-9]{20}))?\/?$/i.exec(path)
+  if (old && (/^(www\.)?lowest\.pro$/.test(host) || (old[1] && /^(api|transcripts)\./.test(host))))
+    return NextResponse.redirect(new URL(`/${old[1] || ""}${req.nextUrl.search}`, "https://transcripts.lowest.pro"), 308)
+  if (host.startsWith("transcripts.")) {
+    // One transcript, served by the bot. The session cookie never goes there.
+    if (/^\/[a-z0-9]{20}$/i.test(path)) {
+      const headers = new Headers(req.headers)
+      for (const name of ["cookie", "authorization"]) headers.delete(name)
+      return NextResponse.rewrite(new URL(`/transcripts${path}${req.nextUrl.search}`, API), { request: { headers } })
+    }
+    // The page lives at the root; /transcripts never shows in the address.
+    const to = (pathname: string) => {
+      const url = req.nextUrl.clone()
+      url.pathname = pathname
+      return url
+    }
+    if (path === "/") return NextResponse.rewrite(to("/transcripts"))
+    if (path === "/transcripts" || path === "/dashboard") return NextResponse.redirect(to("/"))
+  }
   // The dashboard lives on dash.lowest.pro only.
   if (/^(www\.)?lowest\.pro$/.test(host) && /^\/dashboard(\/|$)/.test(path) && ["GET", "HEAD"].includes(req.method))
     return NextResponse.redirect(new URL(path + req.nextUrl.search, "https://dash.lowest.pro"))
@@ -45,11 +65,6 @@ export function middleware(req: NextRequest) {
   if (dash && clean !== path && page.test(clean) && ["GET", "HEAD"].includes(req.method))
     return NextResponse.redirect(new URL(clean + req.nextUrl.search, req.url))
   const inner = dash && page.test(path) && !req.nextUrl.searchParams.has("frame_id") ? `/dashboard${path === "/" ? "" : path}` : null
-  if (host.startsWith("transcripts.") && (path === "/" || path === "/dashboard")) {
-    const url = req.nextUrl.clone()
-    url.pathname = "/transcripts"
-    return NextResponse.redirect(url)
-  }
   const token = !host.startsWith("api.") && /^\/api\/activity\/token\/?$/.test(path)
   const action = req.method === "POST" && !host.startsWith("api.") &&
     (req.headers.has("next-action") || /^\/(dashboard|admin)(\/|$)/.test(inner || path))

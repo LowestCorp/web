@@ -12,7 +12,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // The Activity and dash.lowest.pro are rewritten, so check the segment, not the URL.
   const segment = useSelectedLayoutSegment()
   if (segment === "activity") return <>{children}</>
-  const dashboard = segment === "servers" || segment === "dashboard" || pathname === "/transcripts"
+  const dashboard = segment === "servers" || segment === "dashboard" || segment === "transcripts"
 
   return (
     <>

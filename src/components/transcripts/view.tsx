@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { ArrowLeft, ChevronRight, FileText, Loader2 } from "lucide-react"
+import { ArrowLeft, ChevronRight, FileText, Loader2, PanelsTopLeft } from "lucide-react"
 import { Logo } from "@/components/site/settings"
 import { LanguageSelect, useMessages } from "@/components/site/locale"
 import { GuildIcon, SignIn } from "@/components/dashboard/account"
@@ -18,7 +18,7 @@ export type TranscriptServer = {
 
 const card = "flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 transition hover:border-brand-200/25 hover:bg-white/[0.04]"
 
-export function TranscriptsView({ user, servers, selected, failed }: { user: string | null; servers: TranscriptServer[] | null; selected?: string; failed?: boolean }) {
+export function TranscriptsView({ user, servers, selected, failed, root = "/" }: { user: string | null; servers: TranscriptServer[] | null; selected?: string; failed?: boolean; root?: string }) {
   const t = useMessages(transcriptsMessages)
   const server = servers?.find(s => s.id === selected)
   const [opening, setOpening] = useState<string>()
@@ -29,11 +29,11 @@ export function TranscriptsView({ user, servers, selected, failed }: { user: str
   return (
     <div className="mx-auto min-h-[100svh] max-w-[760px] px-5 pb-16">
       <header className="flex flex-wrap items-center justify-between gap-3 py-6">
-        <Link href="https://lowest.pro" className="flex items-center gap-2 font-display text-xl font-semibold"><Logo size={32} />lowest</Link>
+        <Link href="https://lowest.pro" aria-label="lowest"><Logo size={40} /></Link>
         <div className="flex items-center gap-4 text-[13px] text-white/55">
           <span>{t("transcripts.signedIn")} <b className="font-medium text-white">{user}</b></span>
             <form action="/auth/logout?next=transcripts" method="post">
-              <button className="text-brand-200 underline-offset-2 hover:underline">{t("transcripts.logout")}</button>
+              <button className="rounded-full bg-white/[0.07] px-4 py-2.5 font-medium text-white transition hover:bg-white/[0.12]">{t("transcripts.logout")}</button>
             </form>
           <LanguageSelect />
         </div>
@@ -44,11 +44,11 @@ export function TranscriptsView({ user, servers, selected, failed }: { user: str
 
       {server ? (
         <>
-          <Link href="/transcripts" className="mt-6 inline-flex items-center gap-2 text-sm text-white/60 hover:text-white"><ArrowLeft size={15} />{t("transcripts.back")}</Link>
+          <Link href={root} className="mt-6 inline-flex items-center gap-2 text-sm text-white/60 hover:text-white"><ArrowLeft size={15} />{t("transcripts.back")}</Link>
           <ul className="mt-4 space-y-2.5">
             {server.transcripts.map(item => (
               <li key={item.id}>
-                <a href={`https://api.lowest.pro/transcripts/${item.id}`} target="_blank" rel="noreferrer" className={card}>
+                <a href={`https://transcripts.lowest.pro/${item.id}`} target="_blank" rel="noreferrer" className={card}>
                   <FileText size={20} className="shrink-0 text-brand-200" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{item.title}</span>
@@ -63,12 +63,15 @@ export function TranscriptsView({ user, servers, selected, failed }: { user: str
           </ul>
         </>
       ) : !servers?.length ? (
-        <p className="mt-8 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-8 text-center text-sm text-white/60">{t(servers ? "transcripts.empty" : "transcripts.unavailable")}</p>
+        <div className="mt-8 flex min-h-[224px] flex-col items-center justify-center gap-5 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-8 text-center">
+          <PanelsTopLeft size={34} className="text-white/15" />
+          <p className="text-sm text-brand-200">{t(servers ? "transcripts.empty" : "transcripts.unavailable")}</p>
+        </div>
       ) : (
         <ul className="mt-8 space-y-2.5">
           {servers.map(s => (
             <li key={s.id}>
-              <Link href={`/transcripts?server=${s.id}`} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) setOpening(s.id) }} className={card}>
+              <Link href={`${root}?server=${s.id}`} onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) setOpening(s.id) }} className={card}>
                 <GuildIcon guild={s} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{s.name}</span>
