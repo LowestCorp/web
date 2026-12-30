@@ -101,7 +101,8 @@ export function middleware(req: NextRequest) {
   }
   if (!host.startsWith("api.")) return NextResponse.next({ request })
   const url = new URL(API)
-  url.pathname = path
+  // The site's pages call /api/lowest/…, which the bot serves as /lowest/….
+  url.pathname = path.replace(/^\/api(?=\/lowest\/)/, "")
   url.search = req.nextUrl.search
   return NextResponse.rewrite(url, { request })
 }
