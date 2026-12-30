@@ -16,7 +16,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <SiteBackground home={segment === null} />
+      <SiteBackground home={segment === null || segment === "api-home"} />
       {!dashboard && <AnnouncementBar />}
       {!dashboard && <SiteHeader />}
       <AnimatePresence mode="wait">

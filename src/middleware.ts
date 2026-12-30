@@ -20,6 +20,19 @@ function limited(req: NextRequest, group: string, max: number, id?: string) {
 export function middleware(req: NextRequest) {
   const host = (req.headers.get("host") || "").toLowerCase()
   const path = req.nextUrl.pathname
+  if (host.startsWith("api.") && ["GET", "HEAD"].includes(req.method)) {
+    // The page's own files come from this site, not from the bot.
+    if (path.startsWith("/_next/") || path === "/favicon.ico" || path === "/lowest.png") return NextResponse.next()
+    // The page's menu links are prefetched; the bot has nothing to answer there.
+    if (req.headers.has("rsc")) return new NextResponse(null, { status: 404 })
+    // People opening the API see a page; programs keep getting JSON.
+    if (path === "/" && req.headers.get("accept")?.includes("text/html")) {
+      const response = NextResponse.rewrite(new URL("/api-home", req.url))
+      response.headers.set("Vary", "Accept")
+      response.headers.set("Cache-Control", "private, no-store")
+      return response
+    }
+  }
   // Old privacy URL, still registered in places like the Discord portal.
   if (path === "/policy") return NextResponse.redirect(new URL("/privacy", req.url), 308)
   // The dashboard lives on dash.lowest.pro only.
