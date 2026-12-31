@@ -4,6 +4,11 @@ import { Music } from "lucide-react"
 import { fmtTime, img } from "@/lib/activity/state"
 import type { Track } from "@/lib/activity/types"
 
+export const iconBtn = "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/15 disabled:opacity-30"
+export const primary = "shrink-0 rounded-full bg-white px-4 py-2 text-sm font-semibold text-black transition hover:scale-105"
+export const field = "w-full min-w-0 rounded-full bg-white/10 px-4 py-2 text-sm outline-none placeholder:text-white/40 focus:bg-white/15"
+export const chip = (on: boolean) => `rounded-full px-3 py-1.5 text-sm transition ${on ? "bg-white text-black" : "bg-white/10 hover:bg-white/20"}`
+
 export function Cover({ src, className = "" }: { src?: string | null; className?: string }) {
   const url = img(src)
   return (

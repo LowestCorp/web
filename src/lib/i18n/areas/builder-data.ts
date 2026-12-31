@@ -1,4 +1,5 @@
 import { TEMPLATES, TEMPLATE_CATEGORIES } from "@/lib/builder/templates"
+import { EXTRA_TEMPLATES } from "@/lib/builder/templates-more"
 import { FEATURES, FEATURE_CATEGORIES, VARIABLES } from "@/lib/builder/variables"
 
 const same = (list: readonly string[], prefix: string) => Object.fromEntries(list.map(x => [prefix + x, x]))
@@ -162,6 +163,7 @@ const es: Record<string, string> = {
   "tpl.ticket-greeting.d": "El primer mensaje que se ve en un ticket nuevo.",
   "tpl.staff-apply": "Postulación al staff",
   "tpl.staff-apply.d": "Abre las postulaciones para nuevo staff.",
+  ...Object.fromEntries(EXTRA_TEMPLATES.flatMap(t => [[`tpl.${t.id}`, t.es[0]], [`tpl.${t.id}.d`, t.es[1]]])),
   "tplCat.All": "Todas",
   "tplCat.Members": "Miembros",
   "tplCat.Channels": "Canales",

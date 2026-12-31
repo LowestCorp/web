@@ -48,11 +48,25 @@ export default function PrivacyPage() {
             t("privacy.history.1"),
             t("privacy.history.2"),
             t("privacy.history.3"),
+            t("privacy.history.4"),
           ],
+        },
+        {
+          title: t("privacy.import.title"),
+          body: [t("privacy.import.body")],
         },
         {
           title: t("privacy.stats.title"),
           body: [t("privacy.stats.body")],
+        },
+        {
+          title: t("privacy.verify.title"),
+          bullets: [
+            t("privacy.verify.0"),
+            t("privacy.verify.1"),
+            t("privacy.verify.2"),
+            t("privacy.verify.3"),
+          ],
         },
         {
           title: t("privacy.playback.title"),

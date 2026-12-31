@@ -9,5 +9,7 @@ export function mapDeezerTrack(t: any): Track | null {
     artwork: t.album?.cover_big || t.album?.cover_medium || null,
     length: Math.round(Number(t.duration || 0) * 1000),
     url: String(t.link),
+    ...(t.album?.id ? { albumId: String(t.album.id) } : {}),
+    ...(t.artist?.id ? { artistId: String(t.artist.id) } : {}),
   }
 }

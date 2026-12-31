@@ -135,6 +135,7 @@ export const es: Dictionary = {
   "tab.aliases": "Alias de comandos",
   "tab.confessions": "Confesiones",
   "tab.joindm": "MD de entrada",
+  "tab.verification": "Verificación",
   "tab.suggestions": "Sugerencias",
   "tab.music": "Música",
   "tab.moderation": "Moderación",

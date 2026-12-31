@@ -3,6 +3,7 @@ import { z } from "zod"
 import { clearCookie, readCookie, SESSION, STATE, writeCookie } from "@/lib/dashboard/cookies"
 import { linkRole } from "@/lib/dashboard/linked"
 import { callbackUrl, NEXT, redirect, servers, tokenRequest } from "@/lib/dashboard/oauth"
+import { DEVICE, submitVerification } from "@/lib/dashboard/verify"
 
 const tokenSchema = z.object({
   access_token: z.string().min(1),
@@ -29,6 +30,15 @@ export async function GET(request: NextRequest) {
       redirect_uri: callbackUrl(request),
     })
     const { access_token, expires_in } = tokenSchema.parse(await result.json())
+    // Verification also uses the token once.
+    const guild = /^verify:(\d{17,20})$/.exec(request.cookies.get(NEXT)?.value || "")?.[1]
+    if (guild) {
+      const address = process.env.VERCEL ? request.headers.get("x-vercel-forwarded-for") || request.headers.get("x-forwarded-for") : null
+      const status = await submitVerification(access_token, guild, request.cookies.get(DEVICE)?.value, address)
+      const done = redirect(new URL(`/verify/${guild}?status=${encodeURIComponent(status)}`, request.nextUrl.origin))
+      clearCookie(done, STATE)
+      return done
+    }
     // Linked roles only need the token once: no dashboard session.
     if (request.cookies.get(NEXT)?.value === "linked") {
       const early = await linkRole(access_token)

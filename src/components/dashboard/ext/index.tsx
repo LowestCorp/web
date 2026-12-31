@@ -36,6 +36,7 @@ const SetupAccess = dynamic(() => import("./setup").then(m => m.SetupAccess), { 
 const SetupBackups = dynamic(() => import("./backups").then(m => m.SetupBackups), { loading: Skeleton })
 const SetupChannels = dynamic(() => import("./setup").then(m => m.SetupChannels), { loading: Skeleton })
 const ChatFilters = dynamic(() => import("./filters").then(m => m.ChatFilters), { loading: Skeleton })
+const Verification = dynamic(() => import("./verification").then(m => m.Verification), { loading: Skeleton })
 const Webhooks = dynamic(() => import("./webhooks").then(m => m.Webhooks), { loading: Skeleton })
 
 export const extTabs = [
@@ -54,6 +55,7 @@ export const extTabs = [
   { id: "confessions", label: "Confessions", icon: MessageSquareLock, group: "Configuration", keywords: "confess anonymous blocked reports" },
   { id: "joindm", label: "Join DM", icon: Mail, group: "Configuration", keywords: "welcome dm direct message new members" },
   { id: "music", label: "Music", icon: Music, group: "Configuration", keywords: "dj volume autoplay 24/7 voice bitrate now playing player lowest 2 3 4" },
+  { id: "verification", label: "Verification", icon: BadgeCheck, group: "Security", keywords: "verify captcha gate new members raid unverified" },
   { id: "moderation", label: "Moderation", icon: Gavel, group: "Security", keywords: "jail mute invoke hardban restricted commands punishments" },
   { id: "setup-access", label: "Setup & access", icon: KeyRound, group: "Configuration", keywords: "permissions staff alias ignore disabled commands roles channels" },
   { id: "setup-filters", label: "Chat filters", icon: Filter, group: "Configuration", keywords: "words links invites spam caps mentions regex automod" },
@@ -95,6 +97,7 @@ export function ExtPanel({ tab, guildId }: { tab: ExtTab; guildId: string }) {
     case "joindm": return <JoinDm guildId={guildId} />
     case "clownboard": return <Board guildId={guildId} kind="clownboard" />
     case "music": return <MusicPage guildId={guildId} />
+    case "verification": return <Verification guildId={guildId} />
     case "moderation": return <Moderation guildId={guildId} />
     case "setup-access": return <SetupAccess guildId={guildId} />
     case "setup-filters": return <ChatFilters guildId={guildId} />

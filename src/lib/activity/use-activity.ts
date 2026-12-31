@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import type { ActivityState, ActivityUser, ControlAction, Feed, Track } from "./types"
+import type { ActivityState, ActivityUser, ControlAction, Feed, Library, Track } from "./types"
 import { DEMO_STATE, EMPTY_STATE, OPTIMISTIC, applyControl, normalizeState } from "./state"
 
 class BotHttpError extends Error {}
@@ -12,6 +12,7 @@ function failure(e: unknown) {
 export interface ActivityApi {
   dismissError: () => void
   phase: "loading" | "ready" | "error"
+  retry: () => void
   error: string | null
   mode: "discord" | "demo"
   online: boolean
@@ -25,11 +26,33 @@ export interface ActivityApi {
   feed: Feed | null
   clearHistory: () => void
   added: string | null
+  /** Someone in the call just queued something */
+  notice: { name: string; title: string; count: number } | null
+  /** Read-only hub view; null outside Discord or on failure */
+  load: <T>(view: string) => Promise<T | null>
+  act: (body: Record<string, unknown> & { type: string }) => Promise<Record<string, unknown> | null>
+  upload: (file: File, onProgress: (done: number) => void) => Promise<boolean>
+  library: Library | null
+  reloadLibrary: () => void
+  isLiked: (t: Track) => boolean
+  like: (t: Track, on: boolean) => void
+}
+
+const trackId = (t: Track) => (t.url || `${t.title}|${t.artist}`).toLowerCase()
+
+function base64(blob: Blob) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "")
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
 }
 
 export function useActivity(): ActivityApi {
   const [phase, setPhase] = useState<ActivityApi["phase"]>("loading")
   const [error, setError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const [mode, setMode] = useState<ActivityApi["mode"]>("demo")
   const [online, setOnline] = useState(true)
   const [user, setUser] = useState<ActivityUser | null>(null)
@@ -38,6 +61,10 @@ export function useActivity(): ActivityApi {
   const [position, setPosition] = useState(0)
   const [feed, setFeed] = useState<Feed | null>(null)
   const [added, setAdded] = useState<string | null>(null)
+  const [notice, setNotice] = useState<ActivityApi["notice"]>(null)
+  const [library, setLibrary] = useState<Library | null>(null)
+  const seenEvent = useRef(0)
+  const opened = useRef(false)
 
   const token = useRef<string | null>(null)
   const guildId = useRef<string | null>(null)
@@ -88,6 +115,13 @@ export function useActivity(): ActivityApi {
       const next = normalizeState(raw ?? {})
       commit(volumeTimer.current ? { ...next, volume: stateRef.current.volume } : next)
       setOnline(true)
+      const latest = next.events?.[next.events.length - 1]
+      // Nothing is announced for what happened before opening.
+      if (latest && latest.id > seenEvent.current) {
+        if (opened.current) setNotice(latest)
+        seenEvent.current = latest.id
+      }
+      opened.current = true
       const old = pollError.current
       pollError.current = null
       if (old) setError(e => (e === old ? null : e))
@@ -159,7 +193,7 @@ export function useActivity(): ActivityApi {
       }
     })()
     return () => { dead = true }
-  }, [commit, refresh])
+  }, [commit, refresh, attempt])
 
   useEffect(() => {
     if (phase !== "ready") return
@@ -243,5 +277,66 @@ export function useActivity(): ActivityApi {
       .finally(() => { sync.current.barrier = sync.current.sent; setTimeout(refresh, 400) })
   }, [bot, commit, nowPos, refresh])
 
-  return { phase, error, mode, online, user, channelName, state, position, control, enqueue, feed, clearHistory, added, dismissError: () => setError(null) }
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(null), 4000)
+    return () => clearTimeout(timer)
+  }, [notice])
+
+  const load = useCallback(async <T,>(view: string): Promise<T | null> => {
+    if (modeRef.current !== "discord") return null
+    try {
+      return await bot(`/api/activity/data?guildId=${encodeURIComponent(guildId.current ?? "")}&view=${view}`) as T
+    } catch (e) {
+      setError(failure(e))
+      return null
+    }
+  }, [bot])
+
+  const act = useCallback(async (body: Record<string, unknown> & { type: string }) => {
+    if (modeRef.current !== "discord") return null
+    setError(null)
+    try {
+      return (await bot("/api/activity/act", { guildId: guildId.current, ...body })) as Record<string, unknown>
+    } catch (e) {
+      setError(failure(e))
+      return null
+    } finally {
+      sync.current.barrier = sync.current.sent
+      setTimeout(refresh, 400)
+    }
+  }, [bot, refresh])
+
+  const reloadLibrary = useCallback(() => {
+    load<Library>("library").then((l) => l && setLibrary(l))
+  }, [load])
+
+  useEffect(() => { if (phase === "ready") reloadLibrary() }, [phase, reloadLibrary])
+
+  const upload = useCallback(async (file: File, onProgress: (done: number) => void) => {
+    if (modeRef.current !== "discord") return false
+    setError(null)
+    const send = (body: Record<string, unknown>) => bot("/api/activity/upload", { guildId: guildId.current, ...body })
+    try {
+      const { id, chunk } = await send({ step: "begin", name: file.name, size: file.size })
+      for (let index = 0; index * chunk < file.size; index++) {
+        await send({ step: "chunk", id, index, data: await base64(file.slice(index * chunk, (index + 1) * chunk)) })
+        onProgress(Math.min(1, ((index + 1) * chunk) / file.size))
+      }
+      await send({ step: "finish", id })
+      reloadLibrary()
+      return true
+    } catch (e) {
+      setError(failure(e))
+      return false
+    }
+  }, [bot, reloadLibrary])
+
+  const isLiked = useCallback((t: Track) => Boolean(library?.liked.some((l) => trackId(l) === trackId(t))), [library])
+  const like = useCallback((t: Track, on: boolean) => {
+    setLibrary((l) => l && { ...l, liked: on ? [...l.liked, t] : l.liked.filter((x) => trackId(x) !== trackId(t)) })
+    act({ type: "like", track: t, on }).then(reloadLibrary)
+  }, [act, reloadLibrary])
+
+  return { phase, error, mode, online, user, channelName, state, position, control, enqueue, feed, clearHistory, added, notice, load, act, upload, library, reloadLibrary, isLiked, like, dismissError: () => setError(null), retry: () => { setError(null); setPhase("loading"); setAttempt((n) => n + 1) } }
 }

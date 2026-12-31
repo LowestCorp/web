@@ -66,6 +66,7 @@ const TEMPLATE_ICONS: Record<string, typeof Hand> = {
   ticket: Ticket,
   inbox: Inbox,
   clipboard: ClipboardList,
+  shield: Shield,
 }
 
 const CATEGORY_ICONS: Record<string, typeof Hand> = {

@@ -133,6 +133,7 @@ export const en = {
   "tab.aliases": "Command Aliases",
   "tab.confessions": "Confessions",
   "tab.joindm": "Join DM",
+  "tab.verification": "Verification",
   "tab.suggestions": "Suggestions",
   "tab.music": "Music",
   "tab.moderation": "Moderation",

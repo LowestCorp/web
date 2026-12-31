@@ -22,7 +22,7 @@ export function redirect(url: URL) {
 export const NEXT = "lowest_next"
 
 export const returnPath = (name?: string | null) =>
-  name === "transcripts" ? "/transcripts" : name === "linked" ? "/linked" : "/dashboard"
+  /^verify:\d{17,20}$/.test(name || "") ? `/verify/${name!.slice(7)}` : name === "transcripts" ? "/transcripts" : name === "linked" ? "/linked" : "/dashboard"
 
 export function servers(request: NextRequest, error?: "config" | "state" | "denied" | "discord" | "origin", next?: string | null) {
   const url = new URL(returnPath(next), request.nextUrl.origin)

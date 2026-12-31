@@ -395,6 +395,11 @@
               "usage": "stats retention [days]"
             },
             {
+              "name": "stats growth",
+              "description": "Members, joins, leaves, boosts and the next milestone",
+              "usage": "stats growth"
+            },
+            {
               "name": "stats messages",
               "description": "Who and where chats the most",
               "usage": "stats messages [member] [channel] [days]"
@@ -5606,6 +5611,32 @@
           "disabled": false
         },
         {
+          "name": "diary",
+          "prefixPath": "diary",
+          "slashPath": "/utility diary",
+          "aliases": [
+            "journal"
+          ],
+          "category": "utility",
+          "description": "Write and read your private diary",
+          "usage": "diary <write text|read [page]|delete number>",
+          "example": "diary write Today was a good day",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "utility diary",
+              "description": "Write and read your private diary",
+              "usage": "utility diary [action] [text]"
+            }
+          ],
+          "disabled": false
+        },
+        {
           "name": "editembed",
           "prefixPath": "editembed",
           "slashPath": "/config embed edit",
@@ -5728,7 +5759,7 @@
             {
               "name": "config embed menu",
               "description": "Manage embeds",
-              "usage": "config embed menu"
+              "usage": "config embed menu [code]"
             }
           ],
           "disabled": false
@@ -6048,6 +6079,11 @@
               "usage": "roblox inventory"
             },
             {
+              "name": "roblox group",
+              "description": "Displays detailed information about a Roblox user profile",
+              "usage": "roblox group"
+            },
+            {
               "name": "roblox profile",
               "description": "Get profile information on a Roblox user",
               "usage": "roblox profile <username>"
@@ -6075,6 +6111,33 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "robloxgroup",
+          "prefixPath": "robloxgroup",
+          "slashPath": "/roblox group",
+          "aliases": [
+            "rbxgroup",
+            "rgroup"
+          ],
+          "category": "utility",
+          "description": "View a Roblox group: games, staff, ranks, items and allies",
+          "usage": "roblox group <name, ID or link>",
+          "example": "roblox group 7",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 5000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "roblox group",
+              "description": "View a Roblox group: games, staff, ranks, items and allies",
+              "usage": "roblox group <group>"
+            }
+          ],
           "disabled": false
         },
         {
@@ -11710,6 +11773,35 @@
           "disabled": false
         },
         {
+          "name": "settingsmenu",
+          "prefixPath": "settingsmenu",
+          "slashPath": "/settings menu",
+          "aliases": [
+            "configmenu",
+            "allsettings"
+          ],
+          "category": "config",
+          "description": "Open every server setting from one card",
+          "usage": "settingsmenu",
+          "example": null,
+          "parameters": [],
+          "permissions": [
+            "ManageGuild"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "settings menu",
+              "description": "Open every server setting from one card",
+              "usage": "settings menu"
+            }
+          ],
+          "disabled": false
+        },
+        {
           "name": "setupdateschannel",
           "prefixPath": "setupdateschannel",
           "slashPath": null,
@@ -12917,6 +13009,38 @@
           "slash": false,
           "subcommands": [],
           "disabled": false
+        },
+        {
+          "name": "verification",
+          "prefixPath": "verification",
+          "slashPath": "/settings verification",
+          "aliases": [
+            "verifysetup",
+            "vf"
+          ],
+          "category": "security",
+          "description": "Member verification: captcha, questions, linked accounts and more",
+          "usage": "verification [setup|stats|waiting|check|approve|deny|off] [member or option] [reason]",
+          "example": "verification setup verify",
+          "parameters": [
+            "action",
+            "value"
+          ],
+          "permissions": [
+            "ManageGuild"
+          ],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "settings verification",
+              "description": "Set up and run member verification",
+              "usage": "settings verification [action] [member] [value]"
+            }
+          ],
+          "disabled": false
         }
       ]
     },
@@ -13357,6 +13481,32 @@
           "prefix": true,
           "slash": true,
           "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "player",
+          "prefixPath": "player",
+          "slashPath": "/music player",
+          "aliases": [
+            "musicplayer"
+          ],
+          "category": "music",
+          "description": "Open the music player inside your voice call",
+          "usage": "player",
+          "example": "player",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 3000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "music player",
+              "description": "Open the music player inside your voice call",
+              "usage": "music player"
+            }
+          ],
           "disabled": false
         },
         {
@@ -13883,7 +14033,7 @@
         {
           "name": "artistalbums",
           "prefixPath": "artistalbums",
-          "slashPath": null,
+          "slashPath": "/lastfm top artistalbums",
           "aliases": [
             "aa"
           ],
@@ -13896,10 +14046,16 @@
           ],
           "permissions": [],
           "cooldown": 5000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
-          "subcommands": [],
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "lastfm top artistalbums",
+              "description": "Your top albums by an artist",
+              "usage": "lastfm top artistalbums [artist]"
+            }
+          ],
           "disabled": false
         },
         {
@@ -13972,7 +14128,7 @@
         {
           "name": "artisttracks",
           "prefixPath": "artisttracks",
-          "slashPath": null,
+          "slashPath": "/lastfm top artisttracks",
           "aliases": [
             "at"
           ],
@@ -13985,10 +14141,16 @@
           ],
           "permissions": [],
           "cooldown": 5000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
-          "subcommands": [],
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "lastfm top artisttracks",
+              "description": "Your top tracks by an artist",
+              "usage": "lastfm top artisttracks [artist]"
+            }
+          ],
           "disabled": false
         },
         {
@@ -14060,7 +14222,7 @@
         {
           "name": "cover",
           "prefixPath": "cover",
-          "slashPath": null,
+          "slashPath": "/lastfm more cover",
           "aliases": [
             "co"
           ],
@@ -14073,16 +14235,22 @@
           ],
           "permissions": [],
           "cooldown": 5000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
-          "subcommands": [],
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "lastfm more cover",
+              "description": "Album cover",
+              "usage": "lastfm more cover [album]"
+            }
+          ],
           "disabled": false
         },
         {
           "name": "crown",
           "prefixPath": "crown",
-          "slashPath": null,
+          "slashPath": "/lastfm more crown",
           "aliases": [
             "cw"
           ],
@@ -14095,10 +14263,16 @@
           ],
           "permissions": [],
           "cooldown": 15000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
-          "subcommands": [],
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "lastfm more crown",
+              "description": "Who holds the crown of an artist",
+              "usage": "lastfm more crown [artist]"
+            }
+          ],
           "disabled": false
         },
         {
@@ -14319,7 +14493,7 @@
         {
           "name": "genre",
           "prefixPath": "genre",
-          "slashPath": null,
+          "slashPath": "/lastfm top genre",
           "aliases": [],
           "category": "lastfm",
           "description": "Your top artists in a genre",
@@ -14330,10 +14504,16 @@
           ],
           "permissions": [],
           "cooldown": 5000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
-          "subcommands": [],
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "lastfm top genre",
+              "description": "Your artists in a genre",
+              "usage": "lastfm top genre <tag>"
+            }
+          ],
           "disabled": false
         },
         {
@@ -14667,6 +14847,246 @@
               "name": "lastfm login",
               "description": "Login and authenticate lowest to use your account",
               "usage": "lastfm login"
+            },
+            {
+              "name": "lastfm today",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm today"
+            },
+            {
+              "name": "lastfm history",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm history"
+            },
+            {
+              "name": "lastfm poster",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm poster"
+            },
+            {
+              "name": "lastfm battle",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm battle"
+            },
+            {
+              "name": "lastfm blend",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm blend"
+            },
+            {
+              "name": "lastfm card",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm card"
+            },
+            {
+              "name": "lastfm graph",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm graph"
+            },
+            {
+              "name": "lastfm clock",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm clock"
+            },
+            {
+              "name": "lastfm iceberg",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm iceberg"
+            },
+            {
+              "name": "lastfm judge",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm judge"
+            },
+            {
+              "name": "lastfm countries",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm countries"
+            },
+            {
+              "name": "lastfm genres",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm genres"
+            },
+            {
+              "name": "lastfm billboard",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm billboard"
+            },
+            {
+              "name": "lastfm first",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm first"
+            },
+            {
+              "name": "lastfm crown",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm crown"
+            },
+            {
+              "name": "lastfm crownhistory",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm crownhistory"
+            },
+            {
+              "name": "lastfm crownalerts",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm crownalerts"
+            },
+            {
+              "name": "lastfm voicescrobble",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm voicescrobble"
+            },
+            {
+              "name": "lastfm toprole",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm toprole"
+            },
+            {
+              "name": "lastfm cover",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm cover"
+            },
+            {
+              "name": "lastfm pace",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm pace"
+            },
+            {
+              "name": "lastfm receipt",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm receipt"
+            },
+            {
+              "name": "lastfm recap",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm recap"
+            },
+            {
+              "name": "lastfm genre",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm genre"
+            },
+            {
+              "name": "lastfm artisttracks",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm artisttracks"
+            },
+            {
+              "name": "lastfm artistalbums",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm artistalbums"
+            },
+            {
+              "name": "lastfm import",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm import"
+            },
+            {
+              "name": "lastfm style",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm style"
+            },
+            {
+              "name": "lastfm privacy",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm privacy"
+            },
+            {
+              "name": "lastfm crownsettings",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm crownsettings"
+            },
+            {
+              "name": "lastfm serverrecap",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm serverrecap"
+            },
+            {
+              "name": "lastfm jumble",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm jumble"
+            },
+            {
+              "name": "lastfm pixel",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm pixel"
+            },
+            {
+              "name": "lastfm friends",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm friends"
+            },
+            {
+              "name": "lastfm friends playing",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm friends playing"
+            },
+            {
+              "name": "lastfm decades",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm decades"
+            },
+            {
+              "name": "lastfm comebacks",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm comebacks"
+            },
+            {
+              "name": "lastfm finds",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm finds"
+            },
+            {
+              "name": "lastfm discoverydate",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm discoverydate"
+            },
+            {
+              "name": "lastfm rate",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm rate"
+            },
+            {
+              "name": "lastfm ratings",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm ratings"
+            },
+            {
+              "name": "lastfm unheard",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm unheard"
+            },
+            {
+              "name": "lastfm unique",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm unique"
+            },
+            {
+              "name": "lastfm time",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm time"
+            },
+            {
+              "name": "lastfm servergenres",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm servergenres"
+            },
+            {
+              "name": "lastfm globalchart",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm globalchart"
+            },
+            {
+              "name": "lastfm whoknowsgenre",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm whoknowsgenre"
+            },
+            {
+              "name": "lastfm releases",
+              "description": "Last.fm account and scrobble stats",
+              "usage": "lastfm releases"
             }
           ],
           "disabled": false
@@ -14714,7 +15134,7 @@
         {
           "name": "pace",
           "prefixPath": "pace",
-          "slashPath": null,
+          "slashPath": "/lastfm plays pace",
           "aliases": [
             "pc"
           ],
@@ -14728,10 +15148,16 @@
           ],
           "permissions": [],
           "cooldown": 5000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
-          "subcommands": [],
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "lastfm plays pace",
+              "description": "When you reach a goal",
+              "usage": "lastfm plays pace [goal] [member]"
+            }
+          ],
           "disabled": false
         },
         {
@@ -14761,7 +15187,7 @@
           "slashPath": "/wrapped",
           "aliases": [],
           "category": "lastfm",
-          "description": "Your listening summary for a period",
+          "description": "Your top artist, album and song as photos",
           "usage": "recap [period] [member]",
           "example": "recap [period] [member]",
           "parameters": [
@@ -14769,7 +15195,7 @@
             "member"
           ],
           "permissions": [],
-          "cooldown": 5000,
+          "cooldown": 15000,
           "type": "hybrid",
           "prefix": true,
           "slash": true,
@@ -14785,12 +15211,12 @@
         {
           "name": "receipt",
           "prefixPath": "receipt",
-          "slashPath": null,
+          "slashPath": "/lastfm more receipt",
           "aliases": [
             "rcpt"
           ],
           "category": "lastfm",
-          "description": "Your top tracks printed as a receipt",
+          "description": "Your top 10 songs as a store receipt",
           "usage": "receipt [period] [member]",
           "example": "receipt [period] [member]",
           "parameters": [
@@ -14799,10 +15225,16 @@
           ],
           "permissions": [],
           "cooldown": 5000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
-          "subcommands": [],
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "lastfm more receipt",
+              "description": "Top 10 songs as a receipt",
+              "usage": "lastfm more receipt [period] [member]"
+            }
+          ],
           "disabled": false
         },
         {
@@ -15086,7 +15518,7 @@
         {
           "name": "topcountries",
           "prefixPath": "topcountries",
-          "slashPath": null,
+          "slashPath": "/lastfm more countries",
           "aliases": [
             "countries"
           ],
@@ -15100,16 +15532,22 @@
           ],
           "permissions": [],
           "cooldown": 5000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
-          "subcommands": [],
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "lastfm more countries",
+              "description": "Countries behind your top artists",
+              "usage": "lastfm more countries [period] [member]"
+            }
+          ],
           "disabled": false
         },
         {
           "name": "topgenres",
           "prefixPath": "topgenres",
-          "slashPath": null,
+          "slashPath": "/lastfm more genres",
           "aliases": [
             "genres"
           ],
@@ -15123,10 +15561,16 @@
           ],
           "permissions": [],
           "cooldown": 5000,
-          "type": "prefix",
+          "type": "hybrid",
           "prefix": true,
-          "slash": false,
-          "subcommands": [],
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "lastfm more genres",
+              "description": "Your top genres",
+              "usage": "lastfm more genres [period] [member]"
+            }
+          ],
           "disabled": false
         },
         {
@@ -16380,7 +16824,7 @@
           ],
           "category": "socials",
           "description": "Repost TikTok and X links in this server",
-          "usage": "reposter <on|off|status|embed|strict|suppress|delete|prefix> [on|off]",
+          "usage": "reposter <on|off|status|embed|strict|suppress|delete|prefix|mention> [on|off]",
           "example": null,
           "parameters": [],
           "permissions": [
@@ -16417,9 +16861,14 @@
               "usage": "reposter prefix"
             },
             {
+              "name": "reposter mention",
+              "description": "Make cards when lowest is named or mentioned with a link",
+              "usage": "reposter mention"
+            },
+            {
               "name": "config reposter",
               "description": "Manage social media reposting",
-              "usage": "config reposter"
+              "usage": "config reposter [link_cards]"
             }
           ],
           "disabled": false
@@ -16492,6 +16941,32 @@
               "name": "spotify vc",
               "description": "Play your current track in a voice channel",
               "usage": "spotify vc"
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "spotifypreview",
+          "prefixPath": "spotifypreview",
+          "slashPath": "/spotify preview",
+          "aliases": [
+            "preview"
+          ],
+          "category": "socials",
+          "description": "Hear a 30 second preview of any song",
+          "usage": "spotify preview [song or Spotify link]",
+          "example": "spotify preview midnight city",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 5000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "spotify preview",
+              "description": "Hear a 30 second preview of any song",
+              "usage": "spotify preview [song]"
             }
           ],
           "disabled": false
@@ -23362,7 +23837,7 @@
           ],
           "category": "games",
           "description": "Set up or check the counting channel",
-          "usage": "counting <set|off|status> [#channel]",
+          "usage": "counting <set|off|status|numbersonly> [#channel|on|off]",
           "example": "counting set #counting",
           "parameters": [
             "action",
@@ -23509,6 +23984,33 @@
           "disabled": false
         },
         {
+          "name": "guesssong",
+          "prefixPath": "guesssong",
+          "slashPath": "/game guess",
+          "aliases": [
+            "gts",
+            "guessthesong"
+          ],
+          "category": "games",
+          "description": "Guess the song from a short clip, solo or with friends",
+          "usage": "guesssong [genre]",
+          "example": "guesssong rock",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 15000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "game guess",
+              "description": "Guess the song from a short clip, solo or with friends",
+              "usage": "game guess [genre]"
+            }
+          ],
+          "disabled": false
+        },
+        {
           "name": "hangman",
           "prefixPath": "hangman",
           "slashPath": null,
@@ -23567,6 +24069,37 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "jumble",
+          "prefixPath": "jumble",
+          "slashPath": "/game jumble",
+          "aliases": [
+            "jm"
+          ],
+          "category": "games",
+          "description": "Unscramble artist names, solo or with friends",
+          "usage": "jumble [genre]",
+          "example": "jumble pop",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 15000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "game jumble",
+              "description": "Unscramble artist names, solo or with friends",
+              "usage": "game jumble [genre]"
+            },
+            {
+              "name": "lastfm more jumble",
+              "description": "Unscramble artist names",
+              "usage": "lastfm more jumble [genre]"
+            }
+          ],
           "disabled": false
         },
         {
@@ -23995,6 +24528,38 @@
           "prefix": true,
           "slash": false,
           "subcommands": [],
+          "disabled": false
+        },
+        {
+          "name": "pixelalbum",
+          "prefixPath": "pixelalbum",
+          "slashPath": "/game pixel",
+          "aliases": [
+            "pixel",
+            "px"
+          ],
+          "category": "games",
+          "description": "Name the album from its pixelated cover, solo or with friends",
+          "usage": "pixelalbum [genre]",
+          "example": "pixelalbum rap",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 15000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "game pixel",
+              "description": "Name the album from its pixelated cover, solo or with friends",
+              "usage": "game pixel [genre]"
+            },
+            {
+              "name": "lastfm more pixel",
+              "description": "Guess the pixelated album",
+              "usage": "lastfm more pixel [genre]"
+            }
+          ],
           "disabled": false
         },
         {
@@ -24481,6 +25046,33 @@
               "name": "lookup profile osu",
               "description": "Retrieve simple osu! profile information",
               "usage": "lookup profile osu <username> [game]"
+            }
+          ],
+          "disabled": false
+        },
+        {
+          "name": "valorant",
+          "prefixPath": "valorant",
+          "slashPath": "/lookup profile valorant",
+          "aliases": [
+            "val",
+            "valrank"
+          ],
+          "category": "gaming",
+          "description": "Valorant rank and recent matches of a player",
+          "usage": "valorant <name#tag> [rank|matches]",
+          "example": "valorant TenZ#SEN matches",
+          "parameters": [],
+          "permissions": [],
+          "cooldown": 5000,
+          "type": "hybrid",
+          "prefix": true,
+          "slash": true,
+          "subcommands": [
+            {
+              "name": "lookup profile valorant",
+              "description": "Get Valorant player information",
+              "usage": "lookup profile valorant <user> [view]"
             }
           ],
           "disabled": false
@@ -30352,8 +30944,8 @@
       ]
     }
   ],
-  "total": 1148,
-  "commands": 1148,
-  "slashCommands": 732,
-  "updatedAt": "2026-12-28T22:27:16.857Z"
+  "total": 1192,
+  "commands": 1192,
+  "slashCommands": 784,
+  "updatedAt": "2026-12-31T23:21:09.327Z"
 }

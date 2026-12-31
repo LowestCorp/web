@@ -7,6 +7,8 @@ export interface Track {
   url?: string
   requestedBy?: string | null
   because?: string
+  albumId?: string
+  artistId?: string
 }
 
 export interface Feed {
@@ -34,11 +36,18 @@ export interface ActivityState {
   autoNext: boolean
   inCall: boolean
   elsewhere: boolean
+  effect?: string
+  tune?: { speed: number; bass: number; treble: number } | null
+  events?: { id: number; name: string; title: string; count: number }[]
 }
+
+export interface Playlist { name: string; tracks: Track[] }
+export interface Upload { id: string; title: string; size: number; length: number }
+export interface Library { liked: Track[]; playlists: Playlist[]; uploads: Upload[] }
 
 export type ControlAction =
   | "pause" | "resume" | "skip" | "previous" | "shuffle" | "loop" | "volume"
-  | "seek" | "autodj" | "automix" | "stop" | "remove" | "move" | "playnow"
+  | "seek" | "autodj" | "automix" | "stop" | "remove" | "move" | "playnow" | "clear" | "halt"
 
 export interface ActivityUser {
   id: string

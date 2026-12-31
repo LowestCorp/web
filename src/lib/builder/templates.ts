@@ -1,5 +1,6 @@
 import { Message } from "./types"
 import { fromScript } from "./script"
+import { EXTRA_TEMPLATES } from "./templates-more"
 
 export const TEMPLATE_CATEGORIES = ["Members", "Channels", "Community", "Moderation", "Tickets"] as const
 export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number]
@@ -17,7 +18,7 @@ export interface Template {
 
 const t = (x: Omit<Template, "build">): Template => ({ ...x, build: () => fromScript(x.script) })
 
-export const TEMPLATES: Template[] = [
+const BASE: Template[] = [
   t({
     id: "welcome",
     name: "Welcome",
@@ -229,3 +230,5 @@ export const TEMPLATES: Template[] = [
       "{embed}$v{color: #57f287}$v{title: We're hiring staff}$v{description: You need to be active, 16+ and know the rules. Press the button to learn how to apply.}$v{button: green && Apply && ✍️ && reply: Open a ticket and write **staff application**, {user.mention}!}",
   }),
 ]
+
+export const TEMPLATES: Template[] = [...BASE, ...EXTRA_TEMPLATES.map(({ es: _es, ...x }) => t(x))]

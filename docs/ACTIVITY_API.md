@@ -63,5 +63,15 @@ Siempre del usuario del token. `POST /activity/foryou` con `{ "guildId", "clear"
 - Si no hay reproductor, el bot puede unirse al canal de voz del usuario y empezar.
 - Respuesta: `200 {"ok":true}`.
 
+## Hub, biblioteca y duelos
+
+Todas exigen que el usuario esté en un canal de voz que pueda ver y al que pueda unirse.
+
+- `GET /activity/data?guildId=&view=` con `view` = `home`, `library`, `wrapped`, `pets`, `hub`, `spotify`, `settings` o `battle`.
+- `POST /activity/act` `{ guildId, type, ... }`: `like`, `pl.*`, `queue.tracks`, `upload.queue`, `upload.delete`, `sound`, `setting` y `hub.default` (estos dos requieren Gestionar servidor) y `battle.start|sit|leave|pick|vote|end|queue|save`.
+- `POST /activity/upload` `{ guildId, step: "begin"|"chunk"|"finish" }`: trozos base64 de 1,5 MB, 20 MB por archivo, 3 por usuario.
+
+`control` admite además `clear` (vacía la cola) y `halt` (para la música sin salir del canal). `state` puede incluir `effect`, `tune` y `events` (avisos "X añadió Y").
+
 ## Rutas propias de la web (no van al bot)
-`POST /api/activity/token`, `GET /api/activity/picks?genre=`, `GET /api/activity/search?q=`, `GET /api/activity/lyrics?title=&artist=`, `GET /api/activity/img?u=`.
+`POST /api/activity/token`, `GET /api/activity/picks?genre=`, `GET /api/activity/search?q=` (`type=artist|album`, `artist=<id>`), `GET /api/activity/shelves`, `GET /api/activity/collection?type=album|playlist|chart&id=`, `GET /api/activity/lookup?title=&artist=`, `GET /api/activity/lyrics?title=&artist=`, `GET /api/activity/img?u=`.

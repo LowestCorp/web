@@ -74,7 +74,7 @@ export function middleware(req: NextRequest) {
       return new NextResponse(null, { status: 403 })
   }
   // Activity IPs are shared by Discord's proxy, so limit by user token.
-  const bearer = !host.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue|foryou)\/?$/.test(path)
+  const bearer = !host.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue|foryou|data|act|upload)\/?$/.test(path)
     ? req.headers.get("authorization") : null
   const shared = !host.startsWith("api.") && path.startsWith("/api/activity/")
   if (token ? limited(req, "activity-oauth", 300)
@@ -98,7 +98,7 @@ export function middleware(req: NextRequest) {
     url.pathname = "/activity"
     return NextResponse.rewrite(url)
   }
-  if (!host.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue|foryou)\/?$/.test(path)) {
+  if (!host.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue|foryou|data|act|upload)\/?$/.test(path)) {
     if (!["GET", "POST", "OPTIONS"].includes(req.method)) return new NextResponse(null, { status: 405 })
     const h = new Headers(req.headers)
     for (const name of ["cookie", "x-discord-user-id", "x-api-key", "api_key", "x-admin-key"]) h.delete(name)

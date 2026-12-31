@@ -62,6 +62,8 @@ export function applyControl(s: ActivityState, action: ControlAction, value: unk
       const picked = s.queue[Number(value)]
       return picked ? { ...s, current: picked, queue: s.queue.filter((_, i) => i !== Number(value)), position: 0, paused: false } : s
     }
+    case "clear": return { ...s, queue: [] }
+    case "halt": return { ...s, current: null, queue: [], position: 0, autoplay: false, autodj: false, loop: "off" }
     case "remove": return { ...s, queue: s.queue.filter((_, i) => i !== Number(value)) }
     case "move": {
       const { from, to } = (value ?? {}) as { from?: number; to?: number }
@@ -74,7 +76,7 @@ export function applyControl(s: ActivityState, action: ControlAction, value: unk
   }
 }
 
-export const OPTIMISTIC: ControlAction[] = ["pause", "resume", "shuffle", "loop", "volume", "seek", "autodj", "automix", "remove", "move"]
+export const OPTIMISTIC: ControlAction[] = ["pause", "resume", "shuffle", "loop", "volume", "seek", "autodj", "automix", "remove", "move", "clear"]
 
 export const DEMO_STATE: ActivityState = {
   ...EMPTY_STATE,
