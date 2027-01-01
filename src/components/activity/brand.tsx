@@ -74,15 +74,15 @@ export function Loading({ onDone, ready }: { onDone: () => void; ready: boolean 
       <span className="lw-land absolute inset-0 rounded-full" style={{ background: SHEEN }} />
     </span>
   )
-  const hole = <span className="absolute inset-0 m-auto h-[2.4%] w-[2.4%] rounded-full bg-[#a9c3c6]" />
+  const hole = <span className="absolute inset-0 m-auto h-[2.4%] w-[2.4%] rounded-full bg-[#b89be6]" />
   return (
     <div role="status" aria-label="Loading" className="relative h-full w-full overflow-hidden bg-[#0e0d10]">
       {step === 0 && <Logo className="lw-fade absolute left-1/2 top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 text-white/90" />}
       {step > 0 && (
-        <div className="absolute inset-0" style={{ background: "radial-gradient(85% 45% at 50% 30%, #b7cecd 0%, rgba(176,200,201,.75) 30%, rgba(176,200,201,0) 100%), linear-gradient(180deg, #7597a2 0%, #8eb0b5 50%, #5c7886 100%)" }}>
+        <div className="absolute inset-0" style={{ background: "radial-gradient(85% 45% at 50% 30%, #d3bff5 0%, rgba(182,150,234,.75) 30%, rgba(182,150,234,0) 100%), linear-gradient(180deg, #6d46ac 0%, #9069cc 50%, #452a70 100%)" }}>
           <div className="absolute left-1/2 top-[52%] aspect-square w-[min(81vw,62vh,22rem)] -translate-x-1/2 -translate-y-1/2">
-            <span aria-hidden className={`absolute -bottom-[6%] left-[10%] right-[10%] h-[9%] ${step >= 3 ? "opacity-0 transition-opacity duration-300" : ""}`} style={{ background: "radial-gradient(closest-side, rgba(14,34,42,.55), transparent)" }} />
-            {step >= 3 && <span aria-hidden className="lw-shade absolute bottom-[14%] left-[20%] right-[20%] h-[8%]" style={{ background: "radial-gradient(closest-side, rgba(14,34,42,.55), transparent)" }} />}
+            <span aria-hidden className={`absolute -bottom-[6%] left-[10%] right-[10%] h-[9%] ${step >= 3 ? "opacity-0 transition-opacity duration-300" : ""}`} style={{ background: "radial-gradient(closest-side, rgba(28,12,48,.55), transparent)" }} />
+            {step >= 3 && <span aria-hidden className="lw-shade absolute bottom-[14%] left-[20%] right-[20%] h-[8%]" style={{ background: "radial-gradient(closest-side, rgba(28,12,48,.55), transparent)" }} />}
             {step < 3 && <>{disc()}{step === 2 && <CutLine />}{hole}</>}
             {step >= 3 && <>
               <div className="lw-cut absolute inset-0">{disc(RING_MASK)}</div>
