@@ -49,7 +49,7 @@ export function ActivityApp() {
   const api = useActivity()
   const t = useMessages(activityMessages)
   const hub = useMessages(hubMessages)
-  const [screen, setScreen] = useState<Screen>("hub")
+  const [screen, setScreen] = useState<Screen>("music")
   const [origins, setOrigins] = useState<Partial<Record<Window, Origin | null>>>({})
   const [covered, setCovered] = useState(false)
   const [tab, setTab] = useState<Tab>("home")
