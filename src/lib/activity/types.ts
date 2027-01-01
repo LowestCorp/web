@@ -36,6 +36,8 @@ export interface ActivityState {
   autoNext: boolean
   inCall: boolean
   elsewhere: boolean
+  /** The viewer is in a voice channel */
+  voice?: boolean
   effect?: string
   tune?: { speed: number; bass: number; treble: number } | null
   events?: { id: number; name: string; title: string; count: number }[]

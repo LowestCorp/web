@@ -13,6 +13,11 @@ export interface ActivityApi {
   dismissError: () => void
   phase: "loading" | "ready" | "error"
   retry: () => void
+  /** The permission prompt was declined */
+  denied: boolean
+  voice: boolean
+  /** Asks the bot again right away */
+  recheck: () => void
   error: string | null
   mode: "discord" | "demo"
   online: boolean
@@ -49,6 +54,13 @@ function base64(blob: Blob) {
   })
 }
 
+/** What the demo shows where only the bot knows the answer. */
+const DEMO_VIEWS: Record<string, unknown> = {
+  hub: { canManage: true, pets: true, hasPet: false, recap: false, defaults: {} },
+  wrapped: { plays: 0, minutes: 0, requested: 0, songCount: 0, artistCount: 0, songs: [], artists: [], times: [], lastfm: false },
+  pets: { enabled: true, pet: null },
+}
+
 export function useActivity(): ActivityApi {
   const [phase, setPhase] = useState<ActivityApi["phase"]>("loading")
   const [error, setError] = useState<string | null>(null)
@@ -65,6 +77,9 @@ export function useActivity(): ActivityApi {
   const [library, setLibrary] = useState<Library | null>(null)
   const seenEvent = useRef(0)
   const opened = useRef(false)
+  const [denied, setDenied] = useState(false)
+  const [demoVoice, setDemoVoice] = useState(true)
+  const sdkRef = useRef<InstanceType<typeof import("@discord/embedded-app-sdk").DiscordSDK> | null>(null)
 
   const token = useRef<string | null>(null)
   const guildId = useRef<string | null>(null)
@@ -141,6 +156,7 @@ export function useActivity(): ActivityApi {
       if (!inDiscord) {
         modeRef.current = "demo"
         setMode("demo")
+        setDemoVoice(q.get("voice") !== "0")
         setUser({ id: "0", name: "friend", avatar: null })
         setChannelName("Voice")
         commit(DEMO_STATE)
@@ -152,15 +168,21 @@ export function useActivity(): ActivityApi {
       try {
         const clientId = process.env.NEXT_PUBLIC_DISCORD_CLIENT_ID || '1449779503546241197'
         const { DiscordSDK } = await import("@discord/embedded-app-sdk")
-        const sdk = new DiscordSDK(clientId)
+        // A second handshake in the same frame never answers, so a retry reuses it.
+        const sdk = sdkRef.current ?? new DiscordSDK(clientId)
+        sdkRef.current = sdk
         await sdk.ready()
         if (!sdk.guildId) throw new Error("Open this activity from a voice channel in a server")
+        // New scopes make Discord ask again, even for people who accepted the old ones.
         const { code } = await sdk.commands.authorize({
           client_id: clientId,
           response_type: "code",
           state: "",
           prompt: "none",
-          scope: ["identify", "guilds"],
+          scope: ["identify", "guilds", "role_connections.write"] as unknown as ["identify"],
+        }).catch((e) => {
+          if (!dead) setDenied(true)
+          throw e
         })
         const tr = await fetch("/api/activity/token", {
           method: "POST",
@@ -284,7 +306,7 @@ export function useActivity(): ActivityApi {
   }, [notice])
 
   const load = useCallback(async <T,>(view: string): Promise<T | null> => {
-    if (modeRef.current !== "discord") return null
+    if (modeRef.current !== "discord") return (DEMO_VIEWS[view] ?? null) as T | null
     try {
       return await bot(`/api/activity/data?guildId=${encodeURIComponent(guildId.current ?? "")}&view=${view}`) as T
     } catch (e) {
@@ -338,5 +360,7 @@ export function useActivity(): ActivityApi {
     act({ type: "like", track: t, on }).then(reloadLibrary)
   }, [act, reloadLibrary])
 
-  return { phase, error, mode, online, user, channelName, state, position, control, enqueue, feed, clearHistory, added, notice, load, act, upload, library, reloadLibrary, isLiked, like, dismissError: () => setError(null), retry: () => { setError(null); setPhase("loading"); setAttempt((n) => n + 1) } }
+  const voice = mode === "demo" ? demoVoice : state.voice !== false
+
+  return { denied, voice, recheck: refresh, phase, error, mode, online, user, channelName, state, position, control, enqueue, feed, clearHistory, added, notice, load, act, upload, library, reloadLibrary, isLiked, like, dismissError: () => setError(null), retry: () => { setError(null); setDenied(false); setPhase("loading"); setAttempt((n) => n + 1) } }
 }

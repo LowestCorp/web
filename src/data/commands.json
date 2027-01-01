@@ -13491,7 +13491,7 @@
             "musicplayer"
           ],
           "category": "music",
-          "description": "Open the music player inside your voice call",
+          "description": "Open the music player",
           "usage": "player",
           "example": "player",
           "parameters": [],
@@ -13503,7 +13503,7 @@
           "subcommands": [
             {
               "name": "music player",
-              "description": "Open the music player inside your voice call",
+              "description": "Open the music player",
               "usage": "music player"
             }
           ],

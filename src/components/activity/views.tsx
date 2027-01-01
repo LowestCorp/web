@@ -179,6 +179,7 @@ export function HomeView({ api, onSettings }: { api: ActivityApi; onSettings: ()
       <div className="flex items-start justify-between">
         <div className="min-w-0">
           <h1 className="break-words text-2xl font-bold sm:text-3xl">{t(greeting())}, {mode === "demo" ? t("home.friend") : (user?.name ?? t("home.friend"))}</h1>
+          {!api.voice && <p className="mt-2 text-[15px] text-white/75">{hub("join.text")}</p>}
           {data && names.length > 0 && (
             <p className="mt-1 flex items-center gap-2 text-sm text-white/60">
               <span className="flex -space-x-1.5">{data.listeners.slice(0, 5).map((l, i) => <Cover key={i} src={l.avatar} className="h-6 w-6 rounded-full ring-2 ring-black/40" />)}</span>
