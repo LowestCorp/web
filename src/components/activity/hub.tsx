@@ -85,9 +85,11 @@ export const HubFace = memo(function HubFace({ prefs, info, year, time, song = n
     )
     if (id === "nib") return <span className="relative block h-full w-full"><Mascot full={riding} className="lw-pop h-full w-full" key={riding ? "full" : "face"} /></span>
     if (id === "wrapped") return (
-      <span className="flex h-full flex-col items-center justify-center bg-[linear-gradient(160deg,rgba(124,92,191,.42),rgba(24,14,48,.55))] p-2 text-center">
-        <Badge year={year} className="h-[62%] w-auto" />
-        <span className="mt-1 text-[15px] font-bold leading-tight">{info.recap ? t("wrapped.yours") : t("wrapped.connect")}</span>
+      <span className="flex h-full flex-col items-center justify-center bg-[linear-gradient(165deg,#2c1d4e,#140d26)] p-2 text-center">
+        <span className="flex aspect-square h-[60%] items-center justify-center rounded-xl bg-[radial-gradient(circle_at_50%_35%,#4a3180,#1d1236)] shadow-[0_6px_16px_rgba(0,0,0,.35)]">
+          <Badge year={year} className="h-[92%] w-auto" />
+        </span>
+        <span className="mt-2 text-[15px] font-bold leading-tight">{info.recap ? t("wrapped.yours") : t("wrapped.connect")}</span>
         <span className="text-[12px] text-white/60">{t("hub.wrappedYear", { year })}</span>
       </span>
     )

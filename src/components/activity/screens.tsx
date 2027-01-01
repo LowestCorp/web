@@ -108,7 +108,7 @@ export const WrappedView = memo(function WrappedView({ load, active, onBack }: V
             {data?.lastfm ? <p className="mt-5 max-w-xs text-[15px] text-white/70">{t("wrapped.empty")}</p> : <>
               <h2 className="mt-5 text-[26px] font-bold">{t("wrapped.connect")}</h2>
               <p className="mt-2 max-w-xs text-[15px] text-white/70">{t("wrapped.connectText")}</p>
-              <Command text="/lastfm login" className="mt-4 inline-flex h-12 items-center gap-3 rounded-2xl border border-white/15 bg-black/30 px-5 font-mono text-[15px]" />
+              <Command text="/lastfm account login" className="mt-4 inline-flex h-12 items-center gap-3 rounded-2xl border border-white/15 bg-black/30 px-5 font-mono text-[15px]" />
               <p className="mt-1.5 text-xs text-white/40">{t("wrapped.connectHint")}</p>
             </>}
             <button onClick={refetch} disabled={checking} className="mt-4 h-12 rounded-full bg-white/15 px-6 text-[15px] font-semibold disabled:opacity-50">{t("join.check")}</button>

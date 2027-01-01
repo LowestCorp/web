@@ -61,17 +61,20 @@ export const Badge = memo(function Badge({ year, className = "" }: { year: numbe
   return (
     <svg aria-hidden viewBox="0 0 120 132" className={className}>
       <defs>
-        <linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8b5cf6" /><stop offset="1" stopColor="#2a1650" /></linearGradient>
-        <linearGradient id="bgH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f0abfc" /><stop offset=".35" stopColor="#c4b5fd" /><stop offset=".65" stopColor="#7dd3fc" /><stop offset="1" stopColor="#a7f3d0" /></linearGradient>
+        <linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2b1c4a" /><stop offset="1" stopColor="#100a1e" /></linearGradient>
+        <linearGradient id="bgH" gradientUnits="userSpaceOnUse" x1={BOX[0]} y1={BOX[1]} x2={BOX[0] + BOX[2]} y2={BOX[1] + BOX[3]}><stop offset="0" stopColor="#ff8ad4" /><stop offset=".3" stopColor="#ffd27a" /><stop offset=".55" stopColor="#8ef5c8" /><stop offset=".78" stopColor="#7cc8ff" /><stop offset="1" stopColor="#c99bff" /></linearGradient>
       </defs>
-      <path d="M38 0h13l12 30H56zM82 0H69L57 30h7z" fill="#160d2b" />
+      <path d="M30 0h13l20 30h-9zM90 0H77L57 30h9z" fill="#0d0818" />
       <g transform="rotate(-6 60 80)">
-        <rect x="24" y="30" width="72" height="96" rx="9" fill="url(#bgA)" stroke="#efe7ff" strokeOpacity=".75" strokeWidth="2" />
-        <rect x="52" y="22" width="16" height="17" rx="4" fill="#cfd2da" /><rect x="56" y="34" width="8" height="5" fill="#6b7080" />
-        {/* The mask of the mark in holographic colours. */}
-        <path d="M37 58q-1-9 5-8 3 1 4 9l8 1q0-13 6-13t6 13l8-1q1-8 4-9 6-1 5 8l-2 20q-3 7-10 10L60 98l-11-10q-7-3-10-10z" fill="url(#bgH)" />
-        <path d="M42 66q10 1 16 9-12 4-16-9zM78 66q-10 1-16 9 12 4 16-9z" fill="#2a1650" />
-        <text x="60" y="117" textAnchor="middle" fontSize="17" fontWeight="800" fill="#fff" fontFamily="system-ui, sans-serif">{year}</text>
+        <rect x="20" y="33" width="80" height="96" rx="10" fill="url(#bgA)" stroke="#d9c8ff" strokeOpacity=".8" strokeWidth="2" />
+        <rect x="54" y="24" width="12" height="17" rx="3" fill="#d7dae2" /><rect x="52" y="39" width="16" height="6" rx="2" fill="#9aa0b0" />
+        {/* The real mark in holographic colours. */}
+        <svg x="29" y="50" width="62" height={62 / LOGO_RATIO} viewBox={VIEW} overflow="visible">
+          <path d={`${OUTLINE}${EYES}`} fillRule="evenodd" fill="url(#bgH)" />
+          <path d={BAND} fill="#160f29" />
+          <path d={EYES} fill="url(#bgH)" />
+        </svg>
+        <text x="60" y="119" textAnchor="middle" fontSize="17" fontWeight="800" letterSpacing="1.5" fill="#cbb2ff" fontFamily="system-ui, sans-serif">{year}</text>
       </g>
     </svg>
   )
