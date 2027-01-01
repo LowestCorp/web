@@ -1,3 +1,5 @@
+import { BOT_API, urls } from "@/lib/site/env"
+
 /** Edited in /admin, stored by the bot. */
 export interface SiteSettings {
   name: string
@@ -23,14 +25,14 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   },
   cta: { title: "Get *lowest* in your server today.", subtitle: "Enhance your community's experience." },
   links: {
-    invite: "https://discord.com/oauth2/authorize?client_id=1449779503546241197",
-    support: "https://discord.gg/4K24dquaGz",
+    invite: urls.invite,
+    support: urls.support,
   },
   footer: { note: "" },
   updatedAt: null,
 }
 
-const API = process.env.LOWEST_API_URL || "http://nc.lynxnodes.es:25578"
+const API = BOT_API
 
 export async function getSiteSettings(): Promise<SiteSettings> {
   try {

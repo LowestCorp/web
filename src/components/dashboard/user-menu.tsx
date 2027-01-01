@@ -1,5 +1,6 @@
 "use client"
 
+import { urls } from "@/lib/site/env"
 import * as Menu from "@radix-ui/react-dropdown-menu"
 import { BookOpen, ChevronsUpDown, Crown, Headphones, LayoutGrid, LogOut, Palette, Settings, WandSparkles } from "lucide-react"
 import Image from "next/image"
@@ -14,8 +15,8 @@ const links = [
   ["menu.whiteLabel", "/dashboard/white-label", Palette],
   ["menu.settings", "/dashboard/settings", Settings],
   ["menu.premium", "/dashboard/premium", Crown],
-  ["menu.docs", "https://docs.lowest.pro", BookOpen],
-  ["menu.support", "https://discord.gg/4K24dquaGz", Headphones],
+  ["menu.docs", urls.docs, BookOpen],
+  ["menu.support", urls.support, Headphones],
 ] as const
 
 const item = "flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm outline-none data-[highlighted]:bg-brand-500/15"

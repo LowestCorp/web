@@ -1,3 +1,4 @@
+import { urls } from "@/lib/site/env"
 import type React from "react"
 import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
@@ -26,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const s = await getSiteSettings()
   return {
     ...(await pageMeta(null)),
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://lowest.pro"),
+    metadataBase: new URL(urls.site),
     icons: { icon: [{ url: s.logoUrl, type: "image/png" }], shortcut: s.logoUrl, apple: s.logoUrl },
   }
 }

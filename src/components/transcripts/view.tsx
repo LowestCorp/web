@@ -1,5 +1,6 @@
 "use client"
 
+import { urls } from "@/lib/site/env"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { ArrowLeft, ChevronRight, FileText, Loader2, PanelsTopLeft } from "lucide-react"
@@ -24,12 +25,12 @@ export function TranscriptsView({ user, servers, selected, failed, root = "/" }:
   const [opening, setOpening] = useState<string>()
   useEffect(() => setOpening(undefined), [selected, servers])
 
-  if (!user) return <SignIn href="/auth/discord?next=transcripts" lead={t("transcripts.signin")} error={failed ? "discord" : undefined} home="https://lowest.pro" />
+  if (!user) return <SignIn href="/auth/discord?next=transcripts" lead={t("transcripts.signin")} error={failed ? "discord" : undefined} home={urls.site} />
 
   return (
     <div className="mx-auto min-h-[100svh] max-w-[760px] px-5 pb-16">
       <header className="flex flex-wrap items-center justify-between gap-3 py-6">
-        <Link href="https://lowest.pro" aria-label="lowest"><Logo size={40} /></Link>
+        <Link href={urls.site} aria-label="lowest"><Logo size={40} /></Link>
         <div className="flex items-center gap-4 text-[13px] text-white/55">
           <span>{t("transcripts.signedIn")} <b className="font-medium text-white">{user}</b></span>
             <form action="/auth/logout?next=transcripts" method="post">
@@ -48,7 +49,7 @@ export function TranscriptsView({ user, servers, selected, failed, root = "/" }:
           <ul className="mt-4 space-y-2.5">
             {server.transcripts.map(item => (
               <li key={item.id}>
-                <a href={`https://transcripts.lowest.pro/${item.id}`} target="_blank" rel="noreferrer" className={card}>
+                <a href={`${urls.transcripts}/${item.id}`} target="_blank" rel="noreferrer" className={card}>
                   <FileText size={20} className="shrink-0 text-brand-200" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{item.title}</span>

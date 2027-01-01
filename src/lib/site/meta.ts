@@ -1,3 +1,4 @@
+import { host, urls } from "@/lib/site/env"
 import type { Metadata } from "next"
 import { getSiteSettings } from "@/lib/site/settings"
 
@@ -9,7 +10,7 @@ export async function pageMeta(title: string | null, description?: string): Prom
   return {
     title: title ? { absolute: full } : { default: s.name, template: `%s - ${s.name}` },
     description: desc,
-    openGraph: { title: full, description: desc, siteName: "lowest.pro", type: "website", images: [image] },
+    openGraph: { title: full, description: desc, siteName: host(urls.site), type: "website", images: [image] },
     twitter: { card: "summary", title: full, description: desc, images: [s.logoUrl] },
   }
 }

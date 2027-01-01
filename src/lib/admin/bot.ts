@@ -1,3 +1,4 @@
+import { host, urls } from "@/lib/site/env"
 import "server-only"
 import { createHash, timingSafeEqual } from "node:crypto"
 import { Agent, request } from "node:https"
@@ -99,7 +100,7 @@ function privateOrigin() {
     (process.env.NODE_ENV === "production" ? "" : "http://127.0.0.1:25578"))
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname)
   if ((origin.protocol !== "https:" && !(local && origin.protocol === "http:")) ||
-      ["api.lowest.pro", "lowest.pro"].includes(origin.hostname) || origin.username || origin.password)
+      [host(urls.api), host(urls.site)].includes(origin.hostname) || origin.username || origin.password)
     throw new Error("HTTPS bot origin required")
   return origin
 }

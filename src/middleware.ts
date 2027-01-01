@@ -1,7 +1,9 @@
+import { BOT_API, host, urls } from "@/lib/site/env"
 import { NextRequest, NextResponse } from "next/server"
 
 /** api.lowest.pro proxies the bot API. */
-const API = process.env.LOWEST_API_URL || "http://nc.lynxnodes.es:25578"
+const API = BOT_API
+const SITE = host(urls.site)
 
 // Per instance; use Vercel's firewall for global limits.
 const buckets = new Map<string, number>()
@@ -17,10 +19,12 @@ function limited(req: NextRequest, group: string, max: number, id?: string) {
   return count >= max
 }
 
+const isSite = (name: string) => name === SITE || name === `www.${SITE}`
+
 export function middleware(req: NextRequest) {
-  const host = (req.headers.get("host") || "").toLowerCase()
+  const name = (req.headers.get("host") || "").toLowerCase()
   const path = req.nextUrl.pathname
-  if (host.startsWith("api.") && ["GET", "HEAD"].includes(req.method)) {
+  if (name.startsWith("api.") && ["GET", "HEAD"].includes(req.method)) {
     // The page's own files come from this site, not from the bot.
     if (path.startsWith("/_next/") || path === "/favicon.ico" || path === "/lowest.png") return NextResponse.next()
     // The page's menu links are prefetched; the bot has nothing to answer there.
@@ -37,9 +41,9 @@ export function middleware(req: NextRequest) {
   if (path === "/policy") return NextResponse.redirect(new URL("/privacy", req.url), 308)
   // Transcripts live on transcripts.lowest.pro only; older links are redirected there.
   const old = /^\/transcripts(?:\/([a-z0-9]{20}))?\/?$/i.exec(path)
-  if (old && (/^(www\.)?lowest\.pro$/.test(host) || (old[1] && /^(api|transcripts)\./.test(host))))
-    return NextResponse.redirect(new URL(`/${old[1] || ""}${req.nextUrl.search}`, "https://transcripts.lowest.pro"), 308)
-  if (host.startsWith("transcripts.")) {
+  if (old && (isSite(name) || (old[1] && /^(api|transcripts)\./.test(name))))
+    return NextResponse.redirect(new URL(`/${old[1] || ""}${req.nextUrl.search}`, urls.transcripts), 308)
+  if (name.startsWith("transcripts.")) {
     // One transcript, served by the bot. The session cookie never goes there.
     if (/^\/[a-z0-9]{20}$/i.test(path)) {
       const headers = new Headers(req.headers)
@@ -56,17 +60,17 @@ export function middleware(req: NextRequest) {
     if (path === "/transcripts" || path === "/dashboard") return NextResponse.redirect(to("/"))
   }
   // The dashboard lives on dash.lowest.pro only.
-  if (/^(www\.)?lowest\.pro$/.test(host) && /^\/dashboard(\/|$)/.test(path) && ["GET", "HEAD"].includes(req.method))
-    return NextResponse.redirect(new URL(path + req.nextUrl.search, "https://dash.lowest.pro"))
+  if (isSite(name) && /^\/dashboard(\/|$)/.test(path) && ["GET", "HEAD"].includes(req.method))
+    return NextResponse.redirect(new URL(path + req.nextUrl.search, urls.dashboard))
   // On dash.lowest.pro the dashboard has no /dashboard prefix: /dashboard/x is shown as /x.
-  const dash = host.startsWith("dash.")
+  const dash = name.startsWith("dash.")
   const page = /^\/(?:\d{17,20}|premium|settings|studio|white-label)?$/
   const clean = path.replace(/^\/dashboard\/?/, "/")
   if (dash && clean !== path && page.test(clean) && ["GET", "HEAD"].includes(req.method))
     return NextResponse.redirect(new URL(clean + req.nextUrl.search, req.url))
   const inner = dash && page.test(path) && !req.nextUrl.searchParams.has("frame_id") ? `/dashboard${path === "/" ? "" : path}` : null
-  const token = !host.startsWith("api.") && /^\/api\/activity\/token\/?$/.test(path)
-  const action = req.method === "POST" && !host.startsWith("api.") &&
+  const token = !name.startsWith("api.") && /^\/api\/activity\/token\/?$/.test(path)
+  const action = req.method === "POST" && !name.startsWith("api.") &&
     (req.headers.has("next-action") || /^\/(dashboard|admin)(\/|$)/.test(inner || path))
   if (action) {
     const origin = req.headers.get("origin")
@@ -74,9 +78,9 @@ export function middleware(req: NextRequest) {
       return new NextResponse(null, { status: 403 })
   }
   // Activity IPs are shared by Discord's proxy, so limit by user token.
-  const bearer = !host.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue|foryou|data|act|upload)\/?$/.test(path)
+  const bearer = !name.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue|foryou|data|act|upload)\/?$/.test(path)
     ? req.headers.get("authorization") : null
-  const shared = !host.startsWith("api.") && path.startsWith("/api/activity/")
+  const shared = !name.startsWith("api.") && path.startsWith("/api/activity/")
   if (token ? limited(req, "activity-oauth", 300)
     : path.startsWith("/auth/discord") ? limited(req, "oauth", 30)
     : bearer ? limited(req, "activity-user", 200, bearer.slice(-64)) || limited(req, "activity-bot", 6000)
@@ -98,13 +102,13 @@ export function middleware(req: NextRequest) {
     url.pathname = "/activity"
     return NextResponse.rewrite(url)
   }
-  if (!host.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue|foryou|data|act|upload)\/?$/.test(path)) {
+  if (!name.startsWith("api.") && /^\/api\/activity\/(?:state|control|queue|foryou|data|act|upload)\/?$/.test(path)) {
     if (!["GET", "POST", "OPTIONS"].includes(req.method)) return new NextResponse(null, { status: 405 })
     const h = new Headers(req.headers)
     for (const name of ["cookie", "x-discord-user-id", "x-api-key", "api_key", "x-admin-key"]) h.delete(name)
     return NextResponse.next({ request: { headers: h } })
   }
-  if (!host.startsWith("api.") && !path.startsWith("/api/")) return NextResponse.next()
+  if (!name.startsWith("api.") && !path.startsWith("/api/")) return NextResponse.next()
   // Never pass user sessions through the public bot proxy.
   const headers = new Headers(req.headers)
   for (const name of ["cookie", "authorization", "x-discord-user-id", "x-api-key", "api_key", "x-admin-key"]) headers.delete(name)
@@ -114,7 +118,7 @@ export function middleware(req: NextRequest) {
       !(req.method === "POST" && /^\/(?:api\/)?(?:lowest\/)?badges\/?$/.test(path))) {
     return new NextResponse(null, { status: 405 })
   }
-  if (!host.startsWith("api.")) return NextResponse.next({ request })
+  if (!name.startsWith("api.")) return NextResponse.next({ request })
   const url = new URL(API)
   // The site's pages call /api/lowest/…, which the bot serves as /lowest/….
   url.pathname = path.replace(/^\/api(?=\/lowest\/)/, "")

@@ -1,5 +1,6 @@
 "use client"
 
+import { urls } from "@/lib/site/env"
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { ArrowUpRight, Check, ChevronDown, Copy, Loader2, Play, Server, SignalHigh, Users } from "lucide-react"
@@ -8,7 +9,7 @@ import { useLocale } from "@/components/site/locale"
 import { Counter } from "@/components/home/counter"
 import { compact, useStatus } from "@/lib/site/live"
 
-const BASE = "https://api.lowest.pro"
+const BASE = urls.api
 
 const text = {
   en: {
@@ -164,7 +165,7 @@ export function ApiHome() {
         <Endpoint path="/status" about={t.status} live t={t} delay={0.32} />
       </div>
       <p className="mt-6 text-center text-sm">
-        <a className={link} href="https://transcripts.lowest.pro">{t.mine}<ArrowUpRight className="h-3.5 w-3.5" /></a>
+        <a className={link} href={urls.transcripts}>{t.mine}<ArrowUpRight className="h-3.5 w-3.5" /></a>
       </p>
     </div>
   )

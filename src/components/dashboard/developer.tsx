@@ -1,5 +1,6 @@
 "use client"
 
+import { urls } from "@/lib/site/env"
 import { useCallback, useEffect, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { Check, Copy, KeyRound, Loader2, Plus, Send, Trash2, Webhook } from "lucide-react"
@@ -15,7 +16,7 @@ import type { Guild } from "./account"
 
 const card = "rounded-2xl border border-white/[.06] bg-[#111014] p-5 sm:p-6"
 const field = "w-full rounded-xl border border-white/10 bg-[#0b0911] p-3 text-sm outline-none transition focus:border-brand-400 disabled:opacity-50"
-const BASE = "https://lowest.pro/api/v1"
+const BASE = `${urls.site}/api/v1`
 
 function useAgo() {
   const t = useMessages(dashMessages)

@@ -1,7 +1,8 @@
+import { BOT_API } from "@/lib/site/env"
 import staticCatalog from "@/data/commands.json"
 import type { BotCommand, Catalog, CommandCategory } from "@/lib/commands/catalog"
 
-const API = process.env.LOWEST_API_URL || "http://nc.lynxnodes.es:25578"
+const API = BOT_API
 const PRIVATE = /^(owner|staff|developer|dev)$/i
 
 type Raw = Record<string, unknown>
