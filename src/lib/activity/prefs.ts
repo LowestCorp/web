@@ -21,7 +21,7 @@ export interface Prefs {
   clockOn: boolean; hour12: boolean; zone: string; font: keyof typeof FONTS; sounds: boolean
 }
 export const DEFAULTS: Prefs = {
-  theme: "dusk", shape: "wave", color: "", matchSong: false, artwork: true, style: "solid", widgets: ALL_WIDGETS,
+  theme: "dusk", shape: "wave", color: "", matchSong: false, artwork: false, style: "solid", widgets: ALL_WIDGETS,
   sizes: { music: "wide", wrapped: "small", nib: "small", pets: "wide" }, clockOn: true, hour12: true, zone: "", font: "sans", sounds: true,
 }
 /** Each theme is a colour, a shape and a layout. */
@@ -31,7 +31,7 @@ export const PRESETS: Record<ThemeId, Partial<Prefs>> = {
   midnight: { widgets: ["music", "pets"], sizes: { music: "small", pets: "small" } },
   nebula: { widgets: ["pets", "music", "nib"], sizes: { pets: "wide", music: "small", nib: "small" } },
 }
-export const presetOf = (id: ThemeId): Partial<Prefs> => ({ theme: id, color: "", matchSong: false, artwork: true, shape: PRESET_SHAPE[id], ...PRESETS[id] })
+export const presetOf = (id: ThemeId): Partial<Prefs> => ({ theme: id, color: "", matchSong: false, artwork: false, shape: PRESET_SHAPE[id], ...PRESETS[id] })
 
 const KEY = "lowest.hub.2"
 function saved(): Partial<Prefs> {

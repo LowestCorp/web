@@ -1,5 +1,6 @@
 "use client"
 
+import { recapYear } from "./art"
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Search, Settings, Users } from "lucide-react"
 import { useActivity, type ActivityApi } from "@/lib/activity/use-activity"
@@ -21,6 +22,7 @@ import { HubView, type HubData, type HubInfo, type Screen } from "./hub"
 import { PetsView, WrappedView } from "./screens"
 import { SettingsView } from "./settings"
 import { Loading, Logo, Motion, Splash } from "./brand"
+import { MiniView, useMinimised } from "./mini"
 import { Warp, useToast, type Origin } from "./motion"
 
 const TABS = ["home", "lyrics", "queue", "library", "battle"] as const
@@ -49,7 +51,7 @@ export function ActivityApp() {
   const api = useActivity()
   const t = useMessages(activityMessages)
   const hub = useMessages(hubMessages)
-  const [screen, setScreen] = useState<Screen>("music")
+  const [screen, setScreen] = useState<Screen>("hub")
   const [origins, setOrigins] = useState<Partial<Record<Window, Origin | null>>>({})
   const [covered, setCovered] = useState(false)
   const [tab, setTab] = useState<Tab>("home")
@@ -65,6 +67,16 @@ export function ActivityApp() {
   const [message, setMessage] = useToast()
   const [mobile, setMobile] = useState<string>()
   const overlay = useRef<HTMLDivElement>(null)
+  const { mini, size } = useMinimised(api.layout)
+  // A command asked for the music screen. Set while rendering, so it is there before the first paint.
+  const [opened, setOpened] = useState(0)
+  if (api.opening !== opened) {
+    setOpened(api.opening)
+    setScreen("music")
+    setPanel(null)
+    setCollection(null)
+    setSheet(false)
+  }
   const { prefs, change, reset } = usePrefs(hubData?.defaults)
   const { load, act, phase, voice, recheck, control: rawControl } = api
 
@@ -170,10 +182,15 @@ export function ActivityApp() {
     if (button) play(button.getAttribute("role") === "switch" ? "toggle" : "tap")
   }
 
+  const year = recapYear()
   const shell = (children: React.ReactNode) => (
     <div data-activity data-mobile={mobile} onClickCapture={click} style={root} className="lw-root fixed inset-0 isolate select-none overflow-hidden text-white">
       <Motion />
-      {children}
+      {/* Minimised, the screens stay mounted at their full size, so maximising returns to where you were. */}
+      <div className={`absolute left-0 top-0 ${mini ? "pointer-events-none opacity-0" : "h-full w-full"}`} style={mini ? size ?? { width: "100%", height: "100%" } : undefined} inert={mini} data-paused={mini || undefined}>
+        {children}
+      </div>
+      {mini && <MiniView screen={phase === "ready" ? screen : "music"} info={info} prefs={prefs} song={api.state.color} year={year} />}
     </div>
   )
 
@@ -213,7 +230,9 @@ export function ActivityApp() {
     tab === "library" ? <LibraryView api={gated} /> : <BattleView api={gated} />
 
   const music = (
-    <div className="relative isolate flex h-full flex-col overflow-hidden" style={{ background: `radial-gradient(80% 50% at 15% 0%, rgba(${rgb},0.4), transparent 70%), radial-gradient(70% 60% at 90% 100%, rgba(${rgb},0.25), transparent 70%), #0d0c11` }}>
+    <div className="relative isolate flex h-full flex-col overflow-hidden" style={{ background: needsVoice
+      ? `radial-gradient(100% 55% at 50% 18%, rgba(${rgb},0.34), transparent 100%), #141219`
+      : `radial-gradient(110% 55% at 25% 0%, rgba(${rgb},0.24), transparent 100%), radial-gradient(90% 60% at 100% 100%, rgba(${rgb},0.12), transparent 100%), #100f13` }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {art && <img key={art} src={art} alt="" aria-hidden className="lw-fade pointer-events-none absolute inset-0 -z-10 h-full w-full scale-125 object-cover opacity-25 blur-3xl" />}
       <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 pb-2 pt-[calc(var(--top,0px)+0.5rem)] md:px-4">
@@ -280,7 +299,7 @@ export function ActivityApp() {
     ["pets", <PetsView key="v" load={load} active={screen === "pets"} onBack={back} />],
     // The theme miniatures are drawn once the first screen has settled.
     ["settings", late || screen === "settings"
-      ? <SettingsView key="v" prefs={prefs} change={change} reset={reset} share={canManage ? share : undefined} pets={info.pets} song={api.state.color} year={new Date().getFullYear()} onBack={back} />
+      ? <SettingsView key="v" prefs={prefs} change={change} reset={reset} share={canManage ? share : undefined} pets={info.pets} song={api.state.color} year={year} onBack={back} />
       : null],
   ]
 

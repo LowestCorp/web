@@ -1,7 +1,7 @@
 "use client"
 
 /* eslint-disable @next/next/no-img-element */
-import { memo, useEffect, useRef } from "react"
+import { memo, useEffect, useId, useRef } from "react"
 import { BAND, BOX, EYES, OUTLINE } from "./shape"
 
 const masked = (viewBox: string, body: string): React.CSSProperties => {
@@ -56,26 +56,45 @@ export const VinylLogo = memo(function VinylLogo({ className = "", float }: { cl
   )
 })
 
+/** The yearly recap badge: a card with the mark, hung from a lanyard in a square panel. */
+/** The recap shown through January is still last year's. */
+export const recapYear = (d = new Date()) => d.getFullYear() - (d.getMonth() === 0 ? 1 : 0)
+
 /** Lanyard badge for the yearly recap. */
 export const Badge = memo(function Badge({ year, className = "" }: { year: number; className?: string }) {
+  const id = useId().replace(/:/g, "")
+  const u = (name: string) => `url(#${id}${name})`
   return (
-    <svg aria-hidden viewBox="0 0 120 132" className={className}>
+    <svg aria-hidden viewBox="0 0 200 200" className={className}>
       <defs>
-        <linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2b1c4a" /><stop offset="1" stopColor="#100a1e" /></linearGradient>
-        <linearGradient id="bgH" gradientUnits="userSpaceOnUse" x1={BOX[0]} y1={BOX[1]} x2={BOX[0] + BOX[2]} y2={BOX[1] + BOX[3]}><stop offset="0" stopColor="#ff8ad4" /><stop offset=".3" stopColor="#ffd27a" /><stop offset=".55" stopColor="#8ef5c8" /><stop offset=".78" stopColor="#7cc8ff" /><stop offset="1" stopColor="#c99bff" /></linearGradient>
+        <radialGradient id={`${id}p`} cx=".5" cy=".24" r=".82"><stop offset="0" stopColor="#7d4fd8" /><stop offset=".5" stopColor="#3f2578" /><stop offset="1" stopColor="#1a0f33" /></radialGradient>
+        <linearGradient id={`${id}c`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2c1b55" /><stop offset="1" stopColor="#1c1040" /></linearGradient>
+        <linearGradient id={`${id}r`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f4f1fb" /><stop offset=".5" stopColor="#8d84a8" /><stop offset="1" stopColor="#d9d3ea" /></linearGradient>
+        <linearGradient id={`${id}h`} gradientUnits="userSpaceOnUse" x1={BOX[0]} y1={BOX[1]} x2={BOX[0] + BOX[2]} y2={BOX[1] + BOX[3]}>
+          <stop offset="0" stopColor="#ffd9a0" /><stop offset=".18" stopColor="#ff9bd8" /><stop offset=".38" stopColor="#b9a4ff" /><stop offset=".54" stopColor="#86e8ff" /><stop offset=".68" stopColor="#c4ffd6" /><stop offset=".82" stopColor="#ff9bd0" /><stop offset="1" stopColor="#b9a0ff" />
+        </linearGradient>
+        <clipPath id={`${id}k`}><rect width="200" height="200" rx="26" /></clipPath>
       </defs>
-      <path d="M30 0h13l20 30h-9zM90 0H77L57 30h9z" fill="#0d0818" />
-      <g transform="rotate(-6 60 80)">
-        <rect x="20" y="33" width="80" height="96" rx="10" fill="url(#bgA)" stroke="#d9c8ff" strokeOpacity=".8" strokeWidth="2" />
-        <rect x="54" y="24" width="12" height="17" rx="3" fill="#d7dae2" /><rect x="52" y="39" width="16" height="6" rx="2" fill="#9aa0b0" />
-        {/* The real mark in holographic colours. */}
-        <svg x="29" y="50" width="62" height={62 / LOGO_RATIO} viewBox={VIEW} overflow="visible">
-          <path d={`${OUTLINE}${EYES}`} fillRule="evenodd" fill="url(#bgH)" />
-          <path d={BAND} fill="#160f29" />
-          <path d={EYES} fill="url(#bgH)" />
-        </svg>
-        <text x="60" y="119" textAnchor="middle" fontSize="17" fontWeight="800" letterSpacing="1.5" fill="#cbb2ff" fontFamily="system-ui, sans-serif">{year}</text>
+      <g clipPath={u("k")}>
+        <rect width="200" height="200" fill={u("p")} />
+        <path d="M63-2h21l22 52-10 7zM137-2h-21L94 50l10 7z" fill="#170e29" />
+        <path d="M70-2l29 55M77-2l25 50M130-2l-29 55M123-2l-25 50" stroke="#6f5a9c" strokeWidth="1" strokeDasharray="2.5 1.5" fill="none" />
+        <g transform="rotate(-7 100 124)">
+          <rect x="48" y="62" width="104" height="126" rx="11" fill="#000" opacity=".35" transform="translate(2 6)" />
+          <rect x="48" y="62" width="104" height="126" rx="11" fill={u("c")} stroke={u("r")} strokeWidth="2.6" />
+          <rect x="84" y="69" width="32" height="7" rx="3.5" fill="#0b0618" />
+          <svg x="61" y="83" width="78" height={78 / LOGO_RATIO} viewBox={VIEW} overflow="visible">
+            <path d={OUTLINE} fill={u("h")} stroke={u("h")} strokeWidth="22" strokeLinejoin="round" />
+            <path d={BAND} fill="#21134a" stroke="#21134a" strokeWidth="8" strokeLinejoin="round" />
+            <path d={EYES} fill={u("h")} stroke={u("h")} strokeWidth="8" strokeLinejoin="round" />
+          </svg>
+          <text x="100" y="174" textAnchor="middle" fontSize="29" fontWeight="900" letterSpacing=".5" fill="#cbb0ff" fontFamily="system-ui, sans-serif">{year}</text>
+        </g>
+        <rect x="91" y="43" width="18" height="17" rx="5" fill={u("r")} />
+        <circle cx="100" cy="51" r="3" fill="#3b3252" />
+        <rect x="94.5" y="58" width="11" height="17" rx="4" fill="none" stroke={u("r")} strokeWidth="3.4" />
       </g>
+      <rect x=".5" y=".5" width="199" height="199" rx="26" fill="none" stroke="#fff" strokeOpacity=".1" />
     </svg>
   )
 })
@@ -280,48 +299,110 @@ export const Pixel = memo(function Pixel({ kind, className = "" }: { kind: "tile
 
 export const THEMES = {
   dusk: { name: "Dusk", base: "#0d0a16", tint: "#46307a" },
-  orchid: { name: "Orchid", base: "#0f0819", tint: "#5f2c8f" },
-  midnight: { name: "Midnight", base: "#050713", tint: "#26347a" },
-  nebula: { name: "Ember", base: "#12060e", tint: "#7c2e28" },
+  orchid: { name: "Orchid", base: "#0f0b22", tint: "#4b318c" },
+  midnight: { name: "Midnight", base: "#040a16", tint: "#1c3766" },
+  nebula: { name: "Ember", base: "#14070d", tint: "#85291f" },
 }
 export type ThemeId = keyof typeof THEMES
 export const SHAPES = ["wave", "ribbon", "rings", "hills", "crease", "bloom", "night", "ember"] as const
 export type Shape = (typeof SHAPES)[number]
-export const PRESET_SHAPE: Record<ThemeId, Shape> = { dusk: "wave", orchid: "ribbon", midnight: "night", nebula: "ember" }
+export const PRESET_SHAPE: Record<ThemeId, Shape> = { dusk: "wave", orchid: "crease", midnight: "night", nebula: "ember" }
 
-let gradients = 0
+export function mix(a: string, b: string, t: number) {
+  const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16)
+  const part = (shift: number) => Math.round(((x >> shift) & 255) * (1 - t) + ((y >> shift) & 255) * t)
+  return `#${((part(16) << 16) | (part(8) << 8) | part(0)).toString(16).padStart(6, "0")}`
+}
 
-/** Layered background: a lit sky, then the shape in the chosen colour. */
+/** The same hue, as bright as asked: lit edges and horizons stay in the chosen colour. */
+function vivid(color: string, peak: number) {
+  const n = parseInt(color.slice(1), 16)
+  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+  const scale = peak / Math.max(1, ...rgb)
+  return `#${rgb.map((v) => Math.min(255, Math.round(v * scale)).toString(16).padStart(2, "0")).join("")}`
+}
+
+/** Top edges of the layers, back to front, in a box of 100 by 100 stretched to the screen. */
+const EDGES: Record<Exclude<Shape, "rings" | "bloom">, string[]> = {
+  wave: ["M-10 75Q46 49 110 69", "M-10 85Q52 62 110 81", "M-10 95Q56 77 110 93"],
+  ribbon: ["M-10 54C16 72 52 80 110 63", "M-10 73C22 86 62 87 110 72", "M-10 87C30 97 72 93 110 82"],
+  hills: ["M-10 77C24 78 56 72 110 61", "M-10 72C26 72 52 90 110 83", "M-10 93C28 80 66 98 110 90"],
+  crease: ["M-10 86C22 80 70 62 110 36", "M-10 98C30 90 72 76 110 52", "M6 110C44 96 78 86 110 68", "M44 110C68 102 90 96 110 86"],
+  night: ["M-10 66C8 62 30 72 52 71S92 61 110 64", "M-10 74C18 66 48 86 72 82S100 70 110 71", "M-10 92C26 78 62 98 110 84"],
+  ember: ["M-10 69C8 67 30 72 47 81C66 74 86 65 110 69", "M-10 84C18 73 42 82 62 93C78 84 94 79 110 82", "M-10 97C28 88 66 102 110 93"],
+}
+const GLOWS = [6, 11, 17, 25, 34]
+const STARS = [[8, 9], [31, 15], [47, 6], [66, 21], [83, 11], [93, 34], [57, 39], [19, 45], [74, 49], [39, 53]]
+const EMBERS = [[14, 58], [27, 52], [58, 47], [71, 61], [86, 55], [44, 63], [91, 66]]
+
+/** Soft layered scenery in one hue: a dim sky, then shapes with a faint lit edge. */
 export const Backdrop = memo(function Backdrop({ shape, color, base, artwork, className = "" }: { shape: Shape; color: string; base: string; artwork?: boolean; className?: string }) {
-  const id = useRef<string>("")
-  if (!id.current) id.current = `bd${gradients++}`
-  const u = (name: string) => `url(#${id.current}${name})`
-  const layer = (d: string, opacity: number, key: number) => <g key={key}><path d={d} fill={color} opacity={opacity} /><path d={d} fill="none" stroke="#fff" strokeOpacity={0.14} /></g>
+  const id = useId().replace(/:/g, "")
+  const u = (name: string) => `url(#${id}${name})`
+  const night = shape === "night", ember = shape === "ember"
+  const edge = mix(vivid(color, 232), ember ? "#ffb070" : "#ffd2b8", ember ? 0.4 : 0.3)
+  const glow = ember ? mix(vivid(color, 235), "#ff8438", 0.4) : vivid(color, 205)
+  const top = mix(base, color, ember ? 0.12 : 0.2), middle = mix(base, color, ember ? 0.3 : 0.42)
+  const soft = (name: string, fill: string, opacity: number) => (
+    <radialGradient id={`${id}${name}`}>
+      <stop offset="0" stopColor={fill} stopOpacity={opacity} /><stop offset=".55" stopColor={fill} stopOpacity={opacity * 0.4} /><stop offset="1" stopColor={fill} stopOpacity="0" />
+    </radialGradient>
+  )
+  const edges = shape === "rings" || shape === "bloom" ? [] : EDGES[shape]
   return (
-    <svg aria-hidden viewBox="0 0 200 400" preserveAspectRatio="xMidYMax slice" className={className}>
-      <defs>
-        <linearGradient id={`${id.current}sky`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={base} /><stop offset=".55" stopColor={color} stopOpacity=".24" /><stop offset="1" stopColor={color} stopOpacity=".44" /></linearGradient>
-        <radialGradient id={`${id.current}glow`}><stop offset="0" stopColor={color} stopOpacity=".95" /><stop offset="1" stopColor={color} stopOpacity="0" /></radialGradient>
-        <linearGradient id={`${id.current}beam`} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#fff" stopOpacity=".9" /><stop offset=".25" stopColor={color} /><stop offset="1" stopColor={color} stopOpacity="0" /></linearGradient>
-      </defs>
-      <rect width="200" height="400" fill={base} /><rect width="200" height="400" fill={u("sky")} />
-      {shape === "wave" && [["M-20 300Q60 250 120 292T240 270V420H-20Z", 0.34], ["M-20 340Q50 300 110 338T240 318V420H-20Z", 0.46], ["M-20 374Q70 342 140 370T240 362V420H-20Z", 0.6]].map(([d, o], i) => layer(d as string, o as number, i))}
-      {shape === "ribbon" && [0, 1, 2, 3].map((i) => layer(`M-20 ${250 + i * 46}C60 ${250 + i * 46} 100 ${150 + i * 46} 220 ${130 + i * 46}V${156 + i * 46}C110 ${182 + i * 46} 70 ${282 + i * 46} -20 ${282 + i * 46}Z`, 0.24 + i * 0.1, i))}
-      {shape === "rings" && [250, 205, 162, 122, 84].map((r, i) => <circle key={r} cx="100" cy="440" r={r} fill={color} fillOpacity={0.14} stroke="#fff" strokeOpacity={0.16 + i * 0.02} />)}
-      {shape === "hills" && [["M-20 330C30 270 80 280 120 330S200 340 240 300V420H-20Z", 0.36], ["M-20 372C50 330 90 372 140 352S210 330 240 358V420H-20Z", 0.62]].map(([d, o], i) => layer(d as string, o as number, i))}
-      {shape === "crease" && [["M-20 420L220 190V420Z", 0.34], ["M-20 420L220 262V420Z", 0.36], ["M-20 420L220 338V420Z", 0.44]].map(([d, o], i) => layer(d as string, o as number, i))}
-      {shape === "bloom" && <><ellipse cx="100" cy="190" rx="190" ry="180" fill={u("glow")} opacity=".75" /><ellipse cx="160" cy="330" rx="130" ry="110" fill={u("glow")} opacity=".6" /></>}
-      {shape === "night" && <>
-        <path d="M46 78a17 17 0 1 0 20 25 14 14 0 0 1-20-25z" fill="#f4ecd2" />
-        {[[20, 40], [90, 60], [130, 34], [172, 90], [150, 150], [34, 160], [105, 120], [182, 190]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.1" fill="#fff" opacity=".8" />)}
-        {[["M-20 318C40 280 90 340 150 306S220 300 240 290V420H-20Z", 0.34], ["M-20 366C60 330 110 390 240 334V420H-20Z", 0.5]].map(([d, o], i) => layer(d as string, o as number, i))}
-      </>}
-      {shape === "ember" && <>
-        <ellipse cx="100" cy="326" rx="170" ry="70" fill={u("beam")} opacity=".9" />
-        <path d="M-20 330L40 318L80 344L100 352L128 336L170 316L240 334V420H-20Z" fill={base} opacity=".88" />
-        <path d="M-20 362Q60 338 110 372T240 352V420H-20Z" fill={color} opacity=".34" />
-      </>}
-      {artwork && <g opacity=".13" fill="#fff"><path transform="translate(40 108) scale(1.2)" d="M13 28q-1-19 11-18 6 2 7 19l17 2q1-28 12-28t12 28l17-2q1-17 7-19 12-1 11 18l-5 40q-5 15-21 21L50 106 33 89Q17 83 14 68z" /></g>}
-    </svg>
+    <div aria-hidden className={`overflow-hidden ${className}`} style={{ background: base }}>
+      <div className="relative h-full w-full" style={{ containerType: "size" }}>
+        <svg viewBox="0 0 100 100" preserveAspectRatio={shape === "rings" ? "xMidYMax slice" : "none"} className="absolute inset-0 h-full w-full">
+          <defs>
+            <linearGradient id={`${id}sky`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={top} /><stop offset=".55" stopColor={middle} /><stop offset="1" stopColor={mix(base, color, 0.24)} /></linearGradient>
+            {/* Each layer nearer the front catches a little more light. */}
+            {edges.map((_, i) => {
+              const lit = mix(color, edge, ember || night ? 0.04 : 0.07 + i * 0.09)
+              return (
+                <linearGradient key={i} id={`${id}f${i}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor={mix(base, lit, ember || night ? 0.5 : 0.92)} /><stop offset=".4" stopColor={mix(base, lit, ember || night ? 0.24 : 0.52)} /><stop offset="1" stopColor={mix(base, color, 0.16)} />
+                </linearGradient>
+              )
+            })}
+            <linearGradient id={`${id}edge`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0">
+              <stop offset="0" stopColor={edge} stopOpacity=".25" /><stop offset=".45" stopColor={edge} /><stop offset="1" stopColor={edge} stopOpacity=".3" />
+            </linearGradient>
+            {soft("soft", mix(color, "#ffffff", 0.08), 0.75)}
+            {soft("glow", glow, night ? 0.7 : 1)}
+            {soft("warm", mix(vivid(color, 190), "#ffb070", 0.45), 0.55)}
+            {soft("core", mix(color, "#fff0d0", 0.85), 1)}
+            {edges.map((d, i) => <clipPath key={i} id={`${id}c${i}`}><path d={`${d}V120H-10Z`} /></clipPath>)}
+          </defs>
+          <rect x="-50" y="-50" width="200" height="200" fill={u("sky")} />
+          <ellipse cx="50" cy="38" rx="80" ry="36" fill={u("soft")} opacity=".45" />
+          {night && <><ellipse cx="34" cy="65" rx="72" ry="13" fill={u("glow")} /><ellipse cx="24" cy="65" rx="46" ry="3.5" fill={u("glow")} /></>}
+          {ember && <><ellipse cx="48" cy="73" rx="95" ry="30" fill={u("glow")} opacity=".9" /><ellipse cx="46" cy="78" rx="46" ry="12" fill={u("glow")} /><ellipse cx="46" cy="80" rx="30" ry="5" fill={u("core")} /></>}
+          {edges.map((d, i) => (
+            <g key={i}>
+              <path d={`${d}V120H-10Z`} fill={u(`f${i}`)} />
+              <g clipPath={u(`c${i}`)} fill="none" stroke={u("edge")}>
+                {GLOWS.map((w) => <path key={w} d={d} strokeWidth={w / 2.4} strokeOpacity={ember ? 0.065 : 0.05} />)}
+              </g>
+              <path d={d} fill="none" stroke={u("edge")} strokeWidth="1.2" strokeOpacity={ember ? 0.9 : 0.7} vectorEffect="non-scaling-stroke" />
+            </g>
+          ))}
+          {shape === "rings" && [96, 74, 52, 31].map((r, i) => (
+            <g key={r}>
+              <circle cx="50" cy="108" r={r} fill={mix(base, color, 0.44 + i * 0.12)} />
+              {[5, 3, 1.4].map((w) => <circle key={w} cx="50" cy="108" r={r - w / 2} fill="none" stroke={edge} strokeOpacity=".08" strokeWidth={w} />)}
+              <circle cx="50" cy="108" r={r} fill="none" stroke={edge} strokeOpacity=".65" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+              <circle cx="50" cy="108" r={r * 0.8} fill={base} opacity=".42" />
+            </g>
+          ))}
+          {shape === "bloom" && <><ellipse cx="12" cy="96" rx="80" ry="50" fill={u("glow")} opacity=".7" /><ellipse cx="96" cy="88" rx="66" ry="44" fill={u("warm")} /><ellipse cx="94" cy="14" rx="60" ry="46" fill={u("soft")} /></>}
+        </svg>
+        {night && <>
+          <svg viewBox="0 0 24 24" className="absolute left-[14%] top-[23%]" style={{ width: "max(7px, 7cqmin)", height: "max(7px, 7cqmin)" }}><path d="M9 2a10 10 0 1 0 13 13A9 9 0 0 1 9 2z" fill="#eef0fa" /></svg>
+          {STARS.map(([x, y]) => <span key={x} className="absolute h-px w-px rounded-full bg-white/70 shadow-[0_0_2px_#fff]" style={{ left: `${x}%`, top: `${y}%` }} />)}
+        </>}
+        {ember && EMBERS.map(([x, y]) => <span key={x} className="absolute h-[2px] w-[2px] rounded-full opacity-70" style={{ left: `${x}%`, top: `${y}%`, background: edge }} />)}
+        {artwork && <svg viewBox={VIEW} className="absolute left-1/2 top-[34%] w-[46cqmin] -translate-x-1/2 opacity-[.05]"><path d={`${OUTLINE}${EYES}`} fill="#fff" fillRule="evenodd" /></svg>}
+      </div>
+    </div>
   )
 })

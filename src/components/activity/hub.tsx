@@ -1,12 +1,12 @@
 "use client"
 
 import { memo, useEffect, useState } from "react"
-import { Pause, Play, Settings, Sparkles } from "lucide-react"
+import { Pause, Play, Settings } from "lucide-react"
 import { useLocale, useMessages } from "@/components/site/locale"
 import { hubMessages, type HubKey } from "@/lib/i18n/areas/activity-hub"
 import { FONTS, colorFor, timeText, type Prefs, type Widget } from "@/lib/activity/prefs"
 import { img } from "@/lib/activity/state"
-import { Backdrop, Badge, Mascot, Pixel, THEMES, VinylLogo } from "./art"
+import { Backdrop, Badge, Mascot, Pixel, THEMES, VinylLogo, recapYear } from "./art"
 import { Logo } from "./brand"
 import { originOf, type Origin } from "./motion"
 
@@ -34,9 +34,9 @@ export function useNow() {
 
 const LABEL: Record<Widget, HubKey> = { music: "hub.music", wrapped: "hub.wrapped", nib: "hub.nib", pets: "hub.pets" }
 
-function DockIcon({ id }: { id: Widget }) {
+export function DockIcon({ id }: { id: Widget }) {
   if (id === "music") return <span className="flex h-full w-full items-center justify-center bg-white"><VinylLogo className="h-[82%] w-[82%]" /></span>
-  if (id === "wrapped") return <span className="flex h-full w-full items-center justify-center bg-[linear-gradient(150deg,#37275e,#1b1330)]"><Sparkles className="h-1/2 w-1/2 text-violet-200" /></span>
+  if (id === "wrapped") return <Badge year={recapYear()} className="h-full w-full" />
   if (id === "nib") return <Mascot className="h-full w-full" />
   return <Pixel kind="tile" className="h-full w-full" />
 }
@@ -59,6 +59,8 @@ export const HubFace = memo(function HubFace({ prefs, info, year, time, song = n
   const t = useMessages(hubMessages)
   const color = colorFor(prefs, song)
   const widgets = prefs.widgets.filter((w) => w !== "pets" || info.pets)
+  // Three columns only when there is enough to fill them; fewer tiles stay centred.
+  const full = widgets.length === 4
   const surface = prefs.style === "solid" ? "border-white/[.07] bg-[#1b1826]/90" : "border-white/20 bg-white/[.06]"
   const tap = (id: Widget) => (e: React.MouseEvent<HTMLButtonElement>) => {
     if (id === "nib") { setRiding(true); soon?.() }
@@ -86,9 +88,7 @@ export const HubFace = memo(function HubFace({ prefs, info, year, time, song = n
     if (id === "nib") return <span className="relative block h-full w-full"><Mascot full={riding} className="lw-pop h-full w-full" key={riding ? "full" : "face"} /></span>
     if (id === "wrapped") return (
       <span className="flex h-full flex-col items-center justify-center bg-[linear-gradient(165deg,#2c1d4e,#140d26)] p-2 text-center">
-        <span className="flex aspect-square h-[60%] items-center justify-center rounded-xl bg-[radial-gradient(circle_at_50%_35%,#4a3180,#1d1236)] shadow-[0_6px_16px_rgba(0,0,0,.35)]">
-          <Badge year={year} className="h-[92%] w-auto" />
-        </span>
+        <Badge year={year} className="h-[60%] w-auto rounded-xl shadow-[0_6px_16px_rgba(0,0,0,.35)]" />
         <span className="mt-2 text-[15px] font-bold leading-tight">{info.recap ? t("wrapped.yours") : t("wrapped.connect")}</span>
         <span className="text-[12px] text-white/60">{t("hub.wrappedYear", { year })}</span>
       </span>
@@ -115,12 +115,12 @@ export const HubFace = memo(function HubFace({ prefs, info, year, time, song = n
     <div className="relative h-full w-full overflow-hidden" style={{ containerType: "size" }}>
       <Backdrop shape={prefs.shape} color={color} base={THEMES[prefs.theme].base} artwork={prefs.artwork} className="absolute inset-0 h-full w-full" />
       <div className="relative flex h-full flex-col overflow-y-auto pt-[var(--top,0px)]">
-        <header className={`mx-auto flex w-full max-w-[27rem] shrink-0 items-center justify-between px-4 py-2 ${preview ? "" : "md:landscape:max-w-none md:landscape:px-6"}`}>
+        <header className={`mx-auto flex w-full max-w-[27rem] shrink-0 items-center justify-between px-4 py-2 ${preview ? "max-w-none px-6" : "md:landscape:max-w-none md:landscape:px-6"}`}>
           <h1 className="flex items-center gap-2 text-xl font-bold"><Logo className="h-7 w-7" />{t("top.hub")}</h1>
           {prefs.clockOn && <p className="text-xl font-bold tabular-nums" style={{ fontFamily: FONTS[prefs.font] }}>{time}</p>}
         </header>
         {/* Dense flow lets a small tile move up beside another one. */}
-        <div className={`mx-auto my-auto grid w-full max-w-[27rem] shrink-0 grid-flow-row-dense grid-cols-2 gap-x-3 gap-y-1.5 px-3.5 py-1 ${preview ? "" : "md:landscape:max-w-[38rem] md:landscape:grid-cols-3"}`}>
+        <div className={`mx-auto my-auto grid w-full max-w-[27rem] shrink-0 grid-flow-row-dense grid-cols-2 gap-x-3 gap-y-1.5 px-3.5 py-1 ${!full ? "" : preview ? "max-w-[38rem] grid-cols-3" : "md:landscape:max-w-[38rem] md:landscape:grid-cols-3"}`}>
           {widgets.map((id) => {
             const wide = prefs.sizes[id] !== "small"
             return (
@@ -141,7 +141,7 @@ export const HubFace = memo(function HubFace({ prefs, info, year, time, song = n
         <nav className={`lw-dock relative mx-auto mb-[calc(var(--bottom,0px)+min(4cqh,2rem))] mt-1 flex shrink-0 items-center gap-2.5 rounded-[22px] border border-white/15 p-2 ${prefs.style === "solid" ? "bg-[#2a2537]/90" : "bg-white/10"}`}>
           {widgets.map((id) => (
             <span key={id} className={preview ? "block" : "lw-dock-item"}>
-              <Button {...(preview ? {} : { "aria-label": t(LABEL[id]), onClick: tap(id) })} className="block h-[min(15cqw,3.75rem)] w-[min(15cqw,3.75rem)] overflow-hidden rounded-[15px]">
+              <Button {...(preview ? {} : { "aria-label": t(LABEL[id]), onClick: tap(id) })} className="block h-[var(--dock,min(15cqw,3.75rem))] w-[var(--dock,min(15cqw,3.75rem))] overflow-hidden rounded-[15px]">
                 <DockIcon id={id} />
               </Button>
               {!preview && <span aria-hidden className="lw-tip">{t(LABEL[id])}</span>}
@@ -150,7 +150,7 @@ export const HubFace = memo(function HubFace({ prefs, info, year, time, song = n
           <span aria-hidden className="h-9 w-px bg-white/25" />
           <span className={preview ? "block" : "lw-dock-item"}>
           <Button {...(preview ? {} : { "aria-label": t("hub.settings"), onClick: (e: React.MouseEvent<HTMLButtonElement>) => open?.("settings", originOf(e.currentTarget)) })}
-            className="flex h-[min(15cqw,3.75rem)] w-[min(15cqw,3.75rem)] items-center justify-center rounded-[15px] bg-black/30">
+            className="flex h-[var(--dock,min(15cqw,3.75rem))] w-[var(--dock,min(15cqw,3.75rem))] items-center justify-center rounded-[15px] bg-black/30">
             <Settings className="h-1/2 w-1/2 text-white/80" />
           </Button>
           {!preview && <span aria-hidden className="lw-tip">{t("hub.settings")}</span>}
@@ -164,5 +164,5 @@ export const HubFace = memo(function HubFace({ prefs, info, year, time, song = n
 export const HubView = memo(function HubView({ prefs, info, song, open, soon, toggle }: Omit<FaceProps, "year" | "time" | "preview">) {
   const locale = useLocale()
   const now = useNow()
-  return <HubFace prefs={prefs} info={info} song={song} open={open} soon={soon} toggle={toggle} year={now.getFullYear()} time={timeText(prefs, locale, now)} />
+  return <HubFace prefs={prefs} info={info} song={song} open={open} soon={soon} toggle={toggle} year={recapYear(now)} time={timeText(prefs, locale, now)} />
 })

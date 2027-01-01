@@ -6,7 +6,7 @@ import type { ActivityApi } from "@/lib/activity/use-activity"
 import { useLocale, useMessages } from "@/components/site/locale"
 import { hubMessages } from "@/lib/i18n/areas/activity-hub"
 import { play } from "@/lib/activity/sounds"
-import { Badge, Pixel, THEMES, type ThemeId } from "./art"
+import { Badge, Pixel, THEMES, type ThemeId, recapYear } from "./art"
 import { Cover, chip } from "./parts"
 import { Logo } from "./brand"
 
@@ -88,7 +88,7 @@ export const WrappedView = memo(function WrappedView({ load, active, onBack }: V
     setTheme(id)
     try { localStorage.setItem("lowest.wrapped", id) } catch {}
   }
-  const year = new Date().getFullYear()
+  const year = recapYear()
   const card = "rounded-3xl p-5 shadow-xl"
   const style = { background: `linear-gradient(160deg, ${THEMES[theme].tint}, ${THEMES[theme].base})` }
   const hour = data ? mostCommon(data.times.map((ms) => new Date(ms).getHours())) : undefined
@@ -98,13 +98,13 @@ export const WrappedView = memo(function WrappedView({ load, active, onBack }: V
   const stats = data && (data.plays > 0 || data.external)
 
   return (
-    <div className="h-full overflow-y-auto bg-[linear-gradient(180deg,#241a40,#100d1a_70%)] px-4 pb-[calc(var(--bottom,0px)+1.5rem)] pt-[calc(var(--top,0px)+0.5rem)]">
+    <div className="h-full overflow-y-auto bg-[radial-gradient(120%_70%_at_28%_16%,#2b1c52_0%,#19112e_46%,#0f0d14_100%)] px-4 pb-[calc(var(--bottom,0px)+1.5rem)] pt-[calc(var(--top,0px)+0.5rem)]">
       <div className="mx-auto flex min-h-full max-w-lg flex-col">
         <div className="flex items-center gap-3"><HubButton onClick={onBack} label={t("top.hub")} /><h1 className="text-xl font-bold">{t("wrapped.title")}</h1></div>
 
         {!stats && (
           <div className="flex flex-1 flex-col items-center justify-center py-6 text-center">
-            <Badge year={year} className="lw-sway h-56 w-auto" />
+            <Badge year={year} className="h-auto w-[min(62vw,16rem)] rounded-[2rem] shadow-[0_18px_40px_rgba(0,0,0,.4)]" />
             {data?.lastfm ? <p className="mt-5 max-w-xs text-[15px] text-white/70">{t("wrapped.empty")}</p> : <>
               <h2 className="mt-5 text-[26px] font-bold">{t("wrapped.connect")}</h2>
               <p className="mt-2 max-w-xs text-[15px] text-white/70">{t("wrapped.connectText")}</p>

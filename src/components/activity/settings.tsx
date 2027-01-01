@@ -36,18 +36,18 @@ const SAMPLE: HubInfo = { voice: false, title: null, artist: null, artwork: null
 /** A real hub drawn at phone size and scaled down into the card. */
 const Miniature = memo(function Miniature({ id, year }: { id: ThemeId; year: number }) {
   const ref = useRef<HTMLSpanElement>(null)
-  const [scale, setScale] = useState(0.45)
+  const [scale, setScale] = useState(0.27)
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const watch = new ResizeObserver(() => el.clientWidth && setScale(el.clientWidth / 390))
+    const watch = new ResizeObserver(() => el.clientWidth && setScale(el.clientWidth / 640))
     watch.observe(el)
     return () => watch.disconnect()
   }, [])
   const prefs: Prefs = { ...DEFAULTS, ...presetOf(id) }
   return (
-    <span ref={ref} aria-hidden className="relative block aspect-[390/450] w-full overflow-hidden">
-      <span className="pointer-events-none absolute left-0 top-0 block origin-top-left" style={{ width: 390, height: 450, transform: `scale(${scale})`, "--row": "86px", "--top": "0px", "--bottom": "0px" } as React.CSSProperties}>
+    <span ref={ref} aria-hidden className="relative block aspect-[640/576] w-full overflow-hidden">
+      <span className="pointer-events-none absolute left-0 top-0 block origin-top-left" style={{ width: 640, height: 576, transform: `scale(${scale})`, "--row": "150px", "--dock": "3.5rem", "--top": "0px", "--bottom": "0px" } as React.CSSProperties}>
         <HubFace preview prefs={prefs} info={SAMPLE} year={year} time="6:45" />
       </span>
     </span>

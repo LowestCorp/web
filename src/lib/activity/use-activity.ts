@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import type { Events } from "@discord/embedded-app-sdk"
 import type { ActivityState, ActivityUser, ControlAction, Feed, Library, Track } from "./types"
 import { DEMO_STATE, EMPTY_STATE, OPTIMISTIC, applyControl, normalizeState } from "./state"
 
@@ -15,6 +16,10 @@ export interface ActivityApi {
   retry: () => void
   /** The permission prompt was declined */
   denied: boolean
+  /** Counts requests from a command to show the music screen */
+  opening: number
+  /** Discord's layout mode: 0 focused, 1 picture-in-picture, 2 grid */
+  layout: number
   voice: boolean
   /** Asks the bot again right away */
   recheck: () => void
@@ -78,6 +83,8 @@ export function useActivity(): ActivityApi {
   const seenEvent = useRef(0)
   const opened = useRef(false)
   const [denied, setDenied] = useState(false)
+  const [opening, setOpening] = useState(0)
+  const [layout, setLayout] = useState(0)
   const [demoVoice, setDemoVoice] = useState(true)
   const sdkRef = useRef<InstanceType<typeof import("@discord/embedded-app-sdk").DiscordSDK> | null>(null)
 
@@ -125,6 +132,8 @@ export function useActivity(): ActivityApi {
     const stale = () => id <= sync.current.barrier || id <= sync.current.applied
     try {
       const raw = await bot(`/api/activity/state?guildId=${encodeURIComponent(guildId.current ?? "")}`)
+      // The bot hands this out once, so it counts even if the rest of the answer is old.
+      if (raw?.open === "music") setOpening((n) => n + 1)
       if (stale()) return
       sync.current.applied = id
       const next = normalizeState(raw ?? {})
@@ -157,6 +166,7 @@ export function useActivity(): ActivityApi {
         modeRef.current = "demo"
         setMode("demo")
         setDemoVoice(q.get("voice") !== "0")
+        if (q.get("open") === "music") setOpening(1)
         setUser({ id: "0", name: "friend", avatar: null })
         setChannelName("Voice")
         commit(DEMO_STATE)
@@ -172,6 +182,7 @@ export function useActivity(): ActivityApi {
         const sdk = sdkRef.current ?? new DiscordSDK(clientId)
         sdkRef.current = sdk
         await sdk.ready()
+        sdk.subscribe("ACTIVITY_LAYOUT_MODE_UPDATE" as Events.ACTIVITY_LAYOUT_MODE_UPDATE, (e) => !dead && setLayout(Number(e.layout_mode) || 0)).catch(() => {})
         if (!sdk.guildId) throw new Error("Open this activity from a voice channel in a server")
         // New scopes make Discord ask again, even for people who accepted the old ones.
         const { code } = await sdk.commands.authorize({
@@ -206,8 +217,9 @@ export function useActivity(): ActivityApi {
           sdk.commands.getChannel({ channel_id: sdk.channelId }).then((c) => !dead && setChannelName(c?.name ?? null)).catch(() => {})
         }
         commit(EMPTY_STATE)
-        setPhase("ready")
-        refresh()
+        // The first state says which screen to open on; the loading animation covers the wait.
+        await Promise.race([refresh(), new Promise((done) => setTimeout(done, 4000))])
+        if (!dead) setPhase("ready")
       } catch (e) {
         if (dead) return
         setError(e instanceof Error ? e.message : "Could not start the activity")
@@ -362,5 +374,5 @@ export function useActivity(): ActivityApi {
 
   const voice = mode === "demo" ? demoVoice : state.voice !== false
 
-  return { denied, voice, recheck: refresh, phase, error, mode, online, user, channelName, state, position, control, enqueue, feed, clearHistory, added, notice, load, act, upload, library, reloadLibrary, isLiked, like, dismissError: () => setError(null), retry: () => { setError(null); setDenied(false); setPhase("loading"); setAttempt((n) => n + 1) } }
+  return { opening, layout, denied, voice, recheck: refresh, phase, error, mode, online, user, channelName, state, position, control, enqueue, feed, clearHistory, added, notice, load, act, upload, library, reloadLibrary, isLiked, like, dismissError: () => setError(null), retry: () => { setError(null); setDenied(false); setPhase("loading"); setAttempt((n) => n + 1) } }
 }

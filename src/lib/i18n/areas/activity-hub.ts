@@ -289,6 +289,8 @@ const en = {
   "color.berry": "Berry",
   "color.fern": "Fern",
   "color.slate": "Slate",
+  "mini.outside": "Outside Voice",
+  "mini.notLinked": "Last.fm Not Linked",
 }
 
 const es: Record<keyof typeof en, string> = {
@@ -582,6 +584,8 @@ const es: Record<keyof typeof en, string> = {
   "color.berry": "Frambuesa",
   "color.fern": "Helecho",
   "color.slate": "Pizarra",
+  "mini.outside": "Fuera de voz",
+  "mini.notLinked": "Last.fm sin enlazar",
 }
 
 export const hubMessages = { en, es }
