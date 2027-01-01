@@ -64,18 +64,26 @@ export const Motion = () => (
   `}</style>
 )
 
-/** A record spins, the mark is scored into it and cut out, and it hops as the rest falls. About 2.4 s. */
-export function Loading({ onDone, ready }: { onDone: () => void; ready: boolean }) {
+/** The white mark while it loads; for the player, a record is then cut to its shape. */
+export function Loading({ onDone, ready, music }: { onDone: (fade?: boolean) => void; ready: boolean; music: boolean }) {
   // 0 mark, 1 record, 2 score line, 3 cut, 4 hop, 5 finished.
   const [step, setStep] = useState(0)
+  // Long enough to be seen even when everything is already cached.
+  const [seen, setSeen] = useState(false)
+  useEffect(() => { const timer = setTimeout(() => setSeen(true), 900); return () => clearTimeout(timer) }, [])
+  const record = seen && ready && music
   useEffect(() => {
+    if (!record) return
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const times = reduced ? [[0, 5]] : [[240, 1], [1400, 2], [1620, 3], [1940, 4], [2460, 5]]
+    const times = reduced ? [[0, 5]] : [[0, 1], [1160, 2], [1380, 3], [1700, 4], [2220, 5]]
     const timers = times.map(([at, s]) => setTimeout(() => setStep(s), at))
     play("loading")
     return () => timers.forEach(clearTimeout)
-  }, [])
-  useEffect(() => { if (ready && step >= 5) onDone() }, [ready, step, onDone])
+  }, [record])
+  useEffect(() => {
+    if (seen && ready && !music) onDone(true)
+    else if (step >= 5) onDone()
+  }, [seen, ready, music, step, onDone])
   const disc = (mask?: React.CSSProperties) => (
     <span className="absolute inset-0 overflow-hidden" style={mask ?? { borderRadius: "50%" }}>
       <span className="absolute inset-0" style={{ background: GROOVES }} />
@@ -85,7 +93,7 @@ export function Loading({ onDone, ready }: { onDone: () => void; ready: boolean 
   const hole = <span className="absolute inset-0 m-auto h-[2.4%] w-[2.4%] rounded-full bg-[#745a9f]" />
   return (
     <div role="status" aria-label="Loading" className="relative h-full w-full overflow-hidden bg-[#0e0d10]">
-      {step === 0 && <Logo className="lw-fade absolute left-1/2 top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 text-white/90" />}
+      {step === 0 && <Logo className="lw-pop absolute left-1/2 top-1/2 -ml-11 -mt-11 h-[5.5rem] w-[5.5rem] text-white" />}
       {step > 0 && (
         <div className="absolute inset-0" style={{ background: "radial-gradient(85% 45% at 50% 30%, #8d70bd 0%, rgba(112,84,158,.7) 30%, rgba(112,84,158,0) 100%), linear-gradient(180deg, #2c1c47 0%, #463067 50%, #1b1030 100%)" }}>
           <div className="absolute left-1/2 top-[52%] aspect-square w-[min(81vw,62vh,22rem)] -translate-x-1/2 -translate-y-1/2">

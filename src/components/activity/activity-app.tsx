@@ -164,15 +164,15 @@ export function ActivityApp() {
     background: "#0c0b10",
   } as React.CSSProperties
 
-  // The loading screen lifts away as a card once everything is there.
-  const finishIntro = useCallback(() => {
+  // The loading screen lifts away as a card once everything is there; the plain mark just fades.
+  const finishIntro = useCallback((fade?: boolean) => {
     setIntro("leave")
     const el = overlay.current
     if (!el?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setIntro("done"); return }
     play("open")
     el.animate(
-      [{ transform: "none", opacity: 1, borderRadius: "0px" }, { transform: "scale(.72)", opacity: 1, borderRadius: "40px", offset: 0.55 }, { transform: "translate3d(0,-8%,0) scale(.5)", opacity: 0, borderRadius: "40px" }],
-      { duration: 480, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" },
+      fade ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: "none", opacity: 1, borderRadius: "0px" }, { transform: "scale(.72)", opacity: 1, borderRadius: "40px", offset: 0.55 }, { transform: "translate3d(0,-8%,0) scale(.5)", opacity: 0, borderRadius: "40px" }],
+      { duration: fade ? 260 : 480, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" },
     ).onfinish = () => setIntro("done")
   }, [])
 
@@ -322,7 +322,7 @@ export function ActivityApp() {
 
       {intro !== "done" && (
         <div ref={overlay} className="absolute inset-0 z-[60] overflow-hidden">
-          <Loading ready={phase === "ready"} onDone={finishIntro} />
+          <Loading ready={phase === "ready"} music={api.opening > 0} onDone={finishIntro} />
         </div>
       )}
     </UiContext.Provider>,
