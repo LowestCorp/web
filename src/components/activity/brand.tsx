@@ -52,6 +52,14 @@ export const Motion = () => (
     [data-activity] button:active:not(:disabled) { transform: scale(.95) }
     [data-activity] button { transition: transform .12s ease, background-color .15s ease, opacity .15s ease, color .15s ease }
     [data-activity] ::-webkit-scrollbar { display: none }
+    .lw-dock-item { position: relative; display: block; transform-origin: 50% 100%; transition: transform .22s cubic-bezier(.3,1.4,.4,1) }
+    .lw-tip { position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 4px; white-space: nowrap; pointer-events: none; opacity: 0; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 500; background: rgba(12,10,18,.88); transition: opacity .15s ease, translate .15s ease }
+    .lw-dock-item:has(:focus-visible) .lw-tip { opacity: 1; translate: -50% 0 }
+    @media (hover: hover) and (pointer: fine) {
+      .lw-dock-item:hover { transform: translate3d(0,-7px,0) scale(1.18); z-index: 1 }
+      .lw-dock-item:hover + .lw-dock-item, .lw-dock-item:has(+ .lw-dock-item:hover) { transform: translate3d(0,-2px,0) scale(1.07) }
+      .lw-dock-item:hover .lw-tip { opacity: 1; translate: -50% 0 }
+    }
     @media (prefers-reduced-motion: reduce) { [data-activity] *, .lw-in, .lw-pop, .lw-spin, .lw-float, .lw-bob, .lw-sway, .lw-sheet { animation: none !important; transition: none !important } }
   `}</style>
 )
@@ -74,12 +82,12 @@ export function Loading({ onDone, ready }: { onDone: () => void; ready: boolean 
       <span className="lw-land absolute inset-0 rounded-full" style={{ background: SHEEN }} />
     </span>
   )
-  const hole = <span className="absolute inset-0 m-auto h-[2.4%] w-[2.4%] rounded-full bg-[#b89be6]" />
+  const hole = <span className="absolute inset-0 m-auto h-[2.4%] w-[2.4%] rounded-full bg-[#745a9f]" />
   return (
     <div role="status" aria-label="Loading" className="relative h-full w-full overflow-hidden bg-[#0e0d10]">
       {step === 0 && <Logo className="lw-fade absolute left-1/2 top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 text-white/90" />}
       {step > 0 && (
-        <div className="absolute inset-0" style={{ background: "radial-gradient(85% 45% at 50% 30%, #d3bff5 0%, rgba(182,150,234,.75) 30%, rgba(182,150,234,0) 100%), linear-gradient(180deg, #6d46ac 0%, #9069cc 50%, #452a70 100%)" }}>
+        <div className="absolute inset-0" style={{ background: "radial-gradient(85% 45% at 50% 30%, #8d70bd 0%, rgba(112,84,158,.7) 30%, rgba(112,84,158,0) 100%), linear-gradient(180deg, #2c1c47 0%, #463067 50%, #1b1030 100%)" }}>
           <div className="absolute left-1/2 top-[52%] aspect-square w-[min(81vw,62vh,22rem)] -translate-x-1/2 -translate-y-1/2">
             <span aria-hidden className={`absolute -bottom-[6%] left-[10%] right-[10%] h-[9%] ${step >= 3 ? "opacity-0 transition-opacity duration-300" : ""}`} style={{ background: "radial-gradient(closest-side, rgba(28,12,48,.55), transparent)" }} />
             {step >= 3 && <span aria-hidden className="lw-shade absolute bottom-[14%] left-[20%] right-[20%] h-[8%]" style={{ background: "radial-gradient(closest-side, rgba(28,12,48,.55), transparent)" }} />}

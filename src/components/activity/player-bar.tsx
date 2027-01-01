@@ -14,7 +14,7 @@ interface Props { api: ActivityApi; onLyrics: () => void; onQueue: () => void; o
 
 function Btn({ on, children, label, ...p }: { on?: boolean; label: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button aria-label={label} title={label} {...p}
+    <button aria-label={label} {...p}
       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:bg-white/10 active:scale-90 ${on ? "bg-white/15 text-[var(--accent)] brightness-150" : "text-white/80"} ${p.className ?? ""}`}>
       {children}
     </button>

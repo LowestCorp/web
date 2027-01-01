@@ -13,7 +13,7 @@ export const FONTS = {
   condensed: "'Avenir Next Condensed', 'HelveticaNeue-CondensedBold', 'Arial Narrow', sans-serif",
   display: "Didot, 'Bodoni MT', 'Playfair Display', Georgia, serif",
 }
-export const COLORS = [["violet", "#7c5cbf"], ["rose", "#95586a"], ["indigo", "#54489c"], ["lagoon", "#26737c"], ["clay", "#ac5233"], ["berry", "#a83f68"], ["fern", "#3f7a52"], ["slate", "#565a60"]] as const
+export const COLORS = [["violet", "#46307a"], ["rose", "#6b3d4b"], ["indigo", "#342c6b"], ["lagoon", "#184a52"], ["clay", "#753722"], ["berry", "#712a47"], ["fern", "#2a5237"], ["slate", "#3a3d42"]] as const
 
 export interface Prefs {
   theme: ThemeId; shape: Shape; color: string; matchSong: boolean; artwork: boolean

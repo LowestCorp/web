@@ -53,7 +53,7 @@ export function TrackMenu({ api, track, queued }: { api: ActivityApi; track: Tra
   const label = (id: HubKey | ActivityKey) => (id.startsWith("queue.") ? base(id as ActivityKey) : t(id as HubKey))
   return (
     <div className="relative" onClick={(e) => e.stopPropagation()}>
-      <button aria-label={t("menu.more")} title={t("menu.more")} aria-expanded={open} className={iconBtn} onClick={() => setOpen((v) => !v)}><MoreHorizontal className="h-4 w-4" /></button>
+      <button aria-label={t("menu.more")} aria-expanded={open} className={iconBtn} onClick={() => setOpen((v) => !v)}><MoreHorizontal className="h-4 w-4" /></button>
       {open && <>
         <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
         <div className="lw-pop absolute right-0 top-9 z-50 w-52 rounded-2xl border border-white/10 bg-[#1a1522] p-1.5 text-sm shadow-2xl">

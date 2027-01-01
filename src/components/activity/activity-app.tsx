@@ -217,7 +217,7 @@ export function ActivityApp() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {art && <img key={art} src={art} alt="" aria-hidden className="lw-fade pointer-events-none absolute inset-0 -z-10 h-full w-full scale-125 object-cover opacity-25 blur-3xl" />}
       <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 pb-2 pt-[calc(var(--top,0px)+0.5rem)] md:px-4">
-        <button aria-label={hub("top.hub")} title={hub("top.hub")} onClick={back} className={`col-start-2 row-start-1 flex h-10 w-10 items-center justify-center ${glass}`}>
+        <button aria-label={hub("top.hub")} onClick={back} className={`col-start-2 row-start-1 flex h-10 w-10 items-center justify-center ${glass}`}>
           <Logo className="h-7 w-7 text-white/80" />
         </button>
         <nav className={`relative col-span-3 grid min-w-0 grid-cols-5 p-1 md:col-span-1 md:col-start-1 md:row-start-1 md:w-full md:max-w-[22rem] ${glass}`}>

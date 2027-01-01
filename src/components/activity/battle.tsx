@@ -135,7 +135,7 @@ export function BattleView({ api }: { api: ActivityApi }) {
           </div>
           <h2 className="mt-4 text-xs font-semibold">{t("battle.setlist")}</h2>
           <div className="mt-1 flex gap-1.5 overflow-x-auto pb-1">
-            {battle.setlist.map((track, i) => <span key={`${track.title}-${i}`} title={`${track.title} · ${track.artist}`}><Cover src={track.artwork} className="h-10 w-10 rounded-md" /></span>)}
+            {battle.setlist.map((track, i) => <span key={`${track.title}-${i}`}><Cover src={track.artwork} className="h-10 w-10 rounded-md" /></span>)}
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <button className={primary} disabled={busy} onClick={start}>{t("battle.again")}</button>

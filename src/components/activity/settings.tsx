@@ -86,7 +86,7 @@ function WidgetList({ prefs, change, pets }: { prefs: Prefs; change: (p: Partial
         const shift = !drag ? 0 : held ? drag.dy : drag.from < i && i <= to ? -ROW : to <= i && i < drag.from ? ROW : 0
         return (
           <div key={id} className={`flex items-center gap-2 ${held ? "relative z-10 scale-[1.02]" : drag ? "transition-transform duration-200" : ""}`} style={{ height: ROW, transform: `translate3d(0, ${shift}px, 0)` }}>
-            <button aria-label={t("hub.remove")} title={t("hub.remove")} onClick={() => change({ widgets: prefs.widgets.filter((w) => w !== id) })} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[.06]"><Minus className="h-4 w-4" /></button>
+            <button aria-label={t("hub.remove")} onClick={() => change({ widgets: prefs.widgets.filter((w) => w !== id) })} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[.06]"><Minus className="h-4 w-4" /></button>
             <WidgetIcon id={id} />
             <span className="min-w-0 flex-1 truncate text-[15px] font-bold">{t(`hub.${id}` as HubKey)}</span>
             <Segments className="w-36 shrink-0" value={prefs.sizes[id] ?? "wide"} options={[["small", t("hub.size.small")], ["wide", t("hub.size.wide")]]} onPick={(v) => change({ sizes: { ...prefs.sizes, [id]: v } })} />

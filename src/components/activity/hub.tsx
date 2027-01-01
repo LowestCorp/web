@@ -136,17 +136,23 @@ export const HubFace = memo(function HubFace({ prefs, info, year, time, song = n
             )
           })}
         </div>
-        <nav className={`mx-auto mb-[calc(var(--bottom,0px)+min(4cqh,2rem))] mt-1 flex shrink-0 items-center gap-2.5 rounded-[22px] border border-white/15 p-2 ${prefs.style === "solid" ? "bg-[#2a2537]/90" : "bg-white/10"}`}>
+        <nav className={`lw-dock relative mx-auto mb-[calc(var(--bottom,0px)+min(4cqh,2rem))] mt-1 flex shrink-0 items-center gap-2.5 rounded-[22px] border border-white/15 p-2 ${prefs.style === "solid" ? "bg-[#2a2537]/90" : "bg-white/10"}`}>
           {widgets.map((id) => (
-            <Button key={id} {...(preview ? {} : { "aria-label": t(LABEL[id]), title: t(LABEL[id]), onClick: tap(id) })} className="block h-[min(15cqw,3.75rem)] w-[min(15cqw,3.75rem)] overflow-hidden rounded-[15px]">
-              <DockIcon id={id} />
-            </Button>
+            <span key={id} className={preview ? "block" : "lw-dock-item"}>
+              <Button {...(preview ? {} : { "aria-label": t(LABEL[id]), onClick: tap(id) })} className="block h-[min(15cqw,3.75rem)] w-[min(15cqw,3.75rem)] overflow-hidden rounded-[15px]">
+                <DockIcon id={id} />
+              </Button>
+              {!preview && <span aria-hidden className="lw-tip">{t(LABEL[id])}</span>}
+            </span>
           ))}
           <span aria-hidden className="h-9 w-px bg-white/25" />
-          <Button {...(preview ? {} : { "aria-label": t("hub.settings"), title: t("hub.settings"), onClick: (e: React.MouseEvent<HTMLButtonElement>) => open?.("settings", originOf(e.currentTarget)) })}
+          <span className={preview ? "block" : "lw-dock-item"}>
+          <Button {...(preview ? {} : { "aria-label": t("hub.settings"), onClick: (e: React.MouseEvent<HTMLButtonElement>) => open?.("settings", originOf(e.currentTarget)) })}
             className="flex h-[min(15cqw,3.75rem)] w-[min(15cqw,3.75rem)] items-center justify-center rounded-[15px] bg-black/30">
             <Settings className="h-1/2 w-1/2 text-white/80" />
           </Button>
+          {!preview && <span aria-hidden className="lw-tip">{t("hub.settings")}</span>}
+          </span>
         </nav>
       </div>
     </div>

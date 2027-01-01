@@ -66,7 +66,7 @@ function UpNext({ api }: { api: ActivityApi }) {
       {s.queue.map((track, i) => {
         const key = track.url || track.title
         return (
-          <div key={`${key}-${i}`} draggable={s.inCall} title={s.inCall ? hub("queue.drag", { title: track.title }) : undefined}
+          <div key={`${key}-${i}`} draggable={s.inCall}
             onDragStart={() => setDrag(i)} onDragOver={(e) => e.preventDefault()} onDragEnd={() => setDrag(null)}
             onDrop={() => {
               if (drag !== null && drag !== i) { const from = s.queue[drag]; control("move", { from: drag, to: i }, from?.url || from?.title) }
@@ -76,7 +76,7 @@ function UpNext({ api }: { api: ActivityApi }) {
             <TrackRow t={track} right={s.inCall && (
               <div className="flex items-center">
                 {track.requestedBy && <span className="hidden max-w-24 truncate pr-2 text-xs text-white/50 sm:block">{track.requestedBy}</span>}
-                <button aria-label={t("queue.playNow")} title={t("queue.playNow")} className={iconBtn} onClick={() => control("playnow", i, key)}><Play className="h-4 w-4" /></button>
+                <button aria-label={t("queue.playNow")} className={iconBtn} onClick={() => control("playnow", i, key)}><Play className="h-4 w-4" /></button>
                 <TrackMenu api={api} track={track} queued={i} />
               </div>
             )} />
@@ -225,9 +225,9 @@ export function QueueView({ api }: { api: ActivityApi }) {
         <p className="text-sm text-white/60">{hub("queue.summary", { count: s.queue.length, minutes })}</p>
         {s.inCall && (
           <div className="flex gap-1.5">
-            <button onClick={() => setName((v) => (v === null ? "" : null))} aria-label={hub("queue.save")} title={hub("queue.save")} className={act}><ListPlus className="h-3.5 w-3.5" /></button>
-            <button onClick={() => control("halt")} disabled={!s.current} aria-label={hub("queue.halt")} title={hub("queue.halt")} className={act}><Square className="h-3.5 w-3.5" /></button>
-            <button onClick={() => control("stop")} aria-label={hub("queue.leave")} title={hub("queue.leave")} className={act}><LogOut className="h-3.5 w-3.5" /></button>
+            <button onClick={() => setName((v) => (v === null ? "" : null))} aria-label={hub("queue.save")} className={act}><ListPlus className="h-3.5 w-3.5" /></button>
+            <button onClick={() => control("halt")} disabled={!s.current} aria-label={hub("queue.halt")} className={act}><Square className="h-3.5 w-3.5" /></button>
+            <button onClick={() => control("stop")} aria-label={hub("queue.leave")} className={act}><LogOut className="h-3.5 w-3.5" /></button>
             <button onClick={() => control("clear")} disabled={!s.queue.length} className={act}><Trash2 className="h-3.5 w-3.5" />{hub("queue.clear")}</button>
           </div>
         )}

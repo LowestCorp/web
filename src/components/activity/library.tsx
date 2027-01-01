@@ -84,7 +84,7 @@ function Songs({ api, name, onClose }: { api: ActivityApi; name: string; onClose
             onClick={() => setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]))}
             right={<>
               <input type="checkbox" readOnly checked={picked.includes(i)} className="accent-[var(--accent)]" />
-              <button aria-label={t(liked ? "like.remove" : "lib.remove")} title={t(liked ? "like.remove" : "lib.remove")} className={iconBtn}
+              <button aria-label={t(liked ? "like.remove" : "lib.remove")} className={iconBtn}
                 onClick={async (e) => {
                   e.stopPropagation()
                   if (liked) api.like(track, false)

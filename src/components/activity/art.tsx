@@ -276,10 +276,10 @@ export const Pixel = memo(function Pixel({ kind, className = "" }: { kind: "tile
 /* ---------- Themes and background shapes. ---------- */
 
 export const THEMES = {
-  dusk: { name: "Dusk", base: "#141021", tint: "#7c5cbf" },
-  orchid: { name: "Orchid", base: "#160b24", tint: "#a855f7" },
-  midnight: { name: "Midnight", base: "#070a1c", tint: "#3f55c9" },
-  nebula: { name: "Ember", base: "#1c0916", tint: "#c2493a" },
+  dusk: { name: "Dusk", base: "#0d0a16", tint: "#46307a" },
+  orchid: { name: "Orchid", base: "#0f0819", tint: "#5f2c8f" },
+  midnight: { name: "Midnight", base: "#050713", tint: "#26347a" },
+  nebula: { name: "Ember", base: "#12060e", tint: "#7c2e28" },
 }
 export type ThemeId = keyof typeof THEMES
 export const SHAPES = ["wave", "ribbon", "rings", "hills", "crease", "bloom", "night", "ember"] as const
@@ -297,7 +297,7 @@ export const Backdrop = memo(function Backdrop({ shape, color, base, artwork, cl
   return (
     <svg aria-hidden viewBox="0 0 200 400" preserveAspectRatio="xMidYMax slice" className={className}>
       <defs>
-        <linearGradient id={`${id.current}sky`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={base} /><stop offset=".55" stopColor={color} stopOpacity=".34" /><stop offset="1" stopColor={color} stopOpacity=".62" /></linearGradient>
+        <linearGradient id={`${id.current}sky`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={base} /><stop offset=".55" stopColor={color} stopOpacity=".24" /><stop offset="1" stopColor={color} stopOpacity=".44" /></linearGradient>
         <radialGradient id={`${id.current}glow`}><stop offset="0" stopColor={color} stopOpacity=".95" /><stop offset="1" stopColor={color} stopOpacity="0" /></radialGradient>
         <linearGradient id={`${id.current}beam`} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#fff" stopOpacity=".9" /><stop offset=".25" stopColor={color} /><stop offset="1" stopColor={color} stopOpacity="0" /></linearGradient>
       </defs>
