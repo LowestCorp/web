@@ -17,7 +17,7 @@ export function GET(request: NextRequest) {
     }).toString()
     const response = redirect(url)
     writeCookie(response, STATE, state, 600)
-    response.cookies.set(NEXT, "linked", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 600 })
+    response.cookies.set(NEXT, "linked", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 600 })
     return response
   } catch {
     return servers(request, "config", "linked")

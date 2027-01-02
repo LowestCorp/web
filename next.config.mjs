@@ -1,8 +1,23 @@
+import { createHash } from 'node:crypto'
+
 let userConfig = undefined
 try {
   userConfig = await import('./v0-user-next.config')
 } catch (e) {
 }
+
+const bot = process.env.LOWEST_API_URL || 'http://nc.lynxnodes.es:25578'
+if (process.env.VERCEL && !bot.startsWith('https://'))
+  console.warn('WARNING: LOWEST_API_URL is not https, so /api/* reaches the bot unencrypted.')
+
+// Bot pages (transcripts) get their own empty origin: no cookies, no session.
+// The hash is the transcript's spoiler handler, the only script it needs.
+const botPolicy = [
+  "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads",
+  "default-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
+  "script-src 'unsafe-hashes' 'sha256-" + createHash('sha256').update("this.classList.add('shown')").digest('base64') + "'",
+  "style-src 'unsafe-inline'", "img-src https: data:", "media-src https: data:",
+].join("; ")
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -15,6 +30,7 @@ const nextConfig = {
       "default-src 'self'", "base-uri 'self'", "object-src 'none'", "form-action 'self'",
       `frame-ancestors ${ancestors}`,
       `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+      "script-src-attr 'none'",
       "style-src 'self' 'unsafe-inline'", "img-src 'self' https: data: blob:",
       "font-src 'self' data:", "media-src 'self' https: blob:",
       "connect-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com https://api.lowest.pro" +
@@ -28,6 +44,12 @@ const nextConfig = {
     const mapped = { ...activity, source: "/", has: [
       { type: "query", key: "frame_id" }, { type: "query", key: "instance_id" },
     ] }
+    // Last, so they win over the site policy.
+    const sandboxed = [
+      { source: "/api/:path*" },
+      { source: "/:id([a-zA-Z0-9]{20})", has: [{ type: "host", value: "transcripts\\..*" }] },
+      { source: "/:path((?!api-home|_next/).+)", has: [{ type: "host", value: "api\\..*" }] },
+    ].map(rule => ({ ...rule, headers: [{ key: "Content-Security-Policy", value: botPolicy }] }))
     return [{ source: "/:path*", headers: [
       { key: "Content-Security-Policy", value: policy("'none'") },
       { key: "Strict-Transport-Security", value: "max-age=31536000" },
@@ -38,7 +60,7 @@ const nextConfig = {
       { key: "X-Robots-Tag", value: "noindex, nofollow" },
       { key: "Referrer-Policy", value: "no-referrer" },
       { key: "Cache-Control", value: "private, no-store" },
-    ] }))]
+    ] })), ...sandboxed]
   },
   images: {
     unoptimized: true,
@@ -65,7 +87,7 @@ const nextConfig = {
       {
         source: '/api/:path*',
         // Bot API.
-        destination: `${process.env.LOWEST_API_URL || 'http://nc.lynxnodes.es:25578'}/:path*`,
+        destination: `${bot}/:path*`,
       },
     ]
   },

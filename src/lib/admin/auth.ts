@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "crypto"
 import { cookies } from "next/headers"
+import { BotResponseError, botFetch } from "./bot"
 
 /** Signed /admin session. The bot API key never reaches the browser. */
 const COOKIE = "lowest_admin"
@@ -38,7 +39,18 @@ export async function createAdminSession(): Promise<void> {
   })
 }
 
+// Logout ends every admin session; the bot remembers when.
+async function revokedAt(): Promise<number> {
+  try {
+    return Number((await botFetch<{ revokedAt: number }>("/admin-session")).revokedAt) || 0
+  } catch (error) {
+    if (error instanceof BotResponseError && error.status === 404) return 0
+    throw error
+  }
+}
+
 export async function clearAdminSession(): Promise<void> {
+  if (await isAdmin()) await botFetch("/admin-session", { method: "POST", body: JSON.stringify({ at: Date.now() }) }).catch(() => null)
   const jar = await cookies()
   jar.set(COOKIE, "", { path: "/admin", maxAge: 0 })
 }
@@ -52,7 +64,7 @@ export async function isAdmin(): Promise<boolean> {
     const [exp, hash, sig] = parts
     if (!safeEqual(sig, signature(`${exp}.${hash}`))) return false
     if (!safeEqual(hash, keyHash())) return false
-    return Number(exp) > Date.now()
+    return Number(exp) > Date.now() && Number(exp) - MAX_AGE_MS > await revokedAt()
   } catch {
     return false
   }

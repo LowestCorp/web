@@ -24,7 +24,7 @@ async function call<T>(guildId: string, name: string, method: "GET" | "PATCH" | 
     return { ok: true, data }
   } catch (error) {
     if (error instanceof BotResponseError && error.status >= 400 && error.status < 500) {
-      return { ok: false, error: error.status === 403 && /permission|Forbidden/i.test(error.message) ? "You need Manage Server or Administrator permission." : error.message }
+      return { ok: false, error: error.status === 403 && /^Forbidden$/i.test(error.message) ? "You need Manage Server or Administrator permission." : error.message }
     }
     return { ok: false, error: "The bot couldn't be reached. Please try again in a moment." }
   }
