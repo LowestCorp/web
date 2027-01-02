@@ -1,9 +1,11 @@
 "use client"
 
 import { ExternalLink, Headphones } from "lucide-react"
-import { Reveal, SectionHeading } from "@/components/site/reveal"
 import { useMessages, useT } from "@/components/site/locale"
 import { musicBotsMessages } from "@/lib/i18n/areas/music-bots"
+import { BentoCard } from "@/components/kit/card"
+import { SectionHead } from "@/components/kit/headings"
+import { PillButton } from "@/components/kit/button"
 
 const INVITE = (id: string) => `https://discord.com/oauth2/authorize?client_id=${id}&permissions=281474979857408&scope=bot`
 
@@ -24,42 +26,21 @@ export function MusicBotsGrid() {
   return (
     <div className="grid gap-5 md:grid-cols-3">
       {MUSIC_BOTS.map((b, i) => (
-        <Reveal
-          key={b.name}
-          delay={i * 0.08}
-          className="lift flex flex-col items-center overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#0f0d14] px-6 pb-8 pt-24 text-center transition-colors hover:border-brand-300/25"
-        >
+        <BentoCard key={b.name} delay={i * 0.08} cardClassName="flex flex-col items-center px-6 pb-8 pt-20 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={banner(b)}
-            alt=""
-            className="absolute inset-x-0 top-0 h-28 w-full object-cover"
-            onError={(e) => (e.currentTarget.style.display = "none")}
-          />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-transparent to-[#0f0d14]" />
-          <div className="relative grid h-16 w-16 place-items-center overflow-hidden rounded-full border border-brand-300/25 bg-brand-500/20 font-display text-2xl font-semibold text-brand-100 shadow-[0_0_30px_-8px_rgba(124,92,191,0.8)]">
+          <img src={banner(b)} alt="" loading="lazy" className="absolute inset-x-0 top-0 -z-10 h-28 w-full object-cover" onError={e => (e.currentTarget.style.display = "none")} />
+          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-transparent to-[#13101b]" />
+          <div className="relative grid h-[72px] w-[72px] place-items-center overflow-hidden rounded-full bg-[#241a42] font-display text-2xl font-semibold text-brand-100 ring-4 ring-[#13101b]">
             {b.initial}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={avatar(b)}
-              alt={b.name}
-              width={64}
-              height={64}
-              className="absolute inset-0 h-full w-full object-cover"
-              onError={(e) => (e.currentTarget.style.display = "none")}
-            />
+            <img src={avatar(b)} alt={b.name} width={72} height={72} loading="lazy" className="absolute inset-0 h-full w-full object-cover" onError={e => (e.currentTarget.style.display = "none")} />
           </div>
           <p className="mt-4 font-display text-lg font-semibold tracking-tight">{b.name}</p>
-          <a
-            href={b.invite}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shine mt-5 inline-flex items-center gap-2 rounded-full border border-brand-300/25 bg-brand-500/25 px-5 py-2 text-sm font-medium transition hover:bg-brand-500/40"
-          >
+          <PillButton variant="glass" size="sm" href={b.invite} className="mt-5">
             {t("common.invite")}
             <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-        </Reveal>
+          </PillButton>
+        </BentoCard>
       ))}
     </div>
   )
@@ -68,9 +49,9 @@ export function MusicBotsGrid() {
 export function MusicBotsSection() {
   const m = useMessages(musicBotsMessages)
   return (
-    <section className="mx-auto max-w-5xl px-5 py-24">
-      <SectionHeading icon={<Headphones className="h-5 w-5" />} title={m("bots.title")} subtitle={m("bots.subtitle")} />
-      <div className="mt-14">
+    <section className="mx-auto max-w-[1100px] px-4">
+      <SectionHead icon={<Headphones className="h-6 w-6" />} title={m("bots.title")} subtitle={m("bots.subtitle")} />
+      <div className="mt-12">
         <MusicBotsGrid />
       </div>
     </section>

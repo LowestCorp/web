@@ -1,23 +1,46 @@
 "use client"
 
-import { animate, useInView, useMotionValue, useReducedMotion, useTransform, motion } from "framer-motion"
 import { useEffect, useRef } from "react"
 import { useLocale } from "@/components/site/locale"
 
+/** Counts up to `value` the first time it is seen, then eases to new values. */
 export function Counter({ value, className }: { value: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
-  const inView = useInView(ref, { once: true })
-  const mv = useMotionValue(0)
-  const reduced = useReducedMotion()
+  const shown = useRef(0)
   const format = useLocale() === "es" ? "es-MX" : "en-US"
-  const text = useTransform(mv, v => Math.round(v).toLocaleString(format))
 
   useEffect(() => {
-    if (!inView) return
-    if (reduced) return mv.set(value)
-    const controls = animate(mv, value, { duration: mv.get() === 0 ? 1.6 : 0.8, ease: [0.22, 1, 0.36, 1] })
-    return controls.stop
-  }, [value, inView, mv, reduced])
+    const el = ref.current!
+    const set = (v: number) => {
+      shown.current = v
+      el.textContent = Math.round(v).toLocaleString(format)
+    }
+    if (document.documentElement.hasAttribute("data-lite")) return set(value)
+    let frame = 0
+    const run = () => {
+      const from = shown.current
+      const length = from ? 800 : 1600
+      let start = 0
+      const step = (now: number) => {
+        start ||= now
+        const p = Math.min(1, (now - start) / length)
+        set(from + (value - from) * (1 - (1 - p) ** 3))
+        if (p < 1) frame = requestAnimationFrame(step)
+      }
+      frame = requestAnimationFrame(step)
+    }
+    set(shown.current)
+    const observer = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      observer.disconnect()
+      run()
+    })
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [value, format])
 
-  return <motion.span ref={ref} className={className}>{text}</motion.span>
+  return <span ref={ref} className={className} />
 }

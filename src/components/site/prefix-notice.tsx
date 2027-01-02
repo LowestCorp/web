@@ -12,10 +12,10 @@ export function PrefixPill({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/commands"
-      className={`group inline-flex h-8 max-w-full items-center gap-2 rounded-full border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.03] pl-3 pr-1 text-[12px] font-medium tracking-tight text-zinc-200 shadow-lg transition hover:border-white/20 sm:text-[13px] ${className}`}
+      className={`group inline-flex min-h-8 max-w-full items-center gap-2 py-0.5 rounded-full border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.03] pl-3 pr-1 text-[12px] font-medium tracking-tight text-zinc-200 shadow-lg transition hover:border-white/20 sm:text-[13px] ${className}`}
     >
       <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F0B232] shadow-[0_0_0_3px_rgba(240,178,50,0.16)]" />
-      <span className="truncate">{t("prefix.title")}</span>
+      <span className="text-left leading-tight">{t("prefix.title")}</span>
       <span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/[0.06]">
         <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
       </span>

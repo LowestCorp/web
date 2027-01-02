@@ -3,6 +3,8 @@ import type React from "react"
 import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
 import "./globals.css"
+import "./kit.css"
+import { bootScript } from "@/components/kit/boot"
 import { cn } from "@/lib/utils"
 import { Toaster } from "@/components/ui/toaster"
 import { Shell } from "@/components/site/shell"
@@ -41,9 +43,10 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const settings = await getSiteSettings()
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <meta name="referrer" content="no-referrer" />
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body className={cn(inter.className, inter.variable, display.variable, mono.variable, "bg-[#07060b] text-white min-h-screen antialiased overflow-x-hidden")}>
         <LocaleProvider>

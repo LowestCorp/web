@@ -1,171 +1,292 @@
 "use client"
 
-import { useT } from "@/components/site/locale"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
-import { createPortal } from "react-dom"
-import { Menu, X } from "lucide-react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { Activity, BookOpen, ChevronDown, CircleHelp, Gem, Headphones, History, LifeBuoy, LayoutTemplate, Menu, Terminal, X, type LucideIcon } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { nav } from "@/lib/site/config"
+import { chromeMessages } from "@/lib/i18n/areas/chrome"
+import { LanguageSelect, useMessages, useT } from "@/components/site/locale"
+import { Logo, useSite } from "@/components/site/settings"
+import { DiscordIcon } from "@/components/site/discord-icon"
+import { PillButton } from "@/components/kit/button"
 
-function DiscordIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.29 1.23-1.99a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.78 1.36 1.23 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z" />
-    </svg>
+type Key = keyof typeof chromeMessages.en
+type Item = { href: string; label: Key; text: Key; icon: LucideIcon }
+
+const icons: Record<string, [LucideIcon, Key]> = {
+  "/commands": [Terminal, "commands.text"],
+  "/status": [Activity, "status.text"],
+  "/builder": [LayoutTemplate, "builder.text"],
+  "/faq": [CircleHelp, "faq.text"],
+}
+
+function useMore(): Item[] {
+  const site = useSite()
+  return [
+    { href: "/music-bots", label: "musicBots", text: "musicBots.text", icon: Headphones },
+    { href: "/changelog", label: "changelog", text: "changelog.text", icon: History },
+    { href: "/donator", label: "donator", text: "donator.text", icon: Gem },
+    { href: site.links.support, label: "support", text: "support.text", icon: LifeBuoy },
+  ]
+}
+
+const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`)
+
+function Anchor({ href, children, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
+  return href.startsWith("http") ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" {...rest}>{children}</a>
+  ) : (
+    <Link href={href} {...rest}>{children}</Link>
   )
 }
-import { AnimatePresence, motion } from "framer-motion"
-import { cn } from "@/lib/utils"
-import { nav as headerNav } from "@/lib/site/config"
-import { Logo, useSite } from "@/components/site/settings"
 
-export function SiteHeader() {
+function DesktopNav() {
   const pathname = usePathname()
-  const site = useSite()
   const t = useT()
+  const m = useMessages(chromeMessages)
+  const more = useMore()
   const [open, setOpen] = useState(false)
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
+  const list = useRef<HTMLDivElement>(null)
+  const pill = useRef<HTMLSpanElement>(null)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const moreActive = more.some(i => isActive(pathname, i.href))
+
+  const glide = useCallback((el: HTMLElement | null) => {
+    const p = pill.current
+    if (!p) return
+    if (!el) {
+      p.style.opacity = "0"
+      return
+    }
+    // Appear in place the first time, slide afterwards.
+    if (p.style.opacity !== "1") p.style.transition = "opacity .18s"
+    else p.style.transition = ""
+    p.style.width = `${el.offsetWidth}px`
+    p.style.transform = `translateX(${el.offsetLeft}px)`
+    p.style.opacity = "1"
+  }, [])
+
+  const rest = useCallback(() => glide(list.current?.querySelector<HTMLElement>("[data-active]") ?? null), [glide])
+
+  useEffect(() => {
+    rest()
+    document.fonts?.ready.then(rest)
+  }, [rest, pathname, t])
 
   useEffect(() => setOpen(false), [pathname])
 
   useEffect(() => {
     if (!open) return
-    const overflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
-    window.addEventListener("keydown", close)
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
+    const outside = (e: PointerEvent) => !(e.target as Element).closest("[data-more]") && setOpen(false)
+    window.addEventListener("keydown", key)
+    window.addEventListener("pointerdown", outside)
     return () => {
-      document.body.style.overflow = overflow
-      window.removeEventListener("keydown", close)
+      window.removeEventListener("keydown", key)
+      window.removeEventListener("pointerdown", outside)
     }
   }, [open])
 
-  return (
-    <header className="relative z-50 w-full">
-      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 md:grid md:grid-cols-[1fr_auto_1fr]">
-        <Link href="/" className="group flex items-center gap-2.5 justify-self-start">
-          <Logo size={36} className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
-          <span className="sr-only">{site.name}</span>
-        </Link>
+  const hover = (value: boolean) => (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setOpen(value), value ? 60 : 180)
+  }
 
-        <nav className="hidden items-center gap-0.5 rounded-full border border-white/[0.07] bg-white/[0.03] p-1 md:flex">
-          {headerNav.map(item => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`)
-            const external = item.href.startsWith("http")
-            const Item = external ? "a" : Link
+  const linkClass = (active: boolean) =>
+    cn("relative flex h-9 items-center gap-1 rounded-full px-3.5 text-[14px] font-medium transition-colors", active ? "text-white" : "text-white/60 hover:text-white")
+
+  return (
+    <nav className="hidden lg:block">
+      <div ref={list} className="relative flex items-center gap-0.5" onPointerLeave={rest} onBlur={e => !e.currentTarget.contains(e.relatedTarget) && rest()}>
+        <span ref={pill} aria-hidden className="ui-glide" />
+        {nav.map(item => {
+          const active = isActive(pathname, item.href)
+          return (
+            <Anchor
+              key={item.href}
+              href={item.href}
+              data-active={active || undefined}
+              aria-current={active ? "page" : undefined}
+              onPointerEnter={e => glide(e.currentTarget)}
+              onFocus={e => glide(e.currentTarget)}
+              className={linkClass(active)}
+            >
+              {t(`nav.${item.label.toLowerCase()}`)}
+            </Anchor>
+          )
+        })}
+        <div data-more onPointerEnter={hover(true)} onPointerLeave={hover(false)} onBlur={e => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
+          <button
+            type="button"
+            data-active={moreActive || undefined}
+            aria-expanded={open}
+            onPointerEnter={e => glide(e.currentTarget)}
+            onFocus={e => glide(e.currentTarget)}
+            // A mouse click right after hover-open must not close it again.
+            onClick={e => setOpen(v => (e.detail && matchMedia("(hover: hover)").matches ? true : !v))}
+            className={linkClass(moreActive)}
+          >
+            {m("more")}
+            <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-300", open && "rotate-180")} />
+          </button>
+          <div className="absolute right-0 top-full w-[320px] pt-4">
+            <div data-open={open || undefined} className="ui-popover ui-hairline rounded-[20px] bg-[#130f1e] p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)]">
+              {more.map(item => (
+                <Anchor key={item.href} href={item.href} onClick={() => setOpen(false)} className="group flex items-center gap-3 rounded-2xl p-2.5 transition-colors hover:bg-white/[0.06]">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-500/15 text-brand-200 ring-1 ring-inset ring-brand-300/15">
+                    <item.icon className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="min-w-0 leading-tight">
+                    <span className="block text-[14px] font-semibold text-white">{m(item.label)}</span>
+                    <span className="mt-1 block text-[12.5px] text-white/50">{m(item.text)}</span>
+                  </span>
+                </Anchor>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+  )
+}
+
+function Sheet({ onClose }: { onClose: () => void }) {
+  const pathname = usePathname()
+  const site = useSite()
+  const t = useT()
+  const m = useMessages(chromeMessages)
+  const more = useMore()
+  const ref = useRef<HTMLDialogElement>(null)
+
+  const close = useCallback(() => {
+    const d = ref.current
+    if (!d || d.hasAttribute("data-closing")) return
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return onClose()
+    d.setAttribute("data-closing", "")
+    setTimeout(onClose, 200)
+  }, [onClose])
+
+  useEffect(() => {
+    const d = ref.current!
+    if (!d.open) d.showModal()
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    const wide = matchMedia("(min-width: 1024px)")
+    const grow = () => wide.matches && onClose()
+    wide.addEventListener("change", grow)
+    return () => {
+      document.body.style.overflow = overflow
+      wide.removeEventListener("change", grow)
+    }
+  }, [onClose])
+
+  const main: Item[] = nav.map(n => {
+    const known = icons[n.href]
+    return { href: n.href, label: n.label as Key, text: known?.[1] ?? "docs.text", icon: known?.[0] ?? BookOpen }
+  })
+
+  return (
+    <dialog
+      ref={ref}
+      className="ui-sheet"
+      aria-label={t("header.menu")}
+      onCancel={e => {
+        e.preventDefault()
+        close()
+      }}
+      onClick={e => {
+        if (e.target === e.currentTarget && e.clientY < e.currentTarget.getBoundingClientRect().top) close()
+      }}
+    >
+      <div className="px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3">
+        <span aria-hidden className="mx-auto block h-1 w-10 rounded-full bg-white/20" />
+        <div className="mt-2 flex items-center justify-between">
+          <p className="pl-1 font-display text-[17px] font-semibold">{t("header.menu")}</p>
+          <button type="button" onClick={close} aria-label={t("header.closeMenu")} className="grid h-11 w-11 place-items-center rounded-full bg-white/[0.07]">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <nav className="mt-2 grid grid-cols-2 gap-2">
+          {[...main, ...more].map(item => {
+            const active = isActive(pathname, item.href)
+            const label = nav.some(n => n.href === item.href) ? t(`nav.${item.label.toLowerCase()}`) : m(item.label)
             return (
-              <Item
+              <Anchor
                 key={item.href}
                 href={item.href}
-                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className={cn(
-                  "relative rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors",
-                  active ? "text-white" : "text-white/55 hover:text-white",
-                )}
+                onClick={onClose}
+                aria-current={active ? "page" : undefined}
+                className={cn("flex items-center gap-2.5 rounded-2xl border p-3 text-[14px] font-medium leading-tight transition-colors active:bg-white/[0.08]", active ? "border-brand-300/35 bg-brand-500/20" : "border-white/[0.07] bg-white/[0.025]")}
               >
-                {active && (
-                  <motion.span
-                    layoutId="nav-pill"
-                    className="absolute inset-0 rounded-full bg-white/[0.09]"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  />
-                )}
-                <span className="relative">{t(`nav.${item.label.toLowerCase()}`)}</span>
-              </Item>
+                <item.icon className="h-[18px] w-[18px] shrink-0 text-brand-300" />
+                {label}
+              </Anchor>
             )
           })}
         </nav>
-
-        <div className="flex items-center gap-2 justify-self-end">
-          <Link
-            href="/dashboard"
-            className="hidden items-center gap-2 rounded-full bg-[#3b3a87] px-5 py-2.5 text-[14px] font-medium text-white/90 transition hover:bg-[#4644a3] hover:text-white md:inline-flex"
-          >
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <PillButton href={site.links.invite} className="col-span-2">{t("common.invite")}</PillButton>
+          <PillButton variant="glass" href="/dashboard" onClick={onClose} className="col-span-2">
             <DiscordIcon className="h-[18px] w-[18px]" /> {t("common.dashboard")}
+          </PillButton>
+        </div>
+        <LanguageSelect className="mx-auto mt-4" />
+      </div>
+    </dialog>
+  )
+}
+
+export function SiteHeader() {
+  const pathname = usePathname()
+  const site = useSite()
+  const t = useT()
+  const [scrolled, setScrolled] = useState(false)
+  const [open, setOpen] = useState(false)
+  const close = useCallback(() => setOpen(false), [])
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+
+  useEffect(() => setOpen(false), [pathname])
+
+  return (
+    <header className="ui-header" data-scrolled={scrolled || undefined}>
+      <div className="mx-auto max-w-[1100px] px-3 pt-2">
+        <div className="relative flex h-14 items-center justify-between gap-3 pl-4 pr-2">
+          <span aria-hidden className="ui-header-glass ui-glass" />
+          <Link href="/" className="group relative flex shrink-0 items-center gap-2.5">
+            <Logo size={30} className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
+            <span className="font-display text-[19px] font-semibold tracking-tight">{site.name}</span>
           </Link>
-          <button
-            onClick={() => setOpen(v => !v)}
-            className="grid h-11 w-11 place-items-center rounded-full bg-white/[0.08] text-white transition active:scale-95 md:hidden"
-            aria-label={t("header.openMenu")}
-            aria-expanded={open}
-          >
-            <Menu className="h-5 w-5" />
-          </button>
+
+          <DesktopNav />
+
+          <div className="relative flex shrink-0 items-center gap-2">
+            <PillButton variant="glass" size="sm" href="/dashboard" className="max-lg:!hidden">
+              <DiscordIcon className="h-4 w-4" /> {t("common.dashboard")}
+            </PillButton>
+            <PillButton size="sm" href={site.links.invite}>{t("common.invite")}</PillButton>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.08] transition-transform active:scale-95 lg:hidden"
+              aria-label={t("header.openMenu")}
+              aria-haspopup="dialog"
+              aria-expanded={open}
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </div>
         </div>
       </div>
-
-      {mounted && createPortal(<AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.2 } }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[200] flex flex-col bg-[#07060b]/97 px-6 pb-6 pt-5 backdrop-blur-xl md:hidden"
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("header.menu")}
-          >
-            <div className="flex h-[52px] items-center justify-between">
-              <Link href="/" onClick={() => setOpen(false)} aria-label={site.name}>
-                <Logo size={36} />
-              </Link>
-              <motion.button
-                initial={{ rotate: -90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                onClick={() => setOpen(false)}
-                className="grid h-11 w-11 place-items-center rounded-full bg-white/[0.08] text-white"
-                aria-label={t("header.closeMenu")}
-              >
-                <X className="h-5 w-5" />
-              </motion.button>
-            </div>
-
-            <nav className="mt-6 flex flex-col">
-              {headerNav.map((item, i) => {
-                const external = item.href.startsWith("http")
-                const Item = external ? "a" : Link
-                const active = pathname === item.href || pathname.startsWith(`${item.href}/`)
-                return (
-                  <motion.div
-                    key={item.href}
-                    initial={{ opacity: 0, x: -16 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.04 + i * 0.045, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <Item
-                      href={item.href}
-                      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      onClick={() => setOpen(false)}
-                      className={cn("block py-1.5 font-display text-[26px] font-semibold tracking-tight transition-colors", active ? "text-white" : "text-white/55 active:text-white")}
-                    >
-                      {t(`nav.${item.label.toLowerCase()}`)}
-                    </Item>
-                  </motion.div>
-                )
-              })}
-            </nav>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-auto grid grid-cols-2 gap-2.5"
-            >
-              <a href={site.links.invite} target="_blank" rel="noreferrer" className="rounded-full bg-white py-3 text-center text-sm font-medium text-black">
-                {t("common.invite")}
-              </a>
-              <a href={site.links.support} target="_blank" rel="noreferrer" className="rounded-full bg-white/[0.08] py-3 text-center text-sm font-medium text-white">
-                {t("common.support")}
-              </a>
-              <Link href="/dashboard" onClick={() => setOpen(false)} className="col-span-2 flex items-center justify-center gap-2 rounded-full bg-[#3b3a87] py-3 text-sm font-medium text-white">
-                <DiscordIcon className="h-[18px] w-[18px]" /> {t("common.dashboard")}
-              </Link>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>, document.body)}
+      {open && <Sheet onClose={close} />}
     </header>
   )
 }
