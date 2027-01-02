@@ -1,7 +1,6 @@
 "use client"
 
-import { Scene } from "@/components/kit/scene"
-import { SkyLayers } from "./ambient"
+import { NightSky } from "./night-sky"
 
 /** Living night sky behind public pages; the dashboard keeps a quiet fixed glow. */
 export function SiteBackground({ quiet }: { quiet?: boolean }) {
@@ -13,8 +12,8 @@ export function SiteBackground({ quiet }: { quiet?: boolean }) {
       </div>
     )
   return (
-    <Scene aria-hidden className="amb amb-page">
-      <SkyLayers />
-    </Scene>
+    <div aria-hidden className="amb amb-page">
+      <NightSky />
+    </div>
   )
 }

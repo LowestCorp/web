@@ -30,8 +30,8 @@
 /* Horizon band */
 /* Translucent, so the sky behind keeps moving through every section. The svg paints the first
    three curves, the background only what follows. */
-.ui-band { position: relative; --band-lit: rgba(7, 6, 11, 0.66); --band-top: rgba(7, 6, 11, 0.66); --band-end: rgba(7, 6, 11, 0.66); --band-glow: 0.45; background: linear-gradient(transparent calc(var(--ui-curve) * 3), var(--band-top) calc(var(--ui-curve) * 3), var(--band-end)); }
-.ui-band-sky { --band-lit: rgba(52, 34, 104, 0.74); --band-top: rgba(28, 19, 56, 0.7); --band-end: rgba(12, 9, 23, 0.68); --band-glow: 1; }
+.ui-band { position: relative; --band-lit: rgba(7, 6, 11, 0.3); --band-top: rgba(7, 6, 11, 0.3); --band-end: rgba(7, 6, 11, 0.42); --band-glow: 0.45; background: linear-gradient(transparent calc(var(--ui-curve) * 3), var(--band-top) calc(var(--ui-curve) * 3), var(--band-end)); }
+.ui-band-sky { --band-lit: rgba(52, 34, 104, 0.46); --band-top: rgba(28, 19, 56, 0.36); --band-end: rgba(12, 9, 23, 0.4); --band-glow: 1; }
 .ui-band > svg { position: absolute; left: 0; top: calc(var(--ui-curve) * -1); width: 100%; height: calc(var(--ui-curve) * 4); overflow: visible; pointer-events: none; }
 .ui-band-body { position: relative; padding: calc(var(--ui-section) - var(--ui-curve) * 0.5) 0 calc(var(--ui-section) + var(--ui-curve) * 0.5); }
 .ui-lazy { content-visibility: auto; contain-intrinsic-size: auto 900px; }
