@@ -132,7 +132,8 @@ function DesktopNav() {
             {m("more")}
             <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-300", open && "rotate-180")} />
           </button>
-          <div className="absolute right-0 top-full w-[320px] pt-4">
+          {/* Closed, this box must not be hoverable, or the menu opens before reaching "More". */}
+          <div className={cn("absolute right-0 top-full w-[320px] pt-4", !open && "pointer-events-none")}>
             <div data-open={open || undefined} className="ui-popover ui-hairline rounded-[20px] bg-[#130f1e] p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)]">
               {more.map(item => (
                 <Anchor key={item.href} href={item.href} onClick={() => setOpen(false)} className="group flex items-center gap-3 rounded-2xl p-2.5 transition-colors hover:bg-white/[0.06]">
