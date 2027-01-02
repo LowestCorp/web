@@ -1,10 +1,10 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
-import { AnimatePresence, motion } from "framer-motion"
-import { ChevronRight, HelpCircle } from "lucide-react"
+import { useEffect, useState } from "react"
+import { Check, HelpCircle, Link2, Plus } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { PageHeader, Reveal, pill } from "@/components/kit"
 import { useSite } from "@/components/site/settings"
 import { DiscordIcon } from "@/components/site/discord-icon"
 import { useMessages } from "@/components/site/locale"
@@ -12,13 +12,15 @@ import { faqMessages } from "@/lib/i18n/areas/faq"
 import { rich } from "@/lib/i18n/areas/rich"
 
 type QA = { id: string; q: string; a: React.ReactNode }
+type Section = { id: string; title: string; items: QA[] }
 
 const Code = ({ children }: { children: React.ReactNode }) => <code className="rounded-md bg-white/[0.07] px-1.5 py-0.5 font-mono text-[12.5px] text-brand-100">{children}</code>
+const LINK = "text-brand-200 underline-offset-2 hover:underline"
 
-function useSections(support: string, invite: string): { id: string; title: string; items: QA[] }[] {
+function useSections(support: string, invite: string): Section[] {
   const t = useMessages(faqMessages)
   const a = (href: string, label: string) => (
-    <a href={href} target="_blank" rel="noreferrer" className="text-brand-200 underline-offset-2 hover:underline">
+    <a href={href} target="_blank" rel="noreferrer" className={LINK}>
       {label}
     </a>
   )
@@ -45,7 +47,7 @@ function useSections(support: string, invite: string): { id: string; title: stri
       items: [
         qa("protect", { antinuke: code(",antinuke"), antiraid: code(",antiraid") }),
         qa("welcome", {
-          builder: <Link href="/builder" className="text-brand-200 underline-offset-2 hover:underline">{t("faq.welcome.builder")}</Link>,
+          builder: <Link href="/builder" className={LINK}>{t("faq.welcome.builder")}</Link>,
           command: code(",welcome add #channel (script)"),
         }),
         qa("voice", { command: code(",voicemaster setup") }),
@@ -64,20 +66,29 @@ function useSections(support: string, invite: string): { id: string; title: stri
   ]
 }
 
-function Item({ qa, open, onToggle, first }: { qa: QA; open: boolean; onToggle: () => void; first: boolean }) {
+function Item({ qa, open, copied, onToggle, onCopy }: { qa: QA; open: boolean; copied: boolean; onToggle: () => void; onCopy: () => void }) {
+  const t = useMessages(faqMessages)
   return (
-    <div className={cn(!first && "border-t border-white/[0.06]")}>
-      <button onClick={onToggle} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-medium transition hover:bg-white/[0.02]">
-        {qa.q}
-        <ChevronRight className={cn("h-4 w-4 shrink-0 text-white/40 transition-transform duration-200", open && "rotate-90 text-white/70")} />
-      </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
-            <div className="px-5 pb-5 text-[14.5px] leading-relaxed text-white/60">{qa.a}</div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <div id={qa.id} className={cn("ui-hairline scroll-mt-24 rounded-[22px] bg-gradient-to-b transition-colors", open ? "from-brand-500/[0.14] to-white/[0.02]" : "from-white/[0.035] to-white/[0.015]")}>
+      <h3>
+        <button type="button" aria-expanded={open} aria-controls={`${qa.id}-a`} onClick={onToggle} className="flex w-full items-center justify-between gap-4 rounded-[22px] px-5 py-4 text-left text-[15px] font-medium md:px-6">
+          {qa.q}
+          <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/[0.06] text-white/60 transition-transform duration-200", open && "rotate-45 bg-brand-500/30 text-white")}>
+            <Plus className="h-4 w-4" />
+          </span>
+        </button>
+      </h3>
+      <div id={`${qa.id}-a`} className="ui-collapse" data-open={open ? "" : undefined}>
+        <div>
+          <div className="px-5 pb-5 text-[14.5px] leading-relaxed text-white/60 md:px-6">
+            <p>{qa.a}</p>
+            <button type="button" onClick={onCopy} className="mt-3 inline-flex min-h-8 items-center gap-1.5 text-[12px] text-white/40 transition hover:text-white">
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Link2 className="h-3.5 w-3.5" />}
+              <span role="status">{copied ? t("faq.copied") : t("faq.copy")}</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
@@ -87,44 +98,81 @@ export default function FaqPage() {
   const t = useMessages(faqMessages)
   const sections = useSections(site.links.support, site.links.invite)
   const [open, setOpen] = useState<string | null>(null)
+  const [copied, setCopied] = useState<string | null>(null)
+
+  // Deep links: /faq#prefix opens that question.
+  useEffect(() => {
+    const fromHash = () => {
+      const id = decodeURIComponent(location.hash.slice(1))
+      const el = id ? document.getElementById(id) : null
+      if (!el) return
+      setOpen(id)
+      el.scrollIntoView()
+    }
+    fromHash()
+    window.addEventListener("hashchange", fromHash)
+    return () => window.removeEventListener("hashchange", fromHash)
+  }, [])
+
+  const toggle = (id: string) => {
+    const next = open === id ? null : id
+    setOpen(next)
+    history.replaceState(null, "", next ? `#${next}` : location.pathname)
+  }
+
+  const copy = async (id: string) => {
+    try {
+      await navigator.clipboard.writeText(`${location.origin}/faq#${id}`)
+    } catch {
+      return
+    }
+    setCopied(id)
+    setTimeout(() => setCopied(c => (c === id ? null : c)), 1600)
+  }
 
   return (
-    <div className="mx-auto max-w-[1000px] px-5 pb-10 pt-14">
-      <div className="flex flex-wrap items-end justify-between gap-5 border-b border-white/[0.07] pb-8">
-        <div>
-          <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-brand-200">
-            <HelpCircle className="h-5 w-5" />
-          </span>
-          <h1 className="mt-6 font-display text-[34px] font-semibold tracking-tight">{t("faq.title")}</h1>
-          <p className="mt-2 text-[15px] text-white/50">{t("faq.lead", { name: site.name })}</p>
-        </div>
-        <a
-          href={site.links.support}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-[13.5px] font-medium transition hover:bg-white/[0.07]"
-        >
-          <DiscordIcon className="h-4 w-4" /> {t("faq.ticket")}
-        </a>
-      </div>
+    <div className="pb-10">
+      <PageHeader
+        icon={<HelpCircle className="h-5 w-5" />}
+        title={t("faq.title")}
+        lead={t("faq.lead", { name: site.name })}
+        aside={
+          <div className="flex lg:justify-end">
+            <a href={site.links.support} target="_blank" rel="noreferrer" className={pill("glass")}>
+              <DiscordIcon className="h-4 w-4" /> {t("faq.ticket")}
+            </a>
+          </div>
+        }
+      />
 
-      <div className="mt-8 space-y-8">
-        {sections.map((s, si) => (
-          <motion.section
-            key={s.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: si * 0.06, duration: 0.4 }}
-            className="grid gap-4 md:grid-cols-[260px_1fr]"
-          >
-            <h2 className="pt-4 text-lg font-semibold">{s.title}</h2>
-            <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02]">
-              {s.items.map((qa, i) => (
-                <Item key={qa.id} qa={qa} first={i === 0} open={open === qa.id} onToggle={() => setOpen(o => (o === qa.id ? null : qa.id))} />
-              ))}
-            </div>
-          </motion.section>
-        ))}
+      <div className="mx-auto grid max-w-[1200px] gap-8 px-5 md:px-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-14">
+        <nav aria-label={t("faq.nav")} className="min-w-0">
+          <ul className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:sticky lg:top-24 lg:flex-col lg:gap-1">
+            {sections.map(s => (
+              <li key={s.id} className="shrink-0">
+                <a href={`#${s.id}`} className="flex items-center justify-between gap-3 rounded-full bg-white/[0.035] px-4 py-2 text-[13.5px] text-white/65 transition hover:bg-white/[0.08] hover:text-white lg:rounded-xl lg:bg-transparent">
+                  {s.title}
+                  <span className="font-mono text-[11px] text-white/35">{s.items.length}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="min-w-0 space-y-12">
+          {sections.map(s => (
+            <section key={s.id} id={s.id} className="scroll-mt-24">
+              <Reveal>
+                <h2 className="ui-title mb-4 font-display text-[24px] font-semibold tracking-[-0.02em]">{s.title}</h2>
+                <div className="space-y-2.5">
+                  {s.items.map(qa => (
+                    <Item key={qa.id} qa={qa} open={open === qa.id} copied={copied === qa.id} onToggle={() => toggle(qa.id)} onCopy={() => copy(qa.id)} />
+                  ))}
+                </div>
+              </Reveal>
+            </section>
+          ))}
+        </div>
       </div>
     </div>
   )

@@ -860,7 +860,7 @@ function EmbedPart({ e }: { e: Embed }) {
           {e.fields.length > 0 && (
             <div className="grid grid-cols-3 gap-2 pt-1">
               {e.fields.map(f => (
-                <div key={f.id} className={cn("group/field relative rounded-md hover:bg-black/10", f.inline ? "col-span-1" : "col-span-3")}>
+                <div key={f.id} className={cn("group/field relative rounded-md hover:bg-black/10", f.inline ? "col-span-3 sm:col-span-1" : "col-span-3")}>
                   <AutoText single value={f.name} onChange={v => patch(p => void (p.fields.find(x => x.id === f.id)!.name = v))} placeholder={tr("embed.name")} className="text-[13px] font-semibold" />
                   <AutoText value={f.value} onChange={v => patch(p => void (p.fields.find(x => x.id === f.id)!.value = v))} placeholder={tr("embed.value")} className="text-[13.5px]" />
                   <span className="absolute -top-2 right-0 hidden gap-0.5 rounded-md border border-white/[0.08] bg-[#151517] p-0.5 group-hover/field:flex">
@@ -885,7 +885,7 @@ function EmbedPart({ e }: { e: Embed }) {
               )}
             </button>
           )}
-          <div className="flex items-center gap-2 pt-1 text-[12px] text-[#b5bac1]">
+          <div className="flex flex-wrap items-center gap-2 pt-1 text-[12px] text-[#b5bac1]">
             <button onClick={ev => (ev.stopPropagation(), setPick("footer"))} className="grid h-5 w-5 shrink-0 place-items-center overflow-hidden rounded-full bg-white/[0.06] text-white/30 hover:bg-white/10" aria-label={tr("embed.footerPicture")}>
               {img(e.footer?.icon) ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -894,12 +894,12 @@ function EmbedPart({ e }: { e: Embed }) {
                 <ImageIcon className="h-2.5 w-2.5" />
               )}
             </button>
-            <AutoText single value={e.footer?.text ?? ""} onChange={v => patch(p => void (p.footer = { ...(p.footer ?? {}), text: v }))} placeholder={tr("embed.footer")} className="w-auto flex-1 text-[12px]" />
+            <AutoText single value={e.footer?.text ?? ""} onChange={v => patch(p => void (p.footer = { ...(p.footer ?? {}), text: v }))} placeholder={tr("embed.footer")} className="w-auto min-w-[140px] flex-1 text-[12px]" />
             {e.timestamp && <span className="shrink-0">• {tr("embed.today", { time: "10:31 AM" })}</span>}
           </div>
         </div>
         {e.thumbnail ? (
-          <button onClick={ev => (ev.stopPropagation(), setPick("thumbnail"))} className="h-20 w-20 overflow-hidden rounded-md bg-white/[0.05]">
+          <button onClick={ev => (ev.stopPropagation(), setPick("thumbnail"))} className="h-14 w-14 overflow-hidden rounded-md bg-white/[0.05] sm:h-20 sm:w-20">
             {img(e.thumbnail) ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={img(e.thumbnail)} alt="" className="h-full w-full object-cover" />

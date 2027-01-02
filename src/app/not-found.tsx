@@ -3,8 +3,8 @@
 import { useT } from "@/components/site/locale"
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { motion } from "framer-motion"
 import { ArrowLeft } from "lucide-react"
+import { PillButton } from "@/components/kit"
 
 export default function NotFound() {
   const router = useRouter()
@@ -19,22 +19,18 @@ export default function NotFound() {
   }, [t])
 
   return (
-    <div className="grid min-h-[calc(100vh-180px)] place-items-center px-5">
-      <motion.div
-        initial={{ opacity: 0, y: 12, filter: "blur(8px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="flex flex-col items-center text-center"
-      >
-        <h1 className="font-display text-[84px] font-semibold leading-none tracking-tight">404</h1>
-        <p className="mt-3 text-lg text-white/55">{t("notFound.title")}</p>
-        <button
-          onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
-          className="group mt-9 inline-flex items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.04] px-4 py-2.5 text-[15px] transition hover:bg-white/[0.08]"
-        >
-          <ArrowLeft className="h-4 w-4 text-white/50 transition group-hover:-translate-x-0.5" /> {t("notFound.back")}
-        </button>
-      </motion.div>
+    <div className="grid min-h-[calc(100svh-180px)] place-items-center overflow-hidden px-5">
+      <div className="ui-rise flex flex-col items-center text-center">
+        <h1 className="ui-accent font-display text-[clamp(120px,30vw,260px)] font-semibold leading-none tracking-[-0.06em]">404</h1>
+        {/* Horizon under the number */}
+        <span aria-hidden className="relative block h-10 w-[min(720px,140vw)] overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_30%,#000_70%,transparent)]">
+          <span className="absolute inset-x-0 top-0 h-40 rounded-[50%] border-t border-brand-200/70 bg-gradient-to-b from-brand-900/60 to-transparent to-30% shadow-[0_-10px_40px_-6px_rgba(155,127,224,0.55)]" />
+        </span>
+        <p className="mt-2 text-lg text-white/60">{t("notFound.title")}</p>
+        <PillButton variant="glass" className="mt-8" onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}>
+          <ArrowLeft className="h-4 w-4" /> {t("notFound.back")}
+        </PillButton>
+      </div>
     </div>
   )
 }

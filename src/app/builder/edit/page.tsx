@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { AnimatePresence, motion } from "framer-motion"
+import { Segmented, pill } from "@/components/kit"
 import {
   ArrowLeft,
   Braces,
@@ -352,27 +352,26 @@ function Editor() {
 
   return (
     <EditorCtx.Provider value={api}>
-      <div className="mx-auto max-w-[1180px] px-4 pb-14 pt-8 sm:px-5">
+      <div className="mx-auto max-w-[1280px] px-4 pb-14 pt-6 sm:px-5">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-brand-200">
+            <span className="ui-hairline grid h-10 w-10 place-items-center rounded-xl bg-brand-500/15 text-brand-200">
               <MessageSquareText className="h-[18px] w-[18px]" />
             </span>
-            <h1 className="font-display text-2xl font-semibold tracking-tight">{nav("nav.builder")}</h1>
+            <h1 className="ui-title font-display text-[26px] font-semibold tracking-[-0.025em]">{nav("nav.builder")}</h1>
           </div>
-          <div className="flex items-center gap-1 text-[12.5px]">
-            <Link href="/builder" aria-label={tr("edit.back")} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-white/60 hover:bg-white/[0.05] hover:text-white">
+          <div className="flex items-center gap-2 text-[12.5px]">
+            <Link href="/builder" aria-label={tr("edit.back")} className={pill("glass", "sm")}>
               <ArrowLeft className="h-3.5 w-3.5" /> {tr("edit.templates")}
             </Link>
-            <span className="h-4 w-px bg-white/10" />
-            <button aria-label={tr("edit.share")} onClick={shareLink} disabled={!script} className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-white/75 hover:bg-white/[0.07] hover:text-white disabled:opacity-40">
+            <button aria-label={tr("edit.share")} onClick={shareLink} disabled={!script} className={pill("primary", "sm", "disabled:pointer-events-none disabled:opacity-40")}>
               <Link2 className="h-3.5 w-3.5" /> {tr("edit.shareButton")}
             </button>
           </div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_330px]">
-          <section aria-label={tr("edit.message")} className="flex h-[72vh] min-h-[520px] flex-col overflow-hidden rounded-[20px] border border-white/[0.07] bg-[#0f0f11] lg:h-[calc(100vh-170px)] lg:max-h-[860px]">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_350px]">
+          <section aria-label={tr("edit.message")} className="flex h-[72vh] min-h-[520px] ui-hairline flex-col overflow-hidden rounded-[28px] bg-gradient-to-b from-[#14111d] to-[#0b0910] lg:h-[calc(100vh-170px)] lg:max-h-[860px]">
             <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-3 py-2.5">
               <div className="min-w-0 basis-full sm:basis-auto">
                 <FeaturePicker value={feature} onChange={setFeature} />
@@ -420,23 +419,23 @@ function Editor() {
             <VariableBar onAll={() => setTab("variables")} count={count} limit={limit} />
           </section>
 
-          <aside className="flex h-[60vh] min-h-[420px] flex-col overflow-hidden rounded-[20px] border border-white/[0.07] bg-[#0f0f11] lg:h-[calc(100vh-170px)] lg:max-h-[860px]">
-            <div role="tablist" className="m-2 grid grid-cols-3 gap-1 rounded-full border border-white/[0.06] bg-black/30 p-1">
-              {TABS.map(t => (
-                <button
-                  key={t.id}
-                  role="tab"
-                  aria-selected={tab === t.id}
-                  onClick={() => setTab(t.id)}
-                  className={cn("relative flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[12.5px] transition", tab === t.id ? "text-white" : "text-white/45 hover:text-white/80")}
-                >
-                  {tab === t.id && <motion.span layoutId="builder-tab" className="absolute inset-0 rounded-full bg-white/[0.08]" transition={{ type: "spring", duration: 0.35, bounce: 0.15 }} />}
-                  <t.icon className="relative h-3.5 w-3.5" />
-                  <span className="relative">{tr(`tabs.${t.id}`)}</span>
-                  {t.id === "outline" && problemCount > 0 && <span className="relative rounded-full bg-red-500/20 px-1 text-[10px] text-red-300">{problemCount}</span>}
-                </button>
-              ))}
-            </div>
+          <aside className="flex h-[60vh] min-h-[420px] ui-hairline flex-col overflow-hidden rounded-[28px] bg-gradient-to-b from-[#14111d] to-[#0b0910] lg:h-[calc(100vh-170px)] lg:max-h-[860px]">
+            <Segmented
+              label={nav("nav.builder")}
+              value={tab}
+              onChange={setTab}
+              className="m-2.5 shrink-0"
+              options={TABS.map(t => ({
+                value: t.id,
+                label: (
+                  <span className="flex items-center justify-center gap-1.5">
+                    <t.icon className="h-3.5 w-3.5" />
+                    {tr(`tabs.${t.id}`)}
+                    {t.id === "outline" && problemCount > 0 && <span className="rounded-full bg-red-500/20 px-1 text-[10px] text-red-300">{problemCount}</span>}
+                  </span>
+                ),
+              }))}
+            />
             <div className="min-h-0 flex-1">{tab === "outline" ? <Outline /> : tab === "variables" ? <Variables /> : <ScriptView />}</div>
           </aside>
         </div>
@@ -471,7 +470,7 @@ function Editor() {
               setImportOpen(false)
               say(tr("edit.imported"))
             }}
-            className="rounded-full bg-brand-500 px-4 py-1.5 text-[12.5px] font-medium hover:bg-brand-400 disabled:opacity-40"
+            className={pill("primary", "sm", "disabled:pointer-events-none disabled:opacity-40")}
           >
             {tr("import.replace")}
           </button>
@@ -517,7 +516,7 @@ function Editor() {
             </button>
             {tr("copied.noPopup")}
           </label>
-          <a href="https://discord.com/app" target="_blank" rel="noreferrer" className="rounded-full bg-brand-500 px-4 py-1.5 text-[12.5px] font-medium hover:bg-brand-400">
+          <a href="https://discord.com/app" target="_blank" rel="noreferrer" className={pill("primary", "sm")}>
             {tr("copied.openDiscord")}
           </a>
         </div>
@@ -567,27 +566,21 @@ function Editor() {
               if (pending) replace(pending)
               setPending(null)
             }}
-            className="rounded-full bg-brand-500 px-4 py-1.5 text-[12.5px] font-medium hover:bg-brand-400"
+            className={pill("primary", "sm")}
           >
             {tr("draft.replace")}
           </button>
         </div>
       </Modal>
 
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            role="status"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 12 }}
-            className="fixed bottom-6 left-1/2 z-[120] -translate-x-1/2 rounded-full border border-white/[0.08] bg-[#151517] px-4 py-2 text-[12.5px] shadow-xl"
-          >
+      {toast && (
+        <div role="status" className="fixed inset-x-0 bottom-6 z-[120] flex justify-center px-4">
+          <span className="ui-glass ui-rise rounded-full px-4 py-2 text-[12.5px]">
             <Check className="mr-1.5 inline h-3.5 w-3.5 text-emerald-300" />
             {toast}
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </span>
+        </div>
+      )}
     </EditorCtx.Provider>
   )
 }

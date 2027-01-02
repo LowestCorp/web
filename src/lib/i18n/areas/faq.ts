@@ -1,5 +1,8 @@
 const en = {
   "faq.title": "FAQ",
+  "faq.copy": "Copy link to this question",
+  "faq.copied": "Link copied",
+  "faq.nav": "Sections",
   "faq.lead": "Find answers to common questions about {name}.",
   "faq.ticket": "Make a Ticket",
   "faq.section.general": "General",
@@ -36,6 +39,9 @@ const en = {
 
 const es: Record<keyof typeof en, string> = {
   "faq.title": "Preguntas frecuentes",
+  "faq.copy": "Copiar enlace a esta pregunta",
+  "faq.copied": "Enlace copiado",
+  "faq.nav": "Secciones",
   "faq.lead": "Encuentra respuestas a las preguntas más comunes sobre {name}.",
   "faq.ticket": "Abrir un ticket",
   "faq.section.general": "General",

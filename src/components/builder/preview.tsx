@@ -9,7 +9,7 @@ import { BotAvatar, useSite } from "@/components/site/settings"
 import { useMessages } from "@/components/site/locale"
 import { builderMessages } from "@/lib/i18n/areas/builder"
 
-const img = (url?: string) => (url ? preview(url) : "")
+const img = (url?: string) => (url ? preview(url) : "") || undefined
 
 export const BUTTON_STYLES: Record<Btn["style"], string> = {
   blurple: "bg-[#5865f2] hover:bg-[#4752c4] text-white",

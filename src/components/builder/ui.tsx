@@ -162,7 +162,7 @@ export function Popover({ open, onClose, children, className }: { open: boolean;
           transition={{ duration: 0.12 }}
           onMouseDown={e => e.stopPropagation()}
           onClick={e => e.stopPropagation()}
-          className={cn("absolute z-50 rounded-xl border border-white/[0.08] bg-[#151517] p-1.5 shadow-2xl shadow-black/60", className)}
+          className={cn("absolute z-50 rounded-2xl border border-white/10 bg-[#15111f] p-1.5 shadow-2xl shadow-black/60", className)}
         >
           {children}
         </motion.div>
@@ -183,7 +183,7 @@ export function Modal({ open, onClose, title, icon, children, className }: { ope
   return (
     <AnimatePresence>
       {open && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] grid place-items-center bg-black/70 p-4 backdrop-blur-[2px]" onMouseDown={onClose}>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] grid place-items-center bg-[#040308]/80 p-4" onMouseDown={onClose}>
           <motion.div
             role="dialog"
             aria-label={title}
@@ -192,7 +192,7 @@ export function Modal({ open, onClose, title, icon, children, className }: { ope
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.16 }}
             onMouseDown={e => e.stopPropagation()}
-            className={cn("w-full max-w-md rounded-2xl border border-white/[0.08] bg-[#141416] p-4 shadow-2xl", className)}
+            className={cn("ui-hairline max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-[28px] bg-[#110e1a] p-5 shadow-2xl", className)}
           >
             <div className="mb-3 flex items-center gap-2.5">
               {icon && <span className="grid h-8 w-8 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-brand-200">{icon}</span>}
@@ -217,7 +217,7 @@ export function Toolbar({ children, className }: { children: ReactNode; classNam
       transition={{ duration: 0.12 }}
       onMouseDown={e => e.stopPropagation()}
       onClick={e => e.stopPropagation()}
-      className={cn("absolute left-0 top-full z-40 mt-1.5 flex w-max max-w-[calc(100vw-110px)] flex-wrap items-center gap-0.5 rounded-xl border border-white/[0.08] bg-[#151517] p-1 shadow-xl shadow-black/50", className)}
+      className={cn("absolute left-0 top-full z-40 mt-1.5 flex w-max max-w-[calc(100vw-110px)] flex-wrap items-center gap-0.5 rounded-xl border border-white/10 bg-[#15111f] p-1 shadow-xl shadow-black/50", className)}
     >
       {children}
     </motion.div>
