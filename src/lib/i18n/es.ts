@@ -32,6 +32,8 @@ export const es: Dictionary = {
   "status.down": "estado no disponible",
   "footer.top": "Volver arriba",
   "footer.rights": "Todos los derechos reservados.",
+  "footer.partOf": "lowest es parte de",
+  "footer.operatedBy": "Operado por",
   "notFound.title": "Página no encontrada",
   "notFound.back": "Volver",
   "hero.new": "Novedades de lowest",

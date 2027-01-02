@@ -5,6 +5,7 @@ import { ArrowUp } from "lucide-react"
 import { LanguageSelect, useT } from "@/components/site/locale"
 import { Logo, useSite } from "@/components/site/settings"
 import { site as siteConfig } from "@/lib/site/config"
+import { company, urls } from "@/lib/site/env"
 import { useLive } from "@/lib/site/live"
 import { cn } from "@/lib/utils"
 import { Band } from "@/components/kit/band"
@@ -106,8 +107,13 @@ export function SiteFooter() {
         </div>
 
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-5 pt-4 md:px-10">
-          <p className="text-[12.5px] text-white/40">
-            © {new Date().getFullYear()} lowest.pro. {t("footer.rights")}
+          <p className="text-[12.5px] leading-relaxed text-white/40">
+            © {new Date().getFullYear()} {company.legal}. {t("footer.rights")}
+            <span className="block">
+              {t("footer.partOf")}{" "}
+              <a href={urls.company} target="_blank" rel="noopener noreferrer" className="font-medium text-white/75 underline-offset-4 transition-colors hover:text-white hover:underline">{company.name}</a>
+              . {t("footer.operatedBy")} {company.legal}.
+            </span>
           </p>
           <button
             type="button"

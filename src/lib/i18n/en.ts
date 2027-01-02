@@ -30,6 +30,8 @@ export const en = {
   "status.down": "status unavailable",
   "footer.top": "Back to top",
   "footer.rights": "All rights reserved.",
+  "footer.partOf": "lowest is part of",
+  "footer.operatedBy": "Operated by",
   "notFound.title": "Page not found",
   "notFound.back": "Go back",
   "hero.new": "What’s new in lowest",
