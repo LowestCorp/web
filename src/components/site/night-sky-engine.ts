@@ -83,7 +83,6 @@ export function startSky(view: HTMLCanvasElement) {
   let mood = 0
   let moodCheck = 0
   const weights = [...MOODS[0]]
-  const mouse = { x: -1e4, y: -1e4 }
 
   // The constellation being drawn: the mask first, then it returns every other time.
   let shape = 0
@@ -163,7 +162,6 @@ export function startSky(view: HTMLCanvasElement) {
   }
 
   const paintStars = () => {
-    const near: [number, number, number][] = []
     for (const s of stars) {
       const [x, y] = position(s)
       const alpha = 0.35 + 0.6 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase))
@@ -175,25 +173,7 @@ export function startSky(view: HTMLCanvasElement) {
         ctx.fillStyle = s.r > 0.9 ? "#e6e0ff" : "#b9a8ee"
         ctx.fillRect(x - s.r / 2, y - s.r / 2, s.r, s.r)
       }
-      const d = Math.hypot(x - mouse.x, y - mouse.y)
-      if (d < 150) near.push([x, y, d])
     }
-    // Lines from the pointer to the stars around it, and between those stars.
-    ctx.lineWidth = 0.7
-    ctx.strokeStyle = "#c4b5fd"
-    near.sort((a, b) => a[2] - b[2])
-    near.slice(0, 9).forEach(([x, y, d], i, list) => {
-      ctx.globalAlpha = (1 - d / 150) * 0.55
-      ctx.beginPath()
-      ctx.moveTo(mouse.x, mouse.y)
-      ctx.lineTo(x, y)
-      for (const [x2, y2] of list.slice(i + 1)) {
-        if (Math.hypot(x - x2, y - y2) > 100) continue
-        ctx.moveTo(x, y)
-        ctx.lineTo(x2, y2)
-      }
-      ctx.stroke()
-    })
   }
 
   const nextShape = () => {
@@ -319,28 +299,15 @@ export function startSky(view: HTMLCanvasElement) {
     last = 0
     if (!document.hidden) frame = requestAnimationFrame(draw)
   }
-  const move = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse") return
-    mouse.x = e.clientX
-    mouse.y = e.clientY
-  }
-  const leave = () => {
-    mouse.x = mouse.y = -1e4
-  }
-
   resize()
   const sizes = new ResizeObserver(resize)
   sizes.observe(view)
   document.addEventListener("visibilitychange", run)
-  window.addEventListener("pointermove", move, { passive: true })
-  document.documentElement.addEventListener("pointerleave", leave)
   run()
 
   return () => {
     cancelAnimationFrame(frame)
     sizes.disconnect()
     document.removeEventListener("visibilitychange", run)
-    window.removeEventListener("pointermove", move)
-    document.documentElement.removeEventListener("pointerleave", leave)
   }
 }

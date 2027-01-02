@@ -1,7 +1,7 @@
 "use client"
 
 import { memo, useEffect, useMemo, useState } from "react"
-import { Check, ChevronDown, Database, Link2, Server, X } from "lucide-react"
+import { Check, ChevronDown, Link2, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Announcement, compact, ShardInfo, StatusData, usePoll, useStatus } from "@/lib/site/live"
 import { safeLink } from "@/lib/site/banner"
@@ -14,7 +14,7 @@ import { chromeMessages } from "@/lib/i18n/areas/chrome"
 type Key = keyof typeof statusMessages.en
 type Tr = (key: Key, vars?: Record<string, string | number>) => string
 type Tone = "ok" | "warn" | "down" | "idle"
-type Data = StatusData & { databases?: { name: string; online: boolean; latency: number }[] }
+type Data = StatusData
 
 const SAMPLES = 60
 const DOT: Record<Tone, string> = { ok: "bg-emerald-400", warn: "bg-amber-300", down: "bg-rose-500", idle: "bg-white/30" }
@@ -278,34 +278,31 @@ export function StatusView() {
                   <p className="text-[12.5px] text-white/45">{t("status.shardsUp", { n: data.shardsOnline, total })}</p>
                 </div>
                 <div className="mt-4 flex gap-[2px]">
-                  {shards.map(s => (
+                  {shards.map((s, i) => (
                     <a
                       key={s.id}
                       href={`#shard-${s.id}`}
-                      title={`Shard ${s.id}: ${s.online ? `${s.latency}ms` : t("status.offline")}`}
                       aria-label={`Shard ${s.id}: ${s.online ? t("status.online") : t("status.offline")}`}
-                      className="group flex h-9 min-w-0 flex-1 items-center"
+                      className="group relative flex h-9 min-w-0 flex-1 items-center"
                     >
                       <span className={cn("w-full rounded-[3px] transition-transform group-hover:scale-y-125", DOT[s.online ? "ok" : "down"], mine === s.id ? "h-7 ring-2 ring-white" : "h-4 opacity-80")} />
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "pointer-events-none invisible absolute bottom-full z-20 mb-1 translate-y-1 whitespace-nowrap rounded-xl border border-white/10 bg-[#141119] px-3 py-2 text-xs opacity-0 shadow-xl transition-all group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:visible group-focus-visible:translate-y-0 group-focus-visible:opacity-100",
+                          shards.length > 1 && i === 0 ? "left-0" : shards.length > 1 && i === shards.length - 1 ? "right-0" : "left-1/2 -translate-x-1/2",
+                        )}
+                      >
+                        <span className="block font-semibold text-white">Shard {s.id}</span>
+                        <span className="mt-0.5 flex items-center gap-1.5 text-white/55">
+                          <span className={cn("h-1.5 w-1.5 rounded-full", DOT[s.online ? "ok" : "down"])} />
+                          {s.online ? `${s.latency}ms` : t("status.offline")}
+                          <span>· {t("status.shardServers", { n: s.servers })}</span>
+                        </span>
+                      </span>
                     </a>
                   ))}
                 </div>
-                <ul className="mt-4 divide-y divide-white/[0.06]">
-                  {[
-                    { name: t("status.gateway"), online: data.shardsOnline === total, latency: data.latency, Icon: Server },
-                    ...(data.databases ?? []).map(d => ({ name: t("status.database", { name: d.name }), online: d.online, latency: d.latency, Icon: Database })),
-                  ].map(row => (
-                    <li key={row.name} className="flex items-center gap-3 py-3 text-[13.5px]">
-                      <row.Icon className="h-4 w-4 shrink-0 text-brand-300" />
-                      <span className="min-w-0 flex-1 truncate text-white/80">{row.name}</span>
-                      {row.online && <span className="font-mono text-[12px] tabular-nums text-white/40">{row.latency}ms</span>}
-                      <span className="flex items-center gap-1.5 text-[12.5px] text-white/70">
-                        <span className={cn("h-1.5 w-1.5 rounded-full", DOT[row.online ? "ok" : "warn"])} />
-                        {t(row.online ? "status.operational" : "status.disrupted")}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
               </SpotCard>
             </section>
           )}
