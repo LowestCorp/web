@@ -70,7 +70,7 @@ function Required({ data, entry, kind, act }: { data: Data; entry: Set_; kind: K
   const t = useMessages(rolesMessages)
   const x = useMessages(extMessages)
   const s = useDraft({ roleIds: entry.requiredRoles, requireAll: entry.requireAll }, v => act("required", { kind, messageId: entry.messageId, ...v }))
-  return <details className="rounded-xl border border-white/[.06] p-4" open={entry.requiredRoles.length > 0}>
+  return <details className="rounded-2xl border border-line bg-white/[.025] p-4" open={entry.requiredRoles.length > 0}>
     <summary className="cursor-pointer text-sm font-medium">{t("required.title")}</summary>
     <div className="mt-4"><Form state={s}>
       <Field label={t("required.title")} hint={t("required.hint")}>

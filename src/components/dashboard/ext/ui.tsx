@@ -1,7 +1,6 @@
 "use client"
 
 import { useCallback, useEffect, useState, type ReactNode } from "react"
-import { AnimatePresence, motion } from "framer-motion"
 import { Check, Loader2, Plus, Trash2 } from "lucide-react"
 import { loadSection, patchSection, runSectionAction, type Result } from "@/app/dashboard/ext-actions"
 import { Picker, type Option as Opt } from "../picker"
@@ -9,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { useLocale, useMessages, useT } from "@/components/site/locale"
 import { extMessages } from "@/lib/i18n/areas/ext"
 import { translateError } from "@/lib/i18n/areas/ext-errors"
+import { btn, btnDanger, btnPrimary, card, field, heading } from "../styles"
 
 export type Meta = {
   channels: { id: string; name: string }[]
@@ -23,10 +23,8 @@ export function useErrorText() {
   return useCallback((message: string) => translateError(locale, message), [locale])
 }
 
-export const input = "w-full rounded-xl border border-white/10 bg-[#0b0911] p-3 text-sm outline-none transition focus:border-brand-400 disabled:opacity-50"
-export const card = "rounded-2xl border border-white/[.06] bg-[#111014] p-5 sm:p-7"
-export const btn = "inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-white/80 transition hover:bg-white/5 disabled:opacity-40"
-export const btnPrimary = "inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-white/85 active:scale-[.98] disabled:opacity-40"
+export const input = field
+export { card, btn, btnPrimary }
 
 async function saveProfile<T>(guildId: string, changes: unknown): Promise<Result<T>> {
   const send = async (body: unknown, chunk = false): Promise<Result<T>> => {
@@ -114,10 +112,10 @@ export function useDraft<T>(source: T, onSave: (value: T) => Promise<string | nu
 export type Draft<T> = ReturnType<typeof useDraft<T>>
 
 export function Page({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
-  return <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className="space-y-6">
-    <div><h1 className="text-2xl font-semibold tracking-tight">{title}</h1><p className="mt-1 text-sm text-white/45">{hint}</p></div>
+  return <div className="ap-in space-y-6">
+    <div><h1 className={heading}>{title}</h1><p className="mt-1 text-sm text-white/55">{hint}</p></div>
     {children}
-  </motion.div>
+  </div>
 }
 
 export function Loading({ error, retry }: { error: string | null; retry: () => void }) {
@@ -144,10 +142,7 @@ export function Form<T>({ title, hint, state, children }: { title?: string; hint
     {title && <div className="mb-5"><h2 className="font-display text-lg font-semibold">{title}</h2>{hint && <p className="mt-1 text-sm text-white/55">{hint}</p>}</div>}
     <fieldset disabled={state.busy} className="space-y-5">{children}</fieldset>
     <div className="mt-6 flex flex-wrap items-center justify-end gap-4 border-t border-white/[.06] pt-5 text-sm">
-      <AnimatePresence>
-        {state.result !== undefined && <motion.span initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} role="status"
-          className={state.result ? "text-rose-300" : "text-emerald-300"}>{state.result ? errorText(state.result) : shared("set.saved")}</motion.span>}
-      </AnimatePresence>
+      {state.result !== undefined && <span role="status" className={cn("ap-in", state.result ? "text-rose-300" : "text-emerald-300")}>{state.result ? errorText(state.result) : shared("set.saved")}</span>}
       <button type="button" disabled={state.busy || !state.dirty} className="text-white/60 hover:text-white disabled:opacity-40" onClick={state.reset}>{shared("set.reset")}</button>
       <button disabled={state.busy || !state.dirty} className={btnPrimary}>
         {state.busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}{shared("set.save")}
@@ -159,7 +154,7 @@ export function Form<T>({ title, hint, state, children }: { title?: string; hint
 export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
     className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors", checked ? "bg-brand-500" : "bg-white/15")}>
-    <motion.span layout transition={{ type: "spring", stiffness: 600, damping: 35 }} className={cn("absolute top-1 h-4 w-4 rounded-full bg-white", checked ? "right-1" : "left-1")} />
+    <span className={cn("absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform duration-200", checked && "translate-x-5")} />
   </button>
 }
 
@@ -242,7 +237,7 @@ export function LineList({ value, onChange, max, itemMax, placeholder }: { value
 }
 
 export function Notice({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "warn" }) {
-  return <p className={cn("rounded-xl px-4 py-3 text-sm", tone === "warn" ? "bg-amber-500/10 text-amber-200" : "bg-white/[.04] text-white/60")}>{children}</p>
+  return <p className={cn("rounded-2xl border px-4 py-3 text-sm", tone === "warn" ? "border-amber-300/20 bg-amber-500/10 text-amber-200" : "border-line bg-white/[.03] text-white/60")}>{children}</p>
 }
 
 export function ActionButton({ run, children, danger, confirm, icon }: {
@@ -252,7 +247,7 @@ export function ActionButton({ run, children, danger, confirm, icon }: {
   const [error, setError] = useState<string | null>(null)
   const errorText = useErrorText()
   return <span className="inline-flex flex-col items-start gap-1">
-    <button type="button" disabled={busy} className={cn(btn, danger && "border-rose-400/30 text-rose-300 hover:bg-rose-500/10")}
+    <button type="button" disabled={busy} className={danger ? btnDanger : btn}
       onClick={async () => {
         if (confirm && !window.confirm(confirm)) return
         setBusy(true); setError(null)

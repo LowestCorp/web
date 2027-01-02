@@ -51,7 +51,7 @@ function Shop({ data, act }: { data: Data; act: (a: string, b?: unknown) => Prom
   const set = (p: Partial<typeof blank>) => setItem(x => ({ ...x, ...p }))
   return <Card title={t("shop.card", { n: data.shop.length })} hint={t("shop.hint")}>
     {data.shop.length === 0 && <p className="text-sm text-white/50">{t("shop.empty")}</p>}
-    {data.shop.map(i => <div key={i.itemId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[.06] p-3">
+    {data.shop.map(i => <div key={i.itemId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white/[.025] p-3">
       <div className="min-w-0">
         <p className="text-sm font-medium">{i.name} <span className="text-white/50">· {data.currency.symbol} {i.price.toLocaleString(dateLocale(locale))}</span></p>
         <p className="truncate text-xs text-white/45">{i.description || t("shop.noDescription")} · {i.stock < 0 ? t("shop.unlimited") : t("shop.left", { n: i.stock })}{i.roleId ? t("shop.role", { name: data.meta.roles.find(r => r.id === i.roleId)?.name ?? i.roleId }) : ""}</p>

@@ -16,8 +16,9 @@ import dynamic from "next/dynamic"
 import { SettingsPanel, isOn, tabs, type Key, type Modules, type Settings, type Tab } from "./settings-panel"
 import { loadActivity } from "@/lib/dashboard/activity"
 import { ExtPanel, extTabs, isExtTab, type ExtTab } from "./ext"
+import { chip, heading, panel, skeleton } from "@/components/dashboard/styles"
 
-const Skeleton = () => <div className="h-64 animate-pulse rounded-2xl bg-white/[.04]" />
+const Skeleton = () => <div className={`${skeleton} h-64`} />
 const Overview = dynamic(() => import("./overview").then(m => m.Overview), { loading: Skeleton })
 const Assistant = dynamic(() => import("./assistant").then(m => m.Assistant), { loading: Skeleton })
 const Developer = dynamic(() => import("./developer").then(m => m.Developer), { loading: Skeleton })
@@ -54,7 +55,7 @@ function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
       <button
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
-        className="flex w-full items-center gap-3 rounded-xl border border-white/[.07] bg-white/[.03] p-2.5 text-left transition hover:bg-white/[.06]"
+        className="flex w-full items-center gap-3 rounded-2xl border border-line bg-white/[.03] p-2.5 text-left transition hover:bg-white/[.06]"
       >
         <span className="[&>*]:!h-10 [&>*]:!w-10 [&>*]:!rounded-lg"><GuildIcon guild={guild} /></span>
         <span className="min-w-0 flex-1 leading-tight">
@@ -70,7 +71,7 @@ function ServerSwitcher({ guild, guilds }: { guild: Guild; guilds: Guild[] }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.14 }}
-            className="absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-xl border border-white/10 bg-[#141317] p-1.5 shadow-2xl"
+            className="absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-line-strong bg-[#14111d] p-1.5 shadow-2xl"
           >
             {!installed && <p className="flex items-center gap-2 px-2 py-2 text-xs text-white/45"><Loader2 size={13} className="animate-spin" />{t("dash.loading")}</p>}
             {list.map(g => (
@@ -117,7 +118,7 @@ function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
         <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
         <input
           type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t("dash.search")} maxLength={40}
-          className="w-full rounded-lg border border-white/[.07] bg-white/[.03] py-2 pl-8 pr-3 text-sm outline-none placeholder:text-white/35 focus:border-white/20"
+          className="w-full rounded-full border border-line bg-white/[.03] py-2 pl-8 pr-3 text-sm outline-none placeholder:text-white/35 focus:border-brand-400"
         />
       </label>
       <nav aria-label={d("shell.dashboard")} className="-mx-1 mt-2 flex-1 overflow-y-auto px-1 pb-4">
@@ -133,9 +134,9 @@ function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
                   key={id}
                   onClick={() => onTab(id)}
                   aria-current={active ? "page" : undefined}
-                  className={cn("relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[14px] transition-colors", active ? "text-white" : "text-white/55 hover:text-white")}
+                  className={cn("relative flex w-full items-center gap-3 rounded-full px-3 py-2 text-[14px] transition-colors", active ? "text-white" : "text-white/55 hover:text-white")}
                 >
-                  {active && <motion.span layoutId="dash-nav" className="absolute inset-0 rounded-lg bg-brand-500/20" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+                  {active && <motion.span layoutId="dash-nav" className="absolute inset-0 rounded-full bg-brand-500/20 shadow-[inset_0_0_0_1px_rgba(196,181,253,0.2)]" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
                   <Icon size={16} className="relative" />
                   <span className="relative">{t(`tab.${id}`)}</span>
                   {on !== null && <span className={cn("relative ml-auto h-1.5 w-1.5 rounded-full", on ? "bg-emerald-400" : "bg-white/15")} />}
@@ -189,16 +190,16 @@ export function DashboardShell({ initialRange, guild, guilds, user, settings, er
   const sidebar = <Sidebar guild={guild} guilds={guilds} user={user} tab={tab} onTab={select} modules={modules} />
 
   return (
-    <div className="flex min-h-[100svh] bg-[#0a090c] text-white">
-      <aside className="sticky top-0 hidden h-[100svh] w-[250px] shrink-0 border-r border-white/[.05] p-4 lg:block">{sidebar}</aside>
+    <div className="flex min-h-[100svh] bg-ground bg-[radial-gradient(90%_420px_at_60%_0%,rgba(110,80,190,0.2),transparent_75%)] text-white">
+      <aside className="sticky top-0 hidden h-[100svh] w-[250px] shrink-0 border-r border-line bg-surface p-4 lg:block">{sidebar}</aside>
 
       <AnimatePresence>
         {mobile && (
           <>
             <motion.div className="fixed inset-0 z-40 bg-black/60 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMobile(false)} />
             <motion.aside
-              className="fixed inset-y-0 left-0 z-50 w-[270px] border-r border-white/[.06] bg-[#0d0c10] p-4 lg:hidden"
-              initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }} transition={{ type: "spring", stiffness: 380, damping: 38 }}
+              className="fixed inset-y-0 left-0 z-50 w-[min(280px,86vw)] rounded-r-3xl border-r border-line-strong bg-surface p-4 lg:hidden"
+              initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={{ type: "spring", stiffness: 380, damping: 38 }}
             >
               <button onClick={() => setMobile(false)} className="absolute right-3 top-3 rounded-lg p-2 text-white/50 hover:text-white" aria-label={t("header.closeMenu")}><X size={18} /></button>
               {sidebar}
@@ -208,7 +209,7 @@ export function DashboardShell({ initialRange, guild, guilds, user, settings, er
       </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/[.05] bg-[#0a090c]/95 px-4 sm:px-6">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-[#0b0912]/95 px-4 sm:px-6">
           <button onClick={() => setMobile(true)} className="rounded-lg p-1.5 text-white/60 hover:text-white lg:hidden" aria-label={t("header.openMenu")}><Menu size={18} /></button>
           <nav aria-label={d("shell.breadcrumb")} className="flex min-w-0 items-center gap-2 text-sm">
             <span className="flex items-center gap-1.5 text-white/45"><Server size={14} /> {current && t(`group.${current.group}`)}</span>
@@ -218,13 +219,13 @@ export function DashboardShell({ initialRange, guild, guilds, user, settings, er
         </header>
 
         <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 sm:px-8 lg:px-12">
-          {pills && <div className="mb-6 flex flex-wrap gap-1.5">
+          {pills && <div className="ap-scroll mb-6 flex gap-1.5 overflow-x-auto sm:flex-wrap">
             {pills.map(([id, text]) => <button key={id} aria-pressed={tab === id} onClick={() => select(id)}
-              className={cn("rounded-full px-4 py-2 text-sm transition", tab === id ? "bg-brand-500/25 text-brand-100" : "bg-white/[.04] text-white/60 hover:bg-white/10")}>{t(`pill.${id}`) === `pill.${id}` ? text : t(`pill.${id}`)}</button>)}
+              className={chip(tab === id)}>{t(`pill.${id}`) === `pill.${id}` ? text : t(`pill.${id}`)}</button>)}
           </div>}
           {!live ? (
-            <section className="rounded-2xl border border-white/[.06] bg-[#111014] p-8">
-              <h1 className="text-2xl font-semibold">{guild.name}</h1>
+            <section className={`${panel} p-8`}>
+              <h1 className={heading}>{guild.name}</h1>
               <p className="my-4 text-white/60">{error && serverMessage(error)}</p>
               <a className="text-brand-200 underline" href={`/dashboard/${guild.id}`}>{t("common.retry")}</a>
             </section>

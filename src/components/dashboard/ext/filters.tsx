@@ -42,7 +42,7 @@ export function ChatFilters({ guildId }: { guildId: string }) {
   if (!data) return <Loading error={error} retry={reload} />
   return <Page title={t("filters.title")} hint={t("filters.hint")}>
     <Card>
-      {data.filters.map(f => <details key={f.type} className="rounded-xl border border-white/[.06] p-4">
+      {data.filters.map(f => <details key={f.type} className="rounded-2xl border border-line bg-white/[.025] p-4">
         <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">{f.label}<span className={f.enabled ? "text-emerald-300" : "text-white/40"}>{t(f.enabled ? "filters.on" : "filters.off")}</span></summary>
         <div className="mt-4 space-y-4">
           <FilterForm filter={f} data={data} save={save} />

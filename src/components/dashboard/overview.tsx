@@ -9,6 +9,7 @@ import { useLocale, useMessages } from "@/components/site/locale"
 import { dashMessages } from "@/lib/i18n/areas/dashboard-core"
 import type { Guild, Identity } from "./account"
 import { loadActivity } from "@/lib/dashboard/activity"
+import { panel, skeleton } from "@/components/dashboard/styles"
 
 type Range = "day" | "week" | "month" | "year"
 type Totals = { messages: number; reactions: number; voiceHours: number; communicators: number }
@@ -58,7 +59,7 @@ function ChartTooltip({ active, payload, label, range }: { active?: boolean; pay
   const nf = useNumber()
   if (!active || !payload?.length || !label) return null
   return (
-    <div className="rounded-lg border border-white/10 bg-[#151418]/95 px-3 py-2 text-xs shadow-xl backdrop-blur">
+    <div className="rounded-2xl border border-line-strong bg-[#14111d] px-3 py-2 text-xs shadow-xl">
       <p className="mb-1 text-white/50">{formatLabel(label, range, locale)}</p>
       {payload.map(p => (
         <p key={p.dataKey} className="flex items-center gap-2">
@@ -72,7 +73,7 @@ function ChartTooltip({ active, payload, label, range }: { active?: boolean; pay
 }
 
 function Card({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("overflow-hidden rounded-2xl border border-white/[.06] bg-[#111014]", className)}>{children}</div>
+  return <div className={cn(panel, "min-w-0 overflow-hidden", className)}>{children}</div>
 }
 
 function Ring({ value }: { value: number }) {
@@ -141,7 +142,7 @@ function ChannelTable({ title, subtitle, unit, rows }: { title: string; subtitle
 }
 
 function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-2xl bg-white/[.04]", className)} />
+  return <div className={cn(skeleton, className)} />
 }
 
 export function Overview({ guild, user, initialRange }: { initialRange?: string; guild: Guild; user: Identity }) {
@@ -176,16 +177,16 @@ export function Overview({ guild, user, initialRange }: { initialRange?: string;
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="flex items-center gap-2 text-lg font-semibold">
+          <p className="ui-title flex items-center gap-2 font-display text-xl font-semibold md:text-2xl">
             {user.avatar && <Image alt="" width={22} height={22} className="rounded-full" src={`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`} />}
             {t("ov.hello", { name: user.global_name || user.username })}
           </p>
           <p className="mt-1 text-sm text-white/50">{t("ov.intro")} <b className="font-medium text-white">{guild.name}</b></p>
         </div>
-        <div className="flex rounded-lg border border-white/[.06] bg-[#111014] p-1 text-xs">
+        <div className="flex rounded-full border border-line bg-white/[.03] p-1 text-xs">
           {RANGES.map(r => (
-            <button key={r} aria-pressed={range === r} onClick={() => setRange(r)} className={cn("relative rounded-md px-3 py-1.5 transition-colors", range === r ? "text-white" : "text-white/50 hover:text-white")}>
-              {range === r && <motion.span layoutId="range-pill" className="absolute inset-0 rounded-md bg-brand-500/35" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+            <button key={r} aria-pressed={range === r} onClick={() => setRange(r)} className={cn("relative rounded-full px-3 py-1.5 transition-colors", range === r ? "text-white" : "text-white/50 hover:text-white")}>
+              {range === r && <motion.span layoutId="range-pill" className="absolute inset-0 rounded-full bg-brand-500/35" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
               <span className="relative">{t(`ov.range.${r}`)}</span>
             </button>
           ))}

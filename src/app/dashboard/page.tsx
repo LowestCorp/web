@@ -12,8 +12,8 @@ export default async function Servers({ searchParams }: { searchParams: Promise<
   if (!session) return <SignIn error={(await searchParams).error} />
   return <div className="mx-auto max-w-[1180px] px-5 pb-20">
     <AccountBar user={session.user} />
-    <div className="mb-8 mt-10 sm:mt-14">
-      <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl"><Msg k="servers.title" /></h1>
+    <div className="ui-rise mb-8 mt-10 sm:mt-14">
+      <h1 className="ui-title font-display text-4xl font-semibold tracking-[-0.03em] sm:text-5xl"><Msg k="servers.title" /></h1>
       <p className="mt-2 text-sm text-white/55"><Msg k="servers.lead" /></p>
     </div>
     <Suspense fallback={<ServerGrid guilds={session.guilds} installed={null} pending />}>

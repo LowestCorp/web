@@ -5,11 +5,13 @@ import { dashMessages } from "@/lib/i18n/areas/dashboard-core"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight, Loader2, Search } from "lucide-react"
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import { AnimatePresence, motion } from "framer-motion"
+import { Segmented, SpotCard } from "@/components/kit"
 import { useSite } from "@/components/site/settings"
 import { cn } from "@/lib/utils"
 import type { Guild } from "./account"
+import { btn, btnPrimary, empty } from "@/components/dashboard/styles"
 
 function inviteFor(id: string, invite: string) {
   try {
@@ -50,12 +52,7 @@ function Action({ href, invite, installed }: { href: string; invite: boolean; in
         aria-disabled={loading}
         aria-label={loading ? t("servers.opening") : undefined}
         onClick={e => { if (loading) { e.preventDefault(); return } if (!invite) setLoading(true) }}
-        className={cn(
-          "flex h-10 w-full items-center justify-center overflow-hidden rounded-full border text-[13.5px] font-medium transition-colors",
-          invite
-            ? "border-brand-400/25 bg-brand-500/10 text-brand-200 hover:bg-brand-500/20"
-            : "border-white/15 text-white hover:bg-white/[.06]",
-        )}
+        className={cn(invite ? btn : btnPrimary, "h-10 w-full overflow-hidden")}
       >
         <AnimatePresence mode="wait" initial={false}>
           {loading ? (
@@ -98,37 +95,26 @@ export function ServerGrid({ guilds, installed, pending = false }: { guilds: Gui
 
   return <>
     <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-      <div role="tablist" aria-label={t("servers.filter")} className="flex items-center rounded-full border border-white/[.08] p-1 text-[13px]">
-        {tabs.map(tab => (
-          <button key={tab.id} role="tab" aria-selected={filter === tab.id} onClick={() => setFilter(tab.id)}
-            className={cn("relative rounded-full px-4 py-1.5 transition-colors", filter === tab.id ? "text-white" : "text-white/55 hover:text-white")}>
-            {filter === tab.id && <motion.span layoutId="srv-filter" className="absolute inset-0 rounded-full bg-white/[.09]" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
-            <span className="relative">{tab.label} <span className="ml-1 text-white/40">{tab.count}</span></span>
-          </button>
-        ))}
-      </div>
-      <label className="flex w-full items-center gap-3 rounded-full border border-white/[.08] bg-white/[.02] px-4 py-2.5 text-sm focus-within:border-brand-400 sm:w-72">
+      <Segmented label={t("servers.filter")} value={filter} onChange={setFilter} className="w-full [&_button]:!px-2 sm:w-auto sm:[&_button]:!px-4"
+        options={tabs.map(tab => ({ value: tab.id, label: <>{tab.label} <span className="ml-1 text-white/40">{tab.count}</span></> }))} />
+      <label className="flex w-full items-center gap-3 rounded-full border border-line bg-white/[.035] px-4 py-2.5 text-sm transition-colors focus-within:border-brand-400 sm:w-72">
         <Search size={16} className="text-white/45" />
-        <input type="search" aria-label={t("servers.find")} placeholder={t("servers.find")} className="w-full bg-transparent outline-none placeholder:text-white/35" value={query} onChange={e => setQuery(e.target.value)} />
+        <input type="search" aria-label={t("servers.find")} placeholder={t("servers.find")} className="w-full min-w-0 bg-transparent outline-none placeholder:text-white/35" value={query} onChange={e => setQuery(e.target.value)} />
       </label>
     </div>
 
     {!installed && !pending && <p role="status" className="mb-5 text-sm text-amber-200">{t("servers.checkFailed")}</p>}
 
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {visible.map((g, i) => {
         const has = !!installed && active.has(g.id)
         const invite = !!installed && !has
         return (
-          <motion.article
+          <SpotCard
             key={g.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: Math.min(i, 10) * 0.03, duration: 0.3 }}
-            className={cn(
-              "flex flex-col items-center rounded-2xl border px-5 pb-5 pt-7 text-center transition-colors",
-              has ? "border-brand-400/25 bg-gradient-to-b from-brand-500/[.14] to-[#0f0e13] hover:border-brand-400/45" : "border-white/[.07] bg-[#0f0e13] hover:border-white/15",
-            )}
+            role="article"
+            className={cn("ap-in flex min-w-0 flex-col items-center px-5 pb-5 pt-7 text-center [--ui-radius:28px]", has && "!bg-gradient-to-b !from-[#241a45] !to-[#0e0b17]")}
+            style={{ "--delay": `${Math.min(i, 10) * 0.03}s` } as CSSProperties}
           >
             <Avatar guild={g} />
             <h2 className="mt-4 w-full truncate text-[15px] font-semibold" title={g.name}>{g.name}</h2>
@@ -136,12 +122,12 @@ export function ServerGrid({ guilds, installed, pending = false }: { guilds: Gui
             <div className="mt-5 w-full">
               <Action href={invite ? inviteFor(g.id, site.links.invite) : `/dashboard/${g.id}`} invite={invite} installed={!!installed} />
             </div>
-          </motion.article>
+          </SpotCard>
         )
       })}
     </div>
 
-    {!visible.length && <p className="mt-6 rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-white/60">
+    {!visible.length && <p className={`${empty} mt-6`}>
       {t(guilds.length ? "servers.noMatch" : "servers.needPermission")}
     </p>}
   </>

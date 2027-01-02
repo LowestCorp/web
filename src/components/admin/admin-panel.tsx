@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { motion } from "framer-motion"
+import { Segmented } from "@/components/kit"
 import { Check, KeyRound, Loader2, LogOut, Megaphone, Pencil, Server, Terminal, Trash2, TriangleAlert, Users, Wrench } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Announcement, compact, useLive } from "@/lib/site/live"
@@ -18,6 +18,7 @@ import {
   logoutAdmin,
   updateOutage,
 } from "@/app/admin/actions"
+import { btn, btnPrimary, card, empty as emptyState, field, heading, panel, tile } from "@/components/dashboard/styles"
 
 type Kind = Announcement["kind"]
 type Status = Announcement["status"]
@@ -41,11 +42,11 @@ function LiveStats() {
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       {items.map(i => (
-        <div key={i.label} className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
+        <div key={i.label} className={`${panel} p-4 sm:p-5`}>
           <p className="flex items-center gap-2 text-xs text-white/45">
             <i.icon className="h-3.5 w-3.5 text-brand-300" /> {i.label}
             <span className="ml-auto flex items-center gap-1 text-[10px] text-emerald-300">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> live
+              <span className="ui-loop h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> live
             </span>
           </p>
           <p className="mt-2 font-display text-3xl font-semibold tabular-nums">{i.value !== undefined ? <Counter value={i.value} /> : "—"}</p>
@@ -101,11 +102,12 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
 
   if (!authed) {
     return (
-      <div className="mx-auto max-w-sm px-5 py-24">
-        <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-brand-200">
+      <div className="mx-auto max-w-md px-5 py-16">
+        <div className={`${card} ap-in`}>
+        <span className="ui-hairline grid h-11 w-11 place-items-center rounded-xl bg-brand-500/15 text-brand-200">
           <KeyRound className="h-5 w-5" />
         </span>
-        <h1 className="mt-5 font-display text-3xl font-semibold">Admin</h1>
+        <h1 className={`${heading} mt-5`}>Admin</h1>
         <p className="mt-2 text-sm text-white/60">Enter the website administrator password. Keep your bot API key private.</p>
         <form
           onSubmit={e => {
@@ -120,18 +122,18 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
             onChange={e => setCandidate(e.target.value)}
             placeholder="Password"
             autoComplete="current-password"
-            className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-sm outline-none focus:border-brand-400/50"
+            className={field}
           />
-          <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-500 py-2.5 text-sm font-medium hover:bg-brand-400 disabled:opacity-60">
+          <button disabled={busy} className={`${btnPrimary} !min-h-11 w-full`}>
             {busy && <Loader2 className="h-4 w-4 animate-spin" />} Sign in
           </button>
-          {msg && !msg.ok && <p className="text-sm text-rose-300">{msg.text}</p>}
+          {msg && !msg.ok && <p role="alert" className="text-sm text-rose-300">{msg.text}</p>}
         </form>
+        </div>
       </div>
     )
   }
 
-  const field = "w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-400/50"
   const hasStatus = form.kind === "incident" || form.kind === "maintenance"
 
   const submit = async () => {
@@ -187,34 +189,23 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-5 pb-10 pt-12">
-      <div className="flex items-end justify-between">
+    <div className="mx-auto max-w-5xl px-5 pb-16 pt-10 md:pt-16">
+      <div className="ui-rise flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl font-semibold tracking-tight">Admin</h1>
+          <h1 className="ui-title font-display text-4xl font-semibold tracking-[-0.03em] md:text-5xl">Admin</h1>
           <p className="mt-2 text-sm text-white/50">
             {tab === "posts" ? "Publish to the site banner and changelog. Stats update in real time." : "Change the logo, texts and links of lowest.pro."}
           </p>
         </div>
-        <button onClick={signOut} className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
+        <button onClick={signOut} className={btn}>
           <LogOut className="h-4 w-4" /> Sign out
         </button>
       </div>
 
       <div className="mt-8"><LiveStats /></div>
 
-      <div role="tablist" className="mt-8 inline-flex gap-1 rounded-full border border-white/[0.07] bg-white/[0.02] p-1">
-        {( [["posts", "Announcements"], ["site", "Site"]] as const).map(([id, label]) => (
-          <button
-            key={id}
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => setTab(id)}
-            className={cn("rounded-full px-4 py-1.5 text-sm transition", tab === id ? "bg-white/[0.09] text-white" : "text-white/50 hover:text-white")}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <Segmented label="Section" value={tab} onChange={setTab} className="mt-8"
+        options={[{ value: "posts", label: "Announcements" }, { value: "site", label: "Site" }]} />
 
       {tab === "site" && <div className="mt-6"><SiteEditor /></div>}
 
@@ -222,7 +213,7 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
         <>
           <div className="mt-6">
             <p className="mb-2 text-xs text-white/45">Banner preview</p>
-            <div className="overflow-hidden rounded-xl border border-white/[0.07]">
+            <div className="overflow-hidden rounded-2xl border border-line">
               <BannerView
                 preview
                 banner={{
@@ -239,15 +230,15 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
           </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.1fr]">
-            <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5">
+            <div className={`${panel} min-w-0 p-5 sm:p-6`}>
               <p className="text-sm font-semibold">{editing ? "Edit" : "New"} post</p>
-              <div className="mt-4 grid grid-cols-4 gap-1.5">
+              <div className="mt-4 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                 {KINDS.map(k => (
                   <button
                     key={k.id}
                     onClick={() => setForm(f => ({ ...f, kind: k.id }))}
                     className={cn(
-                      "flex flex-col items-center gap-1 rounded-xl border px-2 py-2.5 text-[11.5px] transition",
+                      "flex flex-col items-center gap-1 rounded-2xl border px-2 py-2.5 text-[11.5px] transition",
                       form.kind === k.id ? "border-brand-400/60 bg-brand-500/15 text-white" : "border-white/[0.07] text-white/50 hover:text-white",
                     )}
                   >
@@ -303,33 +294,33 @@ export function AdminPanel({ authed: initialAuthed, initialItems }: { authed: bo
                 </label>
                 <input className={field} placeholder="Button text (default: Learn more)" maxLength={40} value={form.buttonText} onChange={e => setForm(f => ({ ...f, buttonText: e.target.value }))} />
                 <input className={field} placeholder="Link (optional) /commands or https://…" value={form.link} onChange={e => setForm(f => ({ ...f, link: e.target.value }))} />
-                <label className="flex cursor-pointer items-center justify-between rounded-xl border border-white/[0.07] px-3.5 py-2.5 text-sm">
+                <label className={`${tile} flex cursor-pointer items-center justify-between px-3.5 py-2.5 text-sm`}>
                   Show as site banner
                   <button type="button" onClick={() => setForm(f => ({ ...f, banner: !f.banner }))} className={cn("relative h-5 w-9 rounded-full transition", form.banner ? "bg-brand-500" : "bg-white/15")}>
-                    <motion.span layout className={cn("absolute top-0.5 h-4 w-4 rounded-full bg-white", form.banner ? "right-0.5" : "left-0.5")} />
+                    <span className={cn("absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform duration-200", form.banner && "translate-x-4")} />
                   </button>
                 </label>
                 <div className="flex gap-2">
                   <button
                     onClick={submit}
                     disabled={busy}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-500 py-2.5 text-sm font-medium hover:bg-brand-400 disabled:opacity-60"
+                    className={`${btnPrimary} !min-h-11 flex-1`}
                   >
                     {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                     {editing ? "Save changes" : "Publish"}
                   </button>
                   {editing && (
-                    <button onClick={() => { setEditing(null); setForm(empty) }} className="rounded-xl border border-white/10 px-4 text-sm text-white/60">Cancel</button>
+                    <button onClick={() => { setEditing(null); setForm(empty) }} className={`${btn} !min-h-11`}>Cancel</button>
                   )}
                 </div>
                 {msg && <p className={cn("text-sm", msg.ok ? "text-emerald-300" : "text-rose-300")}>{msg.text}</p>}
               </div>
             </div>
 
-            <div className="space-y-3">
-              {!items.length && <p className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm text-white/40">Nothing published yet.</p>}
+            <div className="min-w-0 space-y-3">
+              {!items.length && <p className={emptyState}>Nothing published yet.</p>}
               {items.map(a => (
-                <div key={a.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
+                <div key={a.id} className={`${panel} p-4 sm:p-5`}>
                   <div className="flex items-start gap-2">
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{a.title}</p>

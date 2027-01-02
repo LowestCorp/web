@@ -2,12 +2,13 @@
 
 import { urls } from "@/lib/site/env"
 import { useEffect, useState } from "react"
-import { AnimatePresence, motion } from "framer-motion"
+import { PageHeader, Reveal, SpotCard } from "@/components/kit"
 import { ArrowUpRight, Check, ChevronDown, Copy, Loader2, Play, Server, SignalHigh, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useLocale } from "@/components/site/locale"
 import { Counter } from "@/components/home/counter"
 import { compact, useStatus } from "@/lib/site/live"
+import { btn } from "@/components/dashboard/styles"
 
 const BASE = urls.api
 
@@ -58,24 +59,19 @@ function Endpoint({ path, about, live, t, delay }: { path: string; about: string
     setTimeout(() => setCopied(false), 1500)
   }
 
-  const button = "inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-semibold text-white/75 transition hover:border-brand-200/40 hover:text-white"
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.45 }}
-      className="rounded-[20px] border border-white/[0.07] bg-white/[0.025] p-5 transition hover:border-brand-200/20"
-    >
+    <Reveal delay={delay}>
+    <SpotCard className="p-5 [--ui-radius:28px] sm:p-6">
       <div className="flex flex-wrap items-center gap-3">
         <span className="rounded-md bg-brand-500/20 px-2 py-1 font-mono text-[11px] font-bold text-brand-100">GET</span>
         <code className="min-w-0 break-all font-mono text-sm text-white">{path}</code>
         <span className="ml-auto flex gap-2">
-          <button type="button" onClick={copy} className={button}>
+          <button type="button" onClick={copy} className={btn}>
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}{copied ? t.copied : t.copy}
           </button>
           {live && (
-            <button type="button" onClick={run} disabled={busy} className={button}>
+            <button type="button" onClick={run} disabled={busy} className={btn}>
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}{result ? t.again : t.run}
             </button>
           )}
@@ -90,21 +86,15 @@ function Endpoint({ path, about, live, t, delay }: { path: string; about: string
             <span className={result.code === 200 ? "text-emerald-300" : "text-rose-300"}>{result.code || "—"}</span>
             <span>{result.ms} ms</span>
           </button>
-          <AnimatePresence initial={false}>
-            {open && (
-              <motion.pre
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                className="overflow-hidden"
-              >
-                <code className="mt-3 block max-h-72 overflow-auto rounded-xl border border-white/[0.06] bg-[#0a0810] p-4 font-mono text-xs leading-relaxed text-brand-100/90">{result.body}</code>
-              </motion.pre>
-            )}
-          </AnimatePresence>
+          <div className="ui-collapse" data-open={open ? "" : undefined}>
+            <pre>
+              <code className="mt-3 block max-h-72 overflow-auto rounded-2xl border border-line bg-[#0a0810] p-4 font-mono text-xs leading-relaxed text-brand-100/90">{result.body}</code>
+            </pre>
+          </div>
         </>
       )}
-    </motion.article>
+    </SpotCard>
+    </Reveal>
   )
 }
 
@@ -112,7 +102,7 @@ export function ApiHome() {
   const t = text[useLocale() === "es" ? "es" : "en"]
   const { data, error } = useStatus()
   const ok = data && data.operational && data.shardsOnline === data.totalShards
-  const link = "inline-flex items-center gap-1 text-white/55 transition hover:text-white"
+  const link = btn
   // The menu and footer links belong to lowest.pro, not to the API's address.
   useEffect(() => {
     if (!location.hostname.startsWith("api.")) return
@@ -133,40 +123,38 @@ export function ApiHome() {
   ]
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-5 pb-20">
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="pt-16 text-center">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-white/70">
-          <span className={cn("h-2 w-2 rounded-full", ok ? "bg-emerald-400" : error && !data ? "bg-rose-500" : "bg-amber-300", "animate-pulse")} />
-          {data ? (ok ? t.online : t.partial) : error ? t.offline : t.checking}
-        </span>
-        <h1 className="mt-5 font-display text-4xl font-semibold md:text-6xl">{t.title}</h1>
-        <p className="mx-auto mt-4 max-w-md text-white/50">{t.lead}</p>
-      </motion.div>
+    <div className="pb-20">
+      <PageHeader center title={t.title} lead={t.lead}>
+        <p className="mt-5 flex justify-center">
+          <span className="ui-hairline inline-flex items-center gap-2 rounded-full bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-white/70">
+            <span className={cn("ui-loop h-2 w-2 animate-pulse rounded-full", ok ? "bg-emerald-400" : error && !data ? "bg-rose-500" : "bg-amber-300")} />
+            {data ? (ok ? t.online : t.partial) : error ? t.offline : t.checking}
+          </span>
+        </p>
+      </PageHeader>
+      <div className="mx-auto w-full max-w-3xl px-5">
 
-      <div className="mt-10 grid gap-3 sm:grid-cols-3">
+      <div className="mt-2 grid gap-3 sm:grid-cols-3">
         {stats.map(({ icon: Icon, label, value, show }, i) => (
-          <motion.div
-            key={label}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 + i * 0.07 }}
-            className="rounded-[20px] border border-white/[0.07] bg-[radial-gradient(90%_90%_at_95%_0%,rgba(155,127,224,0.13),transparent_70%)] bg-white/[0.02] p-5"
-          >
+          <Reveal key={label} delay={i * 0.07}>
+          <SpotCard className="h-full p-5 [--ui-radius:28px]">
             <p className="flex items-center gap-2 text-xs text-white/45"><Icon className="h-4 w-4 text-brand-200" />{label}</p>
             <p className="mt-1 font-display text-2xl font-semibold tabular-nums">{value === undefined ? "—" : show(value)}</p>
-          </motion.div>
+          </SpotCard>
+          </Reveal>
         ))}
       </div>
 
-      <h2 className="mt-12 font-display text-xl font-semibold">{t.endpoints}</h2>
+      <h2 className="ui-title mt-12 font-display text-2xl font-semibold tracking-tight">{t.endpoints}</h2>
       <p className="mt-1 font-mono text-xs text-white/35">{BASE}</p>
       <div className="mt-4 grid gap-3">
         <Endpoint path="/" about={t.root} live t={t} delay={0.25} />
         <Endpoint path="/status" about={t.status} live t={t} delay={0.32} />
       </div>
-      <p className="mt-6 text-center text-sm">
+      <p className="mt-8 flex justify-center">
         <a className={link} href={urls.transcripts}>{t.mine}<ArrowUpRight className="h-3.5 w-3.5" /></a>
       </p>
+      </div>
     </div>
   )
 }

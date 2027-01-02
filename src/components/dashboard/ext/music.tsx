@@ -88,7 +88,7 @@ function Slots({ data, save }: { data: Data; save: (c: unknown) => Promise<strin
   })
   const set = (slot: string, p: Partial<{ channelId: string | null; textChannelId: string | null }>) => s.set(x => ({ ...x, [slot]: { ...x[slot], ...p } }))
   return <Form title={t("music.slots")} hint={t("music.slotsHint")} state={s}>
-    {data.bots.map(b => <div key={b.slot} className="space-y-3 rounded-xl border border-white/[.06] p-4">
+    {data.bots.map(b => <div key={b.slot} className="space-y-3 rounded-2xl border border-line bg-white/[.025] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-medium">{b.name}</p>
         <div className="flex flex-wrap items-center gap-2">

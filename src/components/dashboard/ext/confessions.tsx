@@ -73,7 +73,7 @@ function Blocks({ data, act }: { data: Data; act: Act }) {
   return <Card title={t("confess.blocked")} hint={t("confess.blockedHint")}>
     {!data.canBlock && <Notice tone="warn">{t("confess.noBlockPermission")}</Notice>}
     {rows.length === 0 && <p className="text-sm text-white/50">{t("confess.nobody")}</p>}
-    {rows.map(r => <div key={r.key} className="flex items-center justify-between gap-3 rounded-xl border border-white/[.06] p-3 text-sm">
+    {rows.map(r => <div key={r.key} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white/[.025] p-3 text-sm">
       <span className="min-w-0 break-words">{r.label}{r.until && <span className="text-white/45"> · {format(t("confess.until"), { date: ago(r.until, locale) })}</span>}</span>
       {data.canBlock && <ActionButton run={() => act("unblock", r.body)}>{t("confess.unblock")}</ActionButton>}
     </div>)}

@@ -7,12 +7,12 @@ import { site as staticSite } from "@/lib/site/config"
 import { DEFAULT_SETTINGS, SiteSettings } from "@/lib/site/settings"
 import { Fancy, Logo } from "@/components/site/settings"
 import { getSiteSettings, saveSiteSettings } from "@/app/admin/actions"
+import { btn, btnPrimary, field, panel } from "@/components/dashboard/styles"
 
-const field = "w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-400/50"
 
 function Section({ icon: Icon, title, hint, children }: { icon: typeof Type; title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5">
+    <section className={`${panel} p-5 sm:p-6`}>
       <div className="mb-4 flex items-center gap-2.5">
         <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/[0.05] text-brand-200">
           <Icon className="h-4 w-4" />
@@ -111,7 +111,7 @@ export function SiteEditor() {
                   key={o.id}
                   onClick={() => set("logo", { source: o.id })}
                   className={cn(
-                    "flex flex-col items-center gap-2.5 rounded-xl border p-3 text-center transition",
+                    "flex flex-col items-center gap-2.5 rounded-2xl border p-3 text-center transition",
                     form.logo.source === o.id ? "border-brand-400/60 bg-brand-500/10" : "border-white/[0.07] hover:border-white/15",
                   )}
                 >
@@ -195,7 +195,7 @@ export function SiteEditor() {
       </div>
 
       <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-        <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0b0a10]">
+        <div className={`${panel} overflow-hidden`}>
           <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-3">
             <Logo size={26} settings={preview} />
             <span className="font-display text-[15px] font-semibold">{form.name || "lowest"}</span>
@@ -218,7 +218,7 @@ export function SiteEditor() {
           <button
             onClick={save}
             disabled={busy || !dirty}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-500 py-2.5 text-sm font-medium hover:bg-brand-400 disabled:opacity-50"
+            className={`${btnPrimary} !min-h-11 flex-1`}
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
             Save changes
@@ -227,7 +227,7 @@ export function SiteEditor() {
             title="Undo changes"
             disabled={!dirty}
             onClick={() => saved && setForm(saved)}
-            className="grid w-11 place-items-center rounded-xl border border-white/10 text-white/60 hover:text-white disabled:opacity-40"
+            className={`${btn} !min-h-11 !w-11 !px-0`}
           >
             <RotateCcw className="h-4 w-4" />
           </button>

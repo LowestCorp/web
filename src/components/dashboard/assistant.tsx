@@ -14,6 +14,7 @@ import { useServerMessage } from "./msg"
 import { cn } from "@/lib/utils"
 import type { Guild } from "./account"
 import type { Modules, Settings } from "./settings-panel"
+import { btnPrimary, panel } from "@/components/dashboard/styles"
 
 type Status = "pending" | "applying" | "applied" | "discarded" | "error"
 type Item = { change: Change; status: Status; error?: string }
@@ -91,14 +92,14 @@ export function Assistant({ guild, settings, onSaved }: {
         <p className="mt-1 text-sm text-white/45">{t("asst.lead")}</p>
       </div>
 
-      <div className="flex-1 space-y-4 overflow-y-auto rounded-2xl border border-white/[.06] bg-[#111014] p-4 sm:p-6" aria-live="polite">
+      <div className={`${panel} flex-1 space-y-4 overflow-y-auto p-4 sm:p-6`} aria-live="polite">
         {messages.map(m => (
           <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}
             className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
             <div className={cn("max-w-[88%] space-y-3 text-sm leading-6", m.role === "user" ? "rounded-2xl rounded-br-md bg-brand-500 px-4 py-2.5 text-white" : "text-white/85")}>
               {(m.id === 0 || m.text) && <p className="whitespace-pre-line">{m.id === 0 ? ta("greeting") : m.text}</p>}
               {m.items?.map(({ change, status, error }) => (
-                <div key={change.id} className="rounded-xl border border-white/[.08] bg-[#0b0911] p-4">
+                <div key={change.id} className="rounded-2xl border border-line bg-white/[.03] p-4">
                   <p className="text-sm font-medium">{change.title}</p>
                   <ul className="mt-2 space-y-1 text-xs text-white/60">
                     {change.lines.map(l => <li key={l} className="break-words">• {l}</li>)}
@@ -107,7 +108,7 @@ export function Assistant({ guild, settings, onSaved }: {
                   <div className="mt-3 flex items-center gap-2">
                     {(status === "pending" || status === "error" || status === "applying") && <>
                       <button onClick={() => approve(m.id, change)} disabled={status === "applying"}
-                        className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-black transition hover:bg-white/85 disabled:opacity-60">
+                        className={btnPrimary}>
                         {status === "applying" ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}{status === "error" ? t("asst.tryAgain") : t("asst.approve")}
                       </button>
                       <button onClick={() => patchItem(m.id, change.id, { status: "discarded", error: undefined })} disabled={status === "applying"}
@@ -141,7 +142,7 @@ export function Assistant({ guild, settings, onSaved }: {
             ))}
           </div>
         )}
-        <form onSubmit={e => { e.preventDefault(); send(text) }} className="flex items-center gap-2 rounded-2xl border border-white/10 bg-[#111014] p-2 pl-4 focus-within:border-brand-400">
+        <form onSubmit={e => { e.preventDefault(); send(text) }} className="flex items-center gap-2 rounded-full border border-line-strong bg-surface-raised p-2 pl-5 focus-within:border-brand-400">
           <input value={text} onChange={e => setText(e.target.value)} maxLength={500} placeholder={t("asst.placeholder")} aria-label={t("asst.inputLabel")}
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-white/35" />
           <button disabled={!text.trim() || thinking} aria-label={t("asst.send")} className="grid h-9 w-9 place-items-center rounded-xl bg-white text-black transition hover:bg-white/85 disabled:opacity-30">

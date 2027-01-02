@@ -24,7 +24,7 @@ export function DiscordButton({ href, children }: { href: string; children: Reac
           if (loading) e.preventDefault()
           else if (!e.ctrlKey && !e.metaKey && !e.shiftKey) setLoading(true)
         }}
-        className="flex h-12 w-full items-center justify-center overflow-hidden rounded-full bg-brand-500 text-sm font-semibold shadow-lg shadow-brand-500/20 transition hover:bg-brand-600"
+        className="ui-btn ui-btn-primary w-full overflow-hidden"
       >
         <AnimatePresence mode="wait" initial={false}>
           {loading ? (

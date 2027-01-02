@@ -90,7 +90,7 @@ function Messages({ data, act }: { data: Data; act: (action: string, body?: unkn
   const [message, setMessage] = useState("")
   return <Card title={t("levels.messages")} hint={t("levels.messagesHint")}>
     {data.levelMessages.length === 0 && <p className="text-sm text-white/50">{t("levels.empty")}</p>}
-    {data.levelMessages.map(m => <div key={`${m.voice}:${m.level}`} className="flex items-start justify-between gap-3 rounded-xl border border-white/[.06] p-3 text-sm">
+    {data.levelMessages.map(m => <div key={`${m.voice}:${m.level}`} className="flex items-start justify-between gap-3 rounded-2xl border border-line bg-white/[.025] p-3 text-sm">
       <div className="min-w-0"><p className="font-medium">{t("levels.level")} {m.level} · {t(m.voice ? "levels.voice" : "levels.chat")}</p><p className="line-clamp-2 whitespace-pre-wrap break-words text-white/60">{m.message}</p></div>
       <div className="flex gap-2">
         <button type="button" className={btn} onClick={() => { setLevel(m.level); setKind(m.voice ? "voice" : "chat"); setMessage(m.message) }}>{t("levels.edit")}</button>

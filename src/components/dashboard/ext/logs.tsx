@@ -25,7 +25,7 @@ export function Logs({ guildId }: { guildId: string }) {
   return <Page title={t("logs.title")} hint={t("logs.hint")}>
     <Card title={t("logs.groups", { n: data.groups.length, max: data.maxGroups })}>
       {data.groups.length === 0 && <p className="text-sm text-white/50">{t("logs.empty")}</p>}
-      {data.groups.map(g => <details key={g.id} className="rounded-xl border border-white/[.06] p-4">
+      {data.groups.map(g => <details key={g.id} className="rounded-2xl border border-line bg-white/[.025] p-4">
         <summary className="cursor-pointer text-sm font-medium">{g.name} · # {data.destinations.find(c => c.id === g.channelId)?.name ?? g.channelId} · {t("logs.count", { n: g.events.length })}</summary>
         <div className="mt-4 space-y-4">
           <GroupForm group={g} data={data} act={act} />

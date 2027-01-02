@@ -13,9 +13,9 @@ import { useLocale, useMessages } from "@/components/site/locale"
 import { dashMessages } from "@/lib/i18n/areas/dashboard-core"
 import { useServerMessage } from "./msg"
 import type { Guild } from "./account"
+import { btnPrimary, field, panel, skeleton } from "@/components/dashboard/styles"
 
-const card = "rounded-2xl border border-white/[.06] bg-[#111014] p-5 sm:p-6"
-const field = "w-full rounded-xl border border-white/10 bg-[#0b0911] p-3 text-sm outline-none transition focus:border-brand-400 disabled:opacity-50"
+const card = `${panel} p-5 sm:p-6`
 const BASE = `${urls.site}/api/v1`
 
 function useAgo() {
@@ -104,7 +104,7 @@ export function Developer({ guild }: { guild: Guild }) {
   }
 
   if (error && !state) return <p role="alert" className="rounded-xl bg-rose-400/10 p-4 text-sm text-rose-200">{serverMessage(error)}</p>
-  if (!state) return <div className="grid gap-4"><div className="h-28 animate-pulse rounded-2xl bg-white/[.04]" /><div className="h-64 animate-pulse rounded-2xl bg-white/[.04]" /></div>
+  if (!state) return <div className="grid gap-4"><div className={`${skeleton} h-28`} /><div className={`${skeleton} h-64`} /></div>
 
   const { limits } = state
   return (
@@ -160,7 +160,7 @@ export function Developer({ guild }: { guild: Guild }) {
             ))}
           </div>
           <button disabled={busy === "key" || !name.trim() || !scopes.length || state.keys.length >= limits.keys}
-            className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-white/85 disabled:opacity-40">
+            className={btnPrimary}>
             {busy === "key" ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}{t("dev.createKey")}
           </button>
         </form>
@@ -173,7 +173,7 @@ export function Developer({ guild }: { guild: Guild }) {
         <ul className="mt-4 space-y-2">
           {!state.webhooks.length && <li className="py-6 text-center text-xs text-white/40">{t("dev.noWebhooks")}</li>}
           {state.webhooks.map(h => (
-            <li key={h.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-white/[.06] bg-[#0b0911] p-3">
+            <li key={h.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white/[.025] p-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-mono text-xs">{h.url}</p>
                 <p className="mt-1 text-[11px] text-white/45">{h.events.join(", ")} · {t("dev.lastDelivery", { when: ago(h.lastDeliveryAt) })}{h.lastStatus ? ` (${h.lastStatus})` : ""}</p>
@@ -200,7 +200,7 @@ export function Developer({ guild }: { guild: Guild }) {
             ))}
           </div>
           <button disabled={busy === "hook" || !url.trim() || !events.length || state.webhooks.length >= limits.webhooks}
-            className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-white/85 disabled:opacity-40">
+            className={btnPrimary}>
             {busy === "hook" ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}{t("dev.addWebhook")}
           </button>
         </form>

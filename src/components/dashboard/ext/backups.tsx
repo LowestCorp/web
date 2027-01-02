@@ -49,7 +49,7 @@ function BackupRow({ backup: b, owner, act }: { backup: Backup; owner: boolean; 
   const [renaming, setRenaming] = useState(false)
   const [label, setLabel] = useState(b.label)
   const details = [ago(b.createdAt, locale), b.stats ? t("backups.stats", b.stats) : t("backups.config"), b.auto && t("backups.auto"), b.sticky && t("backups.sticky")]
-  return <div className="space-y-3 rounded-xl border border-white/[.06] p-3">
+  return <div className="space-y-3 rounded-2xl border border-line bg-white/[.025] p-3">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0"><p className="truncate font-mono text-sm">{b.label}</p><p className="text-xs text-white/45">{details.filter(Boolean).join(" · ")}</p></div>
       <div className="flex flex-wrap gap-2">

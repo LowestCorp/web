@@ -7,6 +7,7 @@ import { loadSystemMessages, saveSystemMessage, type SystemMessageChange, type S
 import type { Modules, Settings, SystemMessage, SystemMessages } from "./settings-panel"
 import { useServerMessage } from "./msg"
 import { ChannelSelect, Field, Row, Switch } from "./ext/ui"
+import { btnPrimary, card, field, tile } from "@/components/dashboard/styles"
 
 export type MessageKind = "welcome" | "goodbye" | "boost"
 
@@ -15,9 +16,8 @@ const VARIABLES: Record<MessageKind, string> = {
   goodbye: "{user.mention}, {user.name}, {guild.name}, {guild.count}",
   boost: "{user.mention}, {boost.count}, {boost.time_word}, {guild.name}, {guild.boost_count}, {guild.boost_tier}",
 }
-const input = "w-full rounded-xl border border-white/10 bg-[#0b0911] p-3 text-sm outline-none transition focus:border-brand-400 disabled:opacity-50"
-const card = "rounded-2xl border border-white/[.06] bg-[#111014] p-5 sm:p-7"
-const primary = "flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-white/85 disabled:opacity-40"
+const input = field
+const primary = btnPrimary
 const quiet = "flex items-center gap-1.5 text-sm text-white/60 hover:text-white disabled:opacity-40"
 
 type Draft = Omit<SystemMessage, "channelId" | "channelName"> & { channelId: string | null; replaces?: string }
@@ -87,7 +87,7 @@ export function SystemMessagesEditor({ guildId, kind, channels, initial, onModul
         onClick={() => open({ channelId: null, message: "", selfDestruct: 0, pingable: false })}><Plus size={16} />{t("sm.add")}</button>
     </div>
     {!items.length && !draft && <p className="text-sm text-white/45">{t("sm.empty")}</p>}
-    {items.map(m => <div key={m.channelId} className="rounded-xl border border-white/10 p-4">
+    {items.map(m => <div key={m.channelId} className={`${tile} p-4`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium">{name(m)}</p>

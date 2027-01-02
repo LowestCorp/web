@@ -35,7 +35,7 @@ export function Security({ guildId }: { guildId: string }) {
     <Trusted data={data} act={act} />
     <Card title={t("sec.quarantine", { n: data.quarantine.length })} hint={t("sec.quarantineHint")}>
       {data.quarantine.length === 0 && <p className="text-sm text-white/50">{t("sec.nobody")}</p>}
-      {data.quarantine.map(q => <div key={q.userId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[.06] p-3">
+      {data.quarantine.map(q => <div key={q.userId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white/[.025] p-3">
         <div className="min-w-0"><p className="font-mono text-sm">{q.userId}</p><p className="truncate text-xs text-white/45">{q.reason || t("sec.noReason")} · {t("sec.rolesSaved", { n: q.roles })} · {ago(q.at, locale)}</p></div>
         <ActionButton confirm={t("sec.releaseConfirm")} run={() => act("release", { userId: q.userId })}>{t("sec.release")}</ActionButton>
       </div>)}
@@ -72,7 +72,7 @@ function Trusted({ data, act }: { data: Data; act: ActFn }) {
   const errorText = useErrorText()
   return <Card title={t("sec.trusted", { n: data.trusted.length })} hint={t("sec.trustedHint")}>
     {!data.canManageTrust && <Notice>{t("sec.trustedOnly")}</Notice>}
-    {data.trusted.map(u => <div key={u} className="flex items-center justify-between gap-3 rounded-xl border border-white/[.06] p-3">
+    {data.trusted.map(u => <div key={u} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white/[.025] p-3">
       <span className="font-mono text-sm">{u}</span>
       {data.canManageTrust && <ActionButton danger icon="delete" run={() => act("trustRemove", { userId: u })}>{t("remove")}</ActionButton>}
     </div>)}
@@ -122,7 +122,7 @@ function Topics({ data, save }: { data: Data; save: SaveFn }) {
   const set = (i: number, p: Partial<(typeof flat)[number]>) => s.set(x => x.map((y, j) => (j === i ? { ...y, ...p } : y)))
   return <Form title={t("tickets.topics")} hint={t("tickets.topicsHint")} state={s}>
     {s.draft.length === 0 && <p className="text-sm text-white/50">{t("tickets.noPanels")}</p>}
-    {s.draft.map((topic, i) => <div key={`${topic.panelId}:${topic.optionId}`} className="grid gap-3 rounded-xl border border-white/[.06] p-4 sm:grid-cols-[1fr_1fr_5rem]">
+    {s.draft.map((topic, i) => <div key={`${topic.panelId}:${topic.optionId}`} className="grid gap-3 rounded-2xl border border-line bg-white/[.025] p-4 sm:grid-cols-[1fr_1fr_5rem]">
       <p className="text-xs text-white/45 sm:col-span-3">{t("tickets.panel", { name: topic.panel })}</p>
       <Field label={t("name")}><Text value={topic.label} max={80} onChange={label => set(i, { label })} /></Field>
       <Field label={t("description")}><Text value={topic.description ?? ""} max={100} onChange={description => set(i, { description })} /></Field>
@@ -138,7 +138,7 @@ function Priorities({ data, act }: { data: Data; act: ActFn }) {
   const errorText = useErrorText()
   return <Card title={t("tickets.priorities")} hint={t("tickets.prioritiesHint")}>
     {data.priorities.length === 0 && <p className="text-sm text-white/50">{t("tickets.noPriorities")}</p>}
-    {data.priorities.map(p => <div key={p.channelId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[.06] p-3">
+    {data.priorities.map(p => <div key={p.channelId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white/[.025] p-3">
       <div><p className="text-sm"># {nameOf(data.meta.all, p.channelId)}</p><p className="text-xs text-white/45">{ago(p.updatedAt, locale)}</p></div>
       <div className="w-40"><Select value={p.priority} onChange={async priority => setMsg(await act("ticketPriority", { channelId: p.channelId, priority }))} options={data.priorityLevels.map(l => ({ id: l, label: ["low", "normal", "high", "urgent"].includes(l) ? t(`priority.${l}` as ExtKey) : l }))} /></div>
     </div>)}

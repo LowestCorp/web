@@ -81,7 +81,7 @@ function AccessRules({ data, save }: { data: Data; save: SaveFn }) {
   return <Form title={t("rules.title")} hint={t("rules.hint")} state={s}>
     <datalist id="cmd-list">{data.commands.map(c => <option key={c} value={c} />)}</datalist>
     {s.draft.length === 0 && <p className="text-sm text-white/50">{t("rules.empty")}</p>}
-    {s.draft.map((r, i) => <details key={i} className="rounded-xl border border-white/[.06] p-4">
+    {s.draft.map((r, i) => <details key={i} className="rounded-2xl border border-line bg-white/[.025] p-4">
       <summary className="cursor-pointer text-sm font-medium">{t(r.kind === "module" ? "rules.module" : "rules.command")} · {r.target || t("rules.new")}{r.disabled ? t("rules.disabled") : ""}</summary>
       <div className="mt-4 space-y-4">
         <div className="grid min-w-0 gap-4">
@@ -133,7 +133,7 @@ function Disabled({ data, save }: { data: Data; save: SaveFn }) {
   const tc = useMessages(extMessages)
   const s = useDraft(data.settings.disabled, v => save({ disabled: v }))
   return <Form title={t("disabled.title")} hint={t("disabled.hint")} state={s}>
-    {s.draft.map((d, i) => <div key={i} className="space-y-3 rounded-xl border border-white/[.06] p-4">
+    {s.draft.map((d, i) => <div key={i} className="space-y-3 rounded-2xl border border-line bg-white/[.025] p-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-48 flex-1"><ChannelSelect channels={data.meta.all} value={d.channelId || null} onChange={channelId => s.set(x => patchAt(x, i, { channelId: channelId ?? "" }))} prefix="" /></div>
         <label className="flex items-center gap-2 text-sm"><Switch label={t("disabled.all")} checked={d.all} onChange={all => s.set(x => patchAt(x, i, { all }))} />{t("disabled.all")}</label>
@@ -166,7 +166,7 @@ function Sticky({ data, act }: { data: Data; act: ActFn }) {
   const tc = useMessages(extMessages)
   const errorText = useErrorText()
   return <Card title={t("sticky.card", { n: data.sticky.length })} hint={t("sticky.hint")}>
-    {data.sticky.map(s => <div key={s.channelId} className="flex items-start justify-between gap-3 rounded-xl border border-white/[.06] p-3">
+    {data.sticky.map(s => <div key={s.channelId} className="flex items-start justify-between gap-3 rounded-2xl border border-line bg-white/[.025] p-3">
       <div className="min-w-0"><p className="text-sm font-medium"># {nameOf(data.meta.all, s.channelId)}</p><p className="whitespace-pre-wrap break-words text-sm text-white/60">{s.text}</p></div>
       <ActionButton danger icon="delete" run={() => act("stickyRemove", { channelId: s.channelId })}>{tc("remove")}</ActionButton>
     </div>)}
@@ -219,7 +219,7 @@ function Paginations({ data, act }: { data: Data; act: ActFn }) {
   const tc = useMessages(extMessages)
   const errorText = useErrorText()
   return <Card title={t("pages.card", { n: data.pagination.length })} hint={t("pages.hint")}>
-    {data.pagination.map(p => <div key={p.name} className="flex items-center justify-between gap-3 rounded-xl border border-white/[.06] p-3">
+    {data.pagination.map(p => <div key={p.name} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white/[.025] p-3">
       <div className="min-w-0"><p className="font-mono text-sm">{p.name}</p><p className="text-xs text-white/45">{t("pages.count", { n: p.pages.length })}</p></div>
       <div className="flex gap-2">
         <button type="button" className={btn} onClick={() => { setName(p.name); setPages(p.pages.join("\n---\n")) }}>{tc("edit")}</button>

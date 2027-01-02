@@ -15,6 +15,7 @@ import { ChannelSelect, Field, MultiPick, Row, Switch } from "./ext/ui"
 import { StaffRoles } from "./ext/setup"
 import { SystemMessagesEditor } from "./system-messages"
 import { Logs } from "./ext/logs"
+import { btnPrimary, card, chip, field, heading } from "@/components/dashboard/styles"
 
 type Message = { enabled: boolean; channelId: string | null; message: string }
 type Modules = {
@@ -76,8 +77,7 @@ export const tabs = [
 export type Tab = typeof tabs[number]["id"]
 export type { Key, Modules }
 
-const input = "w-full rounded-xl border border-white/10 bg-[#0b0911] p-3 text-sm outline-none transition focus:border-brand-400 disabled:opacity-50"
-const card = "rounded-2xl border border-white/[.06] bg-[#111014] p-5 sm:p-7"
+const input = field
 
 export function isOn(key: Key, m: Modules) {
   const v = m[key]
@@ -290,22 +290,22 @@ export function SettingsPanel({ guild, settings, tab, onSaved }: {
   return <AnimatePresence mode="wait">
     <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight">{current && t(`tab.${current.id}`)}</h1>
-        <p className="mt-1 text-sm text-white/45">{tab === "general" ? t("set.generalHint") : t(`info.${tab}`)}</p>
+        <h1 className={heading}>{current && t(`tab.${current.id}`)}</h1>
+        <p className="mt-1 text-sm text-white/55">{tab === "general" ? t("set.generalHint") : t(`info.${tab}`)}</p>
       </div>
-      {tab === "general" && settings.modules && <div className="mb-5 flex gap-2">{["General", "Roles", "Logging"].map(label => <button key={label} className={`rounded-full px-4 py-2 text-sm ${label === section ? "bg-white text-black" : "bg-white/5"}`} onClick={() => { setSection(label); setResult(undefined) }}>{t(`section.${label}`)}</button>)}</div>}
+      {tab === "general" && settings.modules && <div className="mb-5 flex flex-wrap gap-2">{["General", "Roles", "Logging"].map(label => <button key={label} className={chip(label === section)} onClick={() => { setSection(label); setResult(undefined) }}>{t(`section.${label}`)}</button>)}</div>}
       {listKind ? <SystemMessagesEditor key={listKind} guildId={guild.id} kind={listKind} channels={channels}
         initial={{ lists: settings.systemMessages!, mentionEveryone: Boolean(settings.mentionEveryone) }} onModule={value => moduleSaved(listKind, value)} />
       : tab === "general" && section === "Roles" ? <StaffRoles guildId={guild.id} /> : <form className={card} onSubmit={e => { e.preventDefault(); void save() }}>
         <fieldset disabled={busy} className="space-y-5">{editor()}</fieldset>
-        <div className="mt-6 flex flex-wrap items-center justify-end gap-4 border-t border-white/[.06] pt-5 text-sm">
+        <div className="mt-6 flex flex-wrap items-center justify-end gap-4 border-t border-line pt-5 text-sm">
           <AnimatePresence>
             {result !== undefined && <motion.span initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} role="status"
               className={result ? "text-rose-300" : "text-emerald-300"}>{result ? serverMessage(result) : t("set.saved")}</motion.span>}
           </AnimatePresence>
           <button type="button" disabled={busy || !dirty} className="text-white/60 hover:text-white disabled:opacity-40"
             onClick={() => { setDraft(saved); setResult(undefined) }}>{t("set.reset")}</button>
-          <button disabled={busy || !dirty} className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 font-medium text-black transition hover:bg-white/85 active:scale-[.98] disabled:opacity-40">
+          <button disabled={busy || !dirty} className={btnPrimary}>
             {busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}{t("set.save")}
           </button>
         </div>

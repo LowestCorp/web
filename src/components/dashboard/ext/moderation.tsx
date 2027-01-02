@@ -64,7 +64,7 @@ function InvokeEditor({ data, save }: { data: Data; save: SaveFn }) {
   return <Form title={t("invoke.title")} hint={t("invoke.hint")} state={s}>
     <p className="text-xs leading-5 text-white/50">{t("invoke.variables", { list: data.invokeVariables.join(" ") })}</p>
     <div className="space-y-4">
-      {data.invokeActions.map(a => <div key={a} className="grid gap-3 rounded-xl border border-white/[.06] p-4 sm:grid-cols-2">
+      {data.invokeActions.map(a => <div key={a} className="grid gap-3 rounded-2xl border border-line bg-white/[.025] p-4 sm:grid-cols-2">
         <p className="text-sm font-medium sm:col-span-2">{a}</p>
         <Field label={t("invoke.dm")}><Text area value={s.draft[a]?.dm ?? ""} max={1500} onChange={v => set(a, "dm", v)} /></Field>
         <Field label={t("channel")}><Text area value={s.draft[a]?.channel ?? ""} max={1500} onChange={v => set(a, "channel", v)} /></Field>

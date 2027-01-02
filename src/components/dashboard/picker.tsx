@@ -44,7 +44,7 @@ export function Picker({ options, value, onChange, max, placeholder, empty, disa
   }
   return <Popover.Root open={open} onOpenChange={next => { setOpen(next); setQuery("") }}>
     <Popover.Trigger type="button" disabled={disabled} aria-label={`${placeholder}: ${selected.map(o => o.name).join(", ")}`}
-      className="relative flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0b0911] px-3 py-2 text-left text-sm text-white/75 hover:border-brand-400/50 focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-50">
+      className="relative flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-2xl border border-line bg-white/[.035] px-3 py-2 text-left text-sm text-white/75 hover:border-brand-400/50 focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-50">
       {selected.length ? <span className="flex min-w-0 flex-wrap gap-1">
         {selected.map(o => <span key={o.id} className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-brand-500/20 px-2 py-1 text-xs text-brand-100"><Name option={o} /></span>)}
       </span> : placeholder}
@@ -52,7 +52,7 @@ export function Picker({ options, value, onChange, max, placeholder, empty, disa
     </Popover.Trigger>
     {required && !disabled && <input className="sr-only" tabIndex={-1} aria-label={placeholder} required value={value[0] || ""} onChange={() => {}} onInvalid={() => setOpen(true)} />}
     <Popover.Portal>
-      <Popover.Content align="start" sideOffset={6} collisionPadding={10} className="z-[90] w-[var(--radix-popover-trigger-width)] min-w-[min(17rem,90vw)] rounded-xl border border-white/10 bg-[#18151f] p-1.5 text-sm text-white shadow-2xl">
+      <Popover.Content align="start" sideOffset={6} collisionPadding={10} className="z-[90] w-[var(--radix-popover-trigger-width)] min-w-[min(17rem,90vw)] rounded-2xl border border-line-strong bg-[#14111d] p-1.5 text-sm text-white shadow-2xl">
         <Command loop label={placeholder} filter={(id, search, keywords) =>
           [id, ...(keywords ?? [])].join(" ").toLowerCase().includes(search.toLowerCase().trim().replace(/[<>!@]/g, "")) ? 1 : 0}>
           <div className="flex items-center gap-2 border-b border-white/10 px-2">

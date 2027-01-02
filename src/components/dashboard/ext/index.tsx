@@ -9,8 +9,9 @@ import { Card, Page } from "./ui"
 import dynamic from "next/dynamic"
 import { useMessages, useT } from "@/components/site/locale"
 import { extMessages, type ExtKey } from "@/lib/i18n/areas/ext"
+import { skeleton } from "../styles"
 
-const Skeleton = () => <div className="h-64 animate-pulse rounded-2xl bg-white/[.04]" />
+const Skeleton = () => <div className={`${skeleton} h-64`} />
 const Community = dynamic(() => import("./community").then(m => m.Community), { loading: Skeleton })
 const CommunityData = dynamic(() => import("./community").then(m => m.CommunityData), { loading: Skeleton })
 const Economy = dynamic(() => import("./economy").then(m => m.Economy), { loading: Skeleton })

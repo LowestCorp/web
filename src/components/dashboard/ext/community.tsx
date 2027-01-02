@@ -51,7 +51,7 @@ export function CommunityData({ guildId }: { guildId: string }) {
   if (!data) return <Loading error={error} retry={reload} />
   return <Page title={t("tags.title")} hint={t("tags.hint")}>
     <Card title={t("tags.card", { n: data.tags.length })} hint={t("tags.cardHint")}>
-      {data.tags.map(tag => <div key={tag.name} className="flex items-start justify-between gap-3 rounded-xl border border-white/[.06] p-3">
+      {data.tags.map(tag => <div key={tag.name} className="flex items-start justify-between gap-3 rounded-2xl border border-line bg-white/[.025] p-3">
         <div className="min-w-0"><p className="font-mono text-sm">{tag.name} <span className="text-xs text-white/40">{t("tags.uses", { n: tag.uses })}</span></p><p className="line-clamp-2 whitespace-pre-wrap break-words text-sm text-white/60">{tag.content}</p></div>
         <div className="flex gap-2">
           <button type="button" className={btn} onClick={() => { setName(tag.name); setContent(tag.content) }}>{t("edit")}</button>
@@ -68,7 +68,7 @@ export function CommunityData({ guildId }: { guildId: string }) {
       </div>
     </Card>
     <Card title={t("reminders.card", { n: data.reminders.length })}>
-      {data.reminders.length === 0 ? <p className="text-sm text-white/50">{t("reminders.empty")}</p> : data.reminders.map(r => <div key={r.id} className="rounded-xl border border-white/[.06] p-3 text-sm">
+      {data.reminders.length === 0 ? <p className="text-sm text-white/50">{t("reminders.empty")}</p> : data.reminders.map(r => <div key={r.id} className="rounded-2xl border border-line bg-white/[.025] p-3 text-sm">
         <p className="line-clamp-2 break-words">{r.text}</p>
         <p className="mt-1 text-xs text-white/45">{ago(r.dueAt, locale)}{r.every ? t("reminders.repeats", { n: Math.round(r.every / 60000) }) : ""}{t("reminders.user", { id: r.userId })}</p>
       </div>)}
