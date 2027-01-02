@@ -11,7 +11,6 @@ const SecuritySection = dynamic(() => import("./security").then(m => m.SecurityS
 const IntegrationsSection = dynamic(() => import("./integrations").then(m => m.IntegrationsSection))
 const VoicemasterSection = dynamic(() => import("./voicemaster").then(m => m.VoicemasterSection))
 const MusicSection = dynamic(() => import("./music").then(m => m.MusicSection))
-const MusicBotsSection = dynamic(() => import("./music-bots").then(m => m.MusicBotsSection))
 const FeaturesSection = dynamic(() => import("./features").then(m => m.FeaturesSection))
 const CommandsDivider = dynamic(() => import("./features").then(m => m.CommandsDivider))
 const DemosSection = dynamic(() => import("./demos").then(m => m.DemosSection))
@@ -30,9 +29,6 @@ export function HomePage({ total, security, commands }: { total: number; securit
       <Band tone="sky"><VoicemasterSection /></Band>
       <Band>
         <MusicSection />
-        <div className="mt-24">
-          <MusicBotsSection />
-        </div>
       </Band>
       <Band tone="sky">
         <FeaturesSection />
