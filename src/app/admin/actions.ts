@@ -3,7 +3,7 @@
 import { headers } from "next/headers"
 import { assertAdmin, clearAdminSession, createAdminSession } from "@/lib/admin/auth"
 import { safeLink } from "@/lib/site/banner"
-import { adminSetupIssue, botFetch, validateAdminKey } from "@/lib/admin/bot"
+import { adminSetupIssue, BotResponseError, botFetch, validateAdminKey } from "@/lib/admin/bot"
 import type { Announcement } from "@/lib/site/live"
 import type { SiteSettings } from "@/lib/site/settings"
 
@@ -27,6 +27,16 @@ function rateLimited(ip: string): boolean {
   return entry.count > MAX_ATTEMPTS
 }
 
+// The bot counts for all instances. An older bot answers 404.
+async function sharedLimit(client: string): Promise<boolean> {
+  try {
+    return (await botFetch<{ allowed: boolean }>("/admin-attempt", { method: "POST", body: JSON.stringify({ client }) })).allowed
+  } catch (error) {
+    if (error instanceof BotResponseError && error.status === 404) return true
+    throw error
+  }
+}
+
 export async function loginAdmin(candidate: string): Promise<{ ok: boolean; error?: string }> {
   const issue = adminSetupIssue()
   if (issue) return { ok: false, error: issue }
@@ -37,6 +47,7 @@ export async function loginAdmin(candidate: string): Promise<{ ok: boolean; erro
   if (rateLimited(ip)) return { ok: false, error: "Too many attempts. Wait a few minutes." }
 
   try {
+    if (!(await sharedLimit(ip))) return { ok: false, error: "Too many attempts. Wait a few minutes." }
     const result = await validateAdminKey(value)
     if (!result.valid) return { ok: false, error: "Invalid password." }
     await createAdminSession()

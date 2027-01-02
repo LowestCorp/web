@@ -1,7 +1,7 @@
 ﻿import "server-only"
 import { createHmac } from "node:crypto"
 import { z } from "zod"
-import { botFetch } from "@/lib/admin/bot"
+import { botFetch, BotResponseError } from "@/lib/admin/bot"
 
 export const DEVICE = "lowest_verify_device"
 export const isGuildId = (id: string) => /^\d{17,20}$/.test(id)
@@ -16,13 +16,21 @@ export type VerifyInfo = {
   retentionDays: number
 }
 
+// Public page: repeat visits must not reach the bot every time.
+const infos = new Map<string, { at: number; value: Promise<VerifyInfo | null> }>()
+
 export async function verifyInfo(guildId: string): Promise<VerifyInfo | null> {
   if (!isGuildId(guildId)) return null
-  try {
-    return await botFetch<VerifyInfo>(`/dashboard/verify/${guildId}`)
-  } catch {
+  const hit = infos.get(guildId)
+  if (hit && Date.now() - hit.at < 30_000) return hit.value
+  const value = botFetch<VerifyInfo>(`/dashboard/verify/${guildId}`).catch(error => {
+    // Unknown servers stay cached; an unreachable bot is asked again.
+    if (!(error instanceof BotResponseError && error.status === 404)) infos.delete(guildId)
     return null
-  }
+  })
+  if (infos.size >= 500) infos.delete(infos.keys().next().value!)
+  infos.set(guildId, { at: Date.now(), value })
+  return value
 }
 
 /** One-way and different in every server. The address itself is never stored or sent. */
