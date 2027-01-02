@@ -10,16 +10,4 @@ const en = {
   "invite.agree": "By adding {name}, you agree to our",
 }
 
-const es: Record<keyof typeof en, string> = {
-  "invite.title": "Añade {name} a tu servidor",
-  "invite.moderation.title": "Moderación potente",
-  "invite.moderation.text": "Mantén tu servidor seguro con herramientas de moderación avanzadas",
-  "invite.utility.title": "Comandos de utilidad",
-  "invite.utility.text": "Mejora tu servidor con comandos útiles",
-  "invite.custom.title": "Personalizable",
-  "invite.custom.text": "Configura lowest según las necesidades de tu servidor",
-  "invite.add": "Añadir a Discord",
-  "invite.agree": "Al añadir {name}, aceptas nuestros",
-}
-
-export const inviteMessages = { en, es }
+export const inviteMessages = { en }

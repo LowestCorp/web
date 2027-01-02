@@ -206,21 +206,16 @@ body[data-not-found] .site-footer {
 @keyframes beam-spin { to { transform: rotate(360deg); } }
 @keyframes dash-flow { to { stroke-dashoffset: -50; } }
 @keyframes chip-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-@media (prefers-reduced-motion: reduce) {
-  [class*="animate-[beam-spin"], [class*="animate-[dash-flow"] { animation: none !important; }
-}
 
 @keyframes status-lub { 0%, 42%, 100% { transform: scale(1); } 10% { transform: scale(1.32); } 20% { transform: scale(1); } 30% { transform: scale(1.18); } }
 @keyframes status-ring { 0% { opacity: .55; transform: scale(1); } 55%, 100% { opacity: 0; transform: scale(2.6); } }
 .status-lub { animation: status-lub 2.4s ease-in-out infinite; }
 .status-ring { opacity: 0; animation: status-ring 2.4s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) { .status-lub, .status-ring { animation: none; } }
 
 @keyframes feat-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes feat-twinkle { 0%,100% { opacity: .2; transform: translateY(0); } 50% { opacity: .9; transform: translateY(-6px); } }
 .feat-bubble { animation: feat-float 6s ease-in-out infinite; }
 .feat-dot { animation: feat-twinkle 5s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .feat-bubble, .feat-dot { animation: none; } }
 
 
 .bg-fade { animation: bg-fade 1s ease-out both; }
@@ -241,11 +236,9 @@ body[data-not-found] .site-footer {
 .bg-glow-corner { right: -38vmax; bottom: -42vmax; --glow: 0.13; animation-duration: 40s; animation-direction: alternate-reverse; }
 @keyframes bg-fade { from { opacity: 0; } }
 @keyframes bg-drift { from { transform: translate3d(-3vmax, -2vmax, 0) scale(3.76); } to { transform: translate3d(5vmax, 4vmax, 0) scale(4.32); } }
-@media (prefers-reduced-motion: reduce) { .bg-fade, .bg-glow { animation: none; } }
 
 .stars { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform, opacity; animation: stars-drift 40s steps(80) infinite alternate, stars-twinkle 5s steps(10) infinite; }
 .stars-b { animation-duration: 56s, 7s; animation-direction: alternate-reverse, normal; animation-delay: 0s, -3.5s; }
 [data-off] .stars, [data-off] .bg-glow { animation-play-state: paused; }
 @keyframes stars-drift { from { transform: translate3d(0, 14px, 0); } to { transform: translate3d(0, -26px, 0); } }
 @keyframes stars-twinkle { 50% { opacity: 0.45; } }
-@media (prefers-reduced-motion: reduce) { .stars { animation: none; } }

@@ -1,9 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useState } from "react"
-import { ArrowUp, Sparkles } from "lucide-react"
-import { LanguageSelect, useT } from "@/components/site/locale"
+import { usePathname } from "next/navigation"
+import { ArrowUp } from "lucide-react"
+import { useT } from "@/components/site/locale"
 import { Logo, useSite } from "@/components/site/settings"
 import { site as siteConfig } from "@/lib/site/config"
 import { company, urls } from "@/lib/site/env"
@@ -66,31 +66,11 @@ export function StatusDot({ compact = false }: { compact?: boolean }) {
   )
 }
 
-/** Forces decorative motion on or off on this device; reloads so everything restarts. */
-function MotionToggle() {
-  const t = useT()
-  const [on, setOn] = useState<boolean | null>(null)
-  useEffect(() => setOn(!document.documentElement.hasAttribute("data-lite")), [])
-  const toggle = () => {
-    try {
-      localStorage.setItem("lw-motion", on ? "off" : "on")
-    } catch {
-      return
-    }
-    location.reload()
-  }
-  if (on === null) return <div className="mt-3 h-8" />
-  return (
-    <button type="button" aria-pressed={on} onClick={toggle} className="mt-3 flex h-8 items-center gap-2 rounded-full border border-white/10 bg-white/[.03] px-3 text-[12px] font-medium text-white/60 transition-colors hover:text-white">
-      <Sparkles className={cn("h-3.5 w-3.5", on && "text-brand-200")} />
-      {t(on ? "footer.motionOn" : "footer.motionOff")}
-    </button>
-  )
-}
-
 export function SiteFooter() {
   const site = useSite()
   const t = useT()
+  // The status page names who runs the service instead.
+  const status = usePathname() === "/status"
   const link = "inline-block py-1 text-[14px] font-medium text-white/50 transition-colors hover:text-white"
   return (
     <footer className="site-footer relative z-10 mt-[calc(var(--ui-curve)+40px)]">
@@ -105,8 +85,6 @@ export function SiteFooter() {
             <div className="mt-5">
               <StatusDot />
             </div>
-            <LanguageSelect className="mt-5" />
-            <MotionToggle />
           </div>
           {columnsFor(site).map(col => (
             <div key={col.title}>
@@ -132,17 +110,16 @@ export function SiteFooter() {
 
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-5 pt-4 md:px-10">
           <p className="text-[12.5px] leading-relaxed text-white/40">
-            © {new Date().getFullYear()} {company.legal}. {t("footer.rights")}
+            © {new Date().getFullYear()} {site.name}. {t("footer.rights")}
             <span className="block">
-              {t("footer.partOf")}{" "}
-              <a href={urls.company} target="_blank" rel="noopener noreferrer" className="font-medium text-white/75 underline-offset-4 transition-colors hover:text-white hover:underline">{company.name}</a>
-              . {t("footer.operatedBy")} {company.name}.
+              {t(status ? "footer.operatedBy" : "footer.partOf")}{" "}
+              <a href={urls.company} target="_blank" rel="noopener noreferrer" className="font-medium text-white/75 underline-offset-4 transition-colors hover:text-white hover:underline">{company.name}</a>.
             </span>
           </p>
           <button
             type="button"
             aria-label={t("footer.top")}
-            onClick={() => window.scrollTo({ top: 0, behavior: document.documentElement.hasAttribute("data-lite") ? "auto" : "smooth" })}
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             className="ui-btn ui-btn-glass !h-11 !min-h-0 !w-11 shrink-0 !p-0"
           >
             <ArrowUp className="h-4 w-4" />

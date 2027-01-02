@@ -1,11 +1,13 @@
 "use client"
 
+import { useRef } from "react"
 import { BarChart3, Check, Eye, Gift, Hash, Headphones, Music2, Plus, ScrollText, ShieldCheck, SmilePlus, Star, Ticket, Volume2 } from "lucide-react"
-import { useLocale, useMessages } from "@/components/site/locale"
+import { useMessages } from "@/components/site/locale"
 import { BotAvatar, useSite } from "@/components/site/settings"
 import { homeMessages } from "@/lib/i18n/areas/home"
 import { useLive } from "@/lib/site/live"
 import { Scene } from "@/components/kit/scene"
+import { useStory } from "./story"
 
 type Key = keyof typeof homeMessages.en
 
@@ -44,10 +46,17 @@ export function Showcase() {
   const m = useMessages(homeMessages)
   const site = useSite()
   const { data } = useLive()
-  const format = useLocale() === "es" ? "es-MX" : "en-US"
+  const format = "en-US"
   const bot = <BotAvatar size={36} />
   const you = <span className="h-9 w-9 shrink-0 rounded-full bg-gradient-to-br from-brand-200 to-brand-600" />
-  const command = (text: string) => <p className="mt-0.5 font-mono text-[13px] text-white/80">{text}</p>
+  const command = (text: string) => <p translate="no" className="mt-0.5 font-mono text-[13px] text-white/80">{text}</p>
+  const chat = useRef<HTMLDivElement>(null)
+  // 1 you ask, 2 typing, 3-5 steps tick, 6 you ask again, 7 typing, 8+ numbers.
+  const step = useStory(chat, 13, 750)
+  const line = (on: boolean) => ({ className: "h-line", "data-on": on || undefined })
+  const typing = (on: boolean) => on && (
+    <span aria-hidden className="h-typing ui-loop absolute mt-2 flex gap-1"><i /><i /><i /></span>
+  )
 
   return (
     <Scene className="relative mx-auto max-w-[1200px] px-4">
@@ -84,15 +93,16 @@ export function Showcase() {
             <p className="mt-1 flex items-center gap-2 px-2 py-1.5"><Plus className="h-3.5 w-3.5" /> Join to Create</p>
             <p className="flex items-center gap-2 px-2 py-1.5 text-white/75"><Volume2 className="h-3.5 w-3.5" /> {m("shot.room")}</p>
           </aside>
-          <div className="min-w-0 space-y-4 p-4 md:p-5">
-            <div className="ui-rise" style={{ "--delay": ".5s" } as React.CSSProperties}>
+          <div ref={chat} className="min-w-0 space-y-4 p-4 md:p-5">
+            <div {...line(step >= 1)}>
               <Message name={m("shot.you")} avatar={you}>{command(",voicemaster setup")}</Message>
             </div>
-            <div className="ui-rise" style={{ "--delay": ".8s" } as React.CSSProperties}>
+            <div {...line(step >= 2)}>
               <Message name={site.name} bot avatar={bot}>
-                <div className={embed}>
-                  {[m("voice.step.server"), m("voice.step.channels"), m("voice.step.done")].map(s => (
-                    <p key={s} className="flex items-center gap-2 py-0.5 text-[13px] text-white/80">
+                {typing(step === 2)}
+                <div className={`${embed} h-line`} data-on={step >= 3 || undefined}>
+                  {[m("voice.step.server"), m("voice.step.channels"), m("voice.step.done")].map((s, i) => (
+                    <p key={s} data-on={step >= 3 + i || undefined} className="h-line flex items-center gap-2 py-0.5 text-[13px] text-white/80">
                       <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-emerald-400/20 text-emerald-300"><Check className="h-2.5 w-2.5" /></span>
                       {s}
                     </p>
@@ -102,9 +112,10 @@ export function Showcase() {
             </div>
             {data && (
               <>
-                <Message name={m("shot.you")} avatar={you}>{command(",botinfo")}</Message>
-                <Message name={site.name} bot avatar={bot}>
-                  <div className={`${embed} grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-4`}>
+                <div {...line(step >= 6)}><Message name={m("shot.you")} avatar={you}>{command(",botinfo")}</Message></div>
+                <div {...line(step >= 7)}><Message name={site.name} bot avatar={bot}>
+                  {typing(step === 7)}
+                  <div data-on={step >= 8 || undefined} className={`${embed} h-line grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-4`}>
                     {[
                       [m("shot.servers"), data.servers.toLocaleString(format)],
                       [m("shot.users"), data.users.toLocaleString(format)],
@@ -117,7 +128,7 @@ export function Showcase() {
                       </p>
                     ))}
                   </div>
-                </Message>
+                </Message></div>
               </>
             )}
             <div aria-hidden className="flex items-center gap-2.5 rounded-xl bg-white/[0.045] px-3.5 py-2.5 text-[13px] text-white/35">

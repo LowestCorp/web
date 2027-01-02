@@ -40,7 +40,7 @@ export default function Changelog() {
                 {/* Timeline rail and node */}
                 <span aria-hidden className="absolute bottom-0 left-[5px] top-2 w-px bg-gradient-to-b from-brand-400/40 to-white/[0.07] group-last:hidden md:left-[170px]" />
                 <span aria-hidden className="absolute left-0 top-2 h-[11px] w-[11px] rounded-full border-2 border-brand-300 bg-[#07060b] shadow-[0_0_14px_rgba(155,127,224,0.8)] md:left-[165px]" />
-                <div className="md:sticky md:top-24 md:self-start md:text-right">
+                <div className="ui-under-header md:sticky md:top-24 md:self-start md:text-right">
                   <time className="block text-[13px] font-medium text-white/70" dateTime={item.createdAt}>
                     {new Date(item.createdAt).toLocaleDateString(locale, { dateStyle: "medium" })}
                   </time>

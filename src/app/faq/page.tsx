@@ -147,7 +147,7 @@ export default function FaqPage() {
 
       <div className="mx-auto grid max-w-[1200px] gap-8 px-5 md:px-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-14">
         <nav aria-label={t("faq.nav")} className="min-w-0">
-          <ul className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:sticky lg:top-24 lg:flex-col lg:gap-1">
+          <ul className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] ui-under-header lg:sticky lg:top-24 lg:flex-col lg:gap-1">
             {sections.map(s => (
               <li key={s.id} className="shrink-0">
                 <a href={`#${s.id}`} className="flex items-center justify-between gap-3 rounded-full bg-white/[0.035] px-4 py-2 text-[13.5px] text-white/65 transition hover:bg-white/[0.08] hover:text-white lg:rounded-xl lg:bg-transparent">

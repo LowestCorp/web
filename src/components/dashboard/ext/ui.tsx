@@ -5,9 +5,8 @@ import { Check, Loader2, Plus, Trash2 } from "lucide-react"
 import { loadSection, patchSection, runSectionAction, type Result } from "@/app/dashboard/ext-actions"
 import { Picker, type Option as Opt } from "../picker"
 import { cn } from "@/lib/utils"
-import { useLocale, useMessages, useT } from "@/components/site/locale"
+import { useMessages, useT } from "@/components/site/locale"
 import { extMessages } from "@/lib/i18n/areas/ext"
-import { translateError } from "@/lib/i18n/areas/ext-errors"
 import { btn, btnDanger, btnPrimary, card, field, heading } from "../styles"
 
 export type Meta = {
@@ -18,10 +17,9 @@ export type Meta = {
 }
 export type Base = { meta: Meta }
 
-export function useErrorText() {
-  const locale = useLocale()
-  return useCallback((message: string) => translateError(locale, message), [locale])
-}
+/** Errors from the bot are shown as they come (English). */
+const asIs = (message: string) => message
+export const useErrorText = () => asIs
 
 export const input = field
 export { card, btn, btnPrimary }

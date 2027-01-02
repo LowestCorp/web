@@ -28,8 +28,10 @@
 .ui-title, .ui-accent { padding-bottom: 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 /* Horizon band */
-.ui-band { position: relative; --band-lit: var(--ui-ground); --band-top: var(--ui-ground); --band-end: var(--ui-ground); --band-glow: 0.45; background: linear-gradient(var(--band-top) calc(var(--ui-curve) * 3), var(--band-end)); }
-.ui-band-sky { --band-lit: var(--ui-sky-lit); --band-top: var(--ui-sky-top); --band-end: var(--ui-sky-end); --band-glow: 1; }
+/* Translucent, so the sky behind keeps moving through every section. The svg paints the first
+   three curves, the background only what follows. */
+.ui-band { position: relative; --band-lit: rgba(7, 6, 11, 0.66); --band-top: rgba(7, 6, 11, 0.66); --band-end: rgba(7, 6, 11, 0.66); --band-glow: 0.45; background: linear-gradient(transparent calc(var(--ui-curve) * 3), var(--band-top) calc(var(--ui-curve) * 3), var(--band-end)); }
+.ui-band-sky { --band-lit: rgba(52, 34, 104, 0.74); --band-top: rgba(28, 19, 56, 0.7); --band-end: rgba(12, 9, 23, 0.68); --band-glow: 1; }
 .ui-band > svg { position: absolute; left: 0; top: calc(var(--ui-curve) * -1); width: 100%; height: calc(var(--ui-curve) * 4); overflow: visible; pointer-events: none; }
 .ui-band-body { position: relative; padding: calc(var(--ui-section) - var(--ui-curve) * 0.5) 0 calc(var(--ui-section) + var(--ui-curve) * 0.5); }
 .ui-lazy { content-visibility: auto; contain-intrinsic-size: auto 900px; }
@@ -52,16 +54,16 @@
 .ui-hairline { position: relative; }
 .ui-spot { display: none; }
 @media (hover: hover) and (pointer: fine) {
-  :root:not([data-lite]) .ui-spot { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 0.18s; }
-  :root:not([data-lite]) .ui-spot::before,
-  :root:not([data-lite]) .ui-spot::after { content: ""; position: absolute; inset: 0; }
-  :root:not([data-lite]) .ui-spot::before { background: radial-gradient(480px circle at var(--sx, 0%) var(--sy, 0%), rgba(var(--ui-glow), 0.2), transparent 70%); }
-  :root:not([data-lite]) .ui-spot::after {
+  .ui-spot { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 0.18s; }
+  .ui-spot::before,
+  .ui-spot::after { content: ""; position: absolute; inset: 0; }
+  .ui-spot::before { background: radial-gradient(480px circle at var(--sx, 0%) var(--sy, 0%), rgba(var(--ui-glow), 0.2), transparent 70%); }
+  .ui-spot::after {
     background: radial-gradient(360px circle at var(--sx, 0%) var(--sy, 0%), rgba(214, 200, 255, 0.55), transparent 72%);
     -webkit-mask: radial-gradient(circle, #000 1px, transparent 1.6px) 0 0 / 11px 11px;
     mask: radial-gradient(circle, #000 1px, transparent 1.6px) 0 0 / 11px 11px;
   }
-  :root:not([data-lite]) [data-spot]:hover > .ui-spot { opacity: 1; }
+  [data-spot]:hover > .ui-spot { opacity: 1; }
 }
 
 /* Pill buttons */
@@ -111,23 +113,14 @@
 [data-ui-off] *, [data-ui-off] *::before, [data-ui-off] *::after,
 :root[data-hidden] [data-ui-scene] * { animation-play-state: paused !important; }
 
-/* Lite mode and reduced motion: no decorative loops (marquees stay). */
-:root[data-lite] .ui-loop, :root[data-lite] .ui-loop::before, :root[data-lite] .ui-loop::after { animation: none !important; }
-:root[data-lite] .ui-fx { display: none !important; }
-:root[data-lite] .banner * { animation: none !important; }
-@media (prefers-reduced-motion: reduce) {
-  .ui-loop, .ui-loop::before, .ui-loop::after, .ui-rise { animation: none !important; }
-  .ui-fx { display: none !important; }
-  .ui-marquee { overflow-x: auto; }
-  .ui-marquee-row { animation: none; }
-  .ui-marquee-track[aria-hidden="true"] { display: none; }
-  .ui-reveal, .ui-collapse, .ui-seg-thumb, .ui-btn { transition: none; }
-  .ui-reveal[data-wait]:not([data-in]) { opacity: 1; transform: none; }
-}
-
 /* Header */
 .ui-header { position: sticky; top: 0; z-index: 50; height: var(--ui-header); pointer-events: none; }
 .ui-header > * { pointer-events: auto; }
+/* Faded out, it must not catch clicks; keyboard focus brings it back. */
+html[data-nav-hidden] .ui-header-bar:not(:focus-within) { pointer-events: none; }
+.ui-header-bar:focus-within { opacity: 1 !important; transform: none !important; }
+html[data-nav-hidden] .ui-under-header { top: 0.75rem; }
+.ui-under-header { transition: top 0.25s ease; }
 .ui-header-glass { position: absolute; inset: 0; border-radius: 999px; opacity: 0; transform: scale(1.025, 0.92); transition: opacity 0.28s ease, transform 0.5s var(--ui-glide); pointer-events: none; }
 .ui-header[data-scrolled] .ui-header-glass { opacity: 1; transform: none; }
 .ui-glide { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.09); opacity: 0; pointer-events: none; transition: transform 0.3s var(--ui-glide), width 0.3s var(--ui-glide), opacity 0.18s; }
@@ -141,15 +134,6 @@
 .ui-sheet::backdrop { background: rgba(4, 3, 8, 0.7); }
 @keyframes ui-sheet-in { from { transform: translateY(100%); } }
 @keyframes ui-sheet-out { to { transform: translateY(100%); } }
-
-/* Page sky behind every public page */
-.ui-sky { position: absolute; inset: 0 0 auto 0; z-index: -10; height: 100svh; min-height: 640px; overflow: hidden; pointer-events: none; background: radial-gradient(75% 52% at 50% 0%, rgba(110, 80, 190, 0.42), transparent 72%), linear-gradient(var(--ui-sky-top), #100b20 45%, var(--ui-ground) 92%); }
-.ui-sky-short { height: 620px; min-height: 0; }
-.ui-sky-stars { position: absolute; inset: 0; opacity: 0.55; background-image: radial-gradient(1px 1px at 20% 30%, #fff, transparent 100%), radial-gradient(1px 1px at 70% 12%, #d6ccff, transparent 100%), radial-gradient(1.4px 1.4px at 45% 68%, #b39ce9, transparent 100%), radial-gradient(1px 1px at 88% 52%, #fff, transparent 100%), radial-gradient(1px 1px at 8% 76%, #d6ccff, transparent 100%); background-size: 340px 300px, 420px 380px, 510px 460px, 390px 340px, 470px 420px; -webkit-mask-image: linear-gradient(#000 30%, transparent 80%); mask-image: linear-gradient(#000 30%, transparent 80%); }
-.ui-sky-glow { position: absolute; width: 900px; height: 620px; border-radius: 50%; will-change: transform; animation: ui-drift 26s ease-in-out infinite alternate; }
-.ui-sky-glow-a { left: calc(50% - 760px); top: -220px; background: radial-gradient(closest-side, rgba(124, 92, 191, 0.32), transparent); }
-.ui-sky-glow-b { left: calc(50% - 120px); top: -120px; background: radial-gradient(closest-side, rgba(90, 79, 216, 0.24), transparent); animation-duration: 34s; animation-direction: alternate-reverse; }
-@keyframes ui-drift { from { transform: translate3d(-40px, -10px, 0); } to { transform: translate3d(110px, 60px, 0) scale(1.1); } }
 
 /* Footer wordmark */
 .ui-wordmark { position: relative; aspect-ratio: 3.4; overflow: hidden; -webkit-mask-image: linear-gradient(#000 55%, transparent 100%); mask-image: linear-gradient(#000 55%, transparent 100%); }

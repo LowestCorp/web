@@ -75,8 +75,6 @@ export function Wordmark() {
     document.fonts.ready.then(() => {
       if (!alive) return
       draw(base.current!)
-      // The sweeping copy is skipped in lite mode.
-      if (document.documentElement.hasAttribute("data-lite")) return
       const copy = light.current!
       copy.width = base.current!.width
       copy.height = base.current!.height
@@ -91,7 +89,7 @@ export function Wordmark() {
     <div ref={root} role="img" aria-label={m("wordmark")}>
       <Scene className="ui-wordmark">
         <canvas ref={base} />
-        <div className="ui-wordmark-beam ui-fx" aria-hidden>
+        <div className="ui-wordmark-beam" aria-hidden>
           <canvas ref={light} />
         </div>
       </Scene>

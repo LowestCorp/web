@@ -1,0 +1,56 @@
+﻿/* One living sky behind the whole site: aurora, drifting stars, shooting stars, plus a light
+   on the horizon rims. Only transform and opacity move, and the bands are translucent so it
+   shows through every section. Weak devices draw fewer layers, with the same motion. */
+.amb { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.amb-page { position: fixed; z-index: -10; background: radial-gradient(75% 52% at 50% 0%, rgba(110, 80, 190, 0.38), transparent 72%), linear-gradient(var(--ui-sky-top), #100b20 45%, var(--ui-ground) 92%); }
+
+.amb-ribbon { position: absolute; left: -15%; width: 110%; height: 34%; border-radius: 50%; will-change: transform; background: radial-gradient(closest-side, rgba(124, 92, 191, 0.42), rgba(124, 92, 191, 0.16) 55%, transparent); animation: amb-ribbon-a 19s ease-in-out infinite alternate; }
+.amb-ribbon-1 { top: 4%; }
+.amb-ribbon-2 { top: 52%; height: 24%; background: radial-gradient(closest-side, rgba(98, 84, 224, 0.38), transparent); animation: amb-ribbon-b 26s ease-in-out infinite alternate; }
+@keyframes amb-ribbon-a { from { transform: translate3d(-18%, -20%, 0) rotate(-11deg); } to { transform: translate3d(28%, 85%, 0) rotate(-3deg); } }
+@keyframes amb-ribbon-b { from { transform: translate3d(28%, 40%, 0) rotate(9deg); } to { transform: translate3d(-24%, -130%, 0) rotate(-7deg); } }
+
+.amb-stars { position: absolute; left: 0; top: 0; right: calc(var(--tile) * -1); bottom: calc(var(--tile) * -1); background-size: var(--tile) var(--tile); will-change: transform, opacity; }
+.amb-stars-1 { --tile: 360px; opacity: 0.55; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Ccircle cx='114' cy='20' r='0.4' fill='%23d6ccff' opacity='0.92'/%3E%3Ccircle cx='169' cy='170' r='0.6' fill='%23d6ccff' opacity='0.60'/%3E%3Ccircle cx='53' cy='138' r='0.5' fill='%23b39ce9' opacity='0.77'/%3E%3Ccircle cx='34' cy='81' r='0.8' fill='%23d6ccff' opacity='0.85'/%3E%3Ccircle cx='173' cy='87' r='0.7' fill='%23d6ccff' opacity='0.62'/%3E%3Ccircle cx='72' cy='207' r='0.8' fill='%23fff' opacity='0.84'/%3E%3Ccircle cx='316' cy='188' r='0.4' fill='%23d6ccff' opacity='0.50'/%3E%3Ccircle cx='117' cy='321' r='0.7' fill='%23b39ce9' opacity='0.46'/%3E%3Ccircle cx='338' cy='105' r='0.8' fill='%23b39ce9' opacity='0.54'/%3E%3Ccircle cx='262' cy='356' r='0.8' fill='%23b39ce9' opacity='0.89'/%3E%3Ccircle cx='221' cy='12' r='0.6' fill='%23fff' opacity='0.97'/%3E%3Ccircle cx='312' cy='4' r='0.8' fill='%23d6ccff' opacity='0.82'/%3E%3Ccircle cx='243' cy='183' r='0.9' fill='%23d6ccff' opacity='0.92'/%3E%3Ccircle cx='355' cy='154' r='0.6' fill='%23b39ce9' opacity='0.90'/%3E%3Ccircle cx='21' cy='22' r='0.7' fill='%23fff' opacity='0.90'/%3E%3Ccircle cx='198' cy='137' r='0.5' fill='%23d6ccff' opacity='0.71'/%3E%3Ccircle cx='65' cy='206' r='0.5' fill='%23d6ccff' opacity='0.75'/%3E%3Ccircle cx='349' cy='354' r='0.9' fill='%23fff' opacity='0.88'/%3E%3Ccircle cx='307' cy='231' r='0.7' fill='%23d6ccff' opacity='0.73'/%3E%3Ccircle cx='94' cy='343' r='0.6' fill='%23d6ccff' opacity='0.76'/%3E%3Ccircle cx='60' cy='342' r='0.9' fill='%23fff' opacity='0.83'/%3E%3Ccircle cx='132' cy='313' r='0.5' fill='%23b39ce9' opacity='0.72'/%3E%3Ccircle cx='39' cy='285' r='0.7' fill='%23fff' opacity='0.93'/%3E%3Ccircle cx='124' cy='307' r='0.5' fill='%23b39ce9' opacity='0.69'/%3E%3Ccircle cx='16' cy='200' r='0.4' fill='%23fff' opacity='0.61'/%3E%3Ccircle cx='229' cy='352' r='0.8' fill='%23fff' opacity='0.72'/%3E%3C/svg%3E"); animation: amb-drift 90s linear infinite; }
+.amb-stars-2 { --tile: 480px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Ccircle cx='313' cy='238' r='1.2' fill='%23fff' opacity='0.58'/%3E%3Ccircle cx='298' cy='221' r='0.9' fill='%23d6ccff' opacity='0.62'/%3E%3Ccircle cx='60' cy='301' r='1.0' fill='%23d6ccff' opacity='0.90'/%3E%3Ccircle cx='105' cy='369' r='1.0' fill='%23d6ccff' opacity='0.66'/%3E%3Ccircle cx='186' cy='97' r='0.8' fill='%23d6ccff' opacity='0.73'/%3E%3Ccircle cx='81' cy='400' r='1.3' fill='%23d6ccff' opacity='0.91'/%3E%3Ccircle cx='137' cy='115' r='1.1' fill='%23fff' opacity='0.62'/%3E%3Ccircle cx='269' cy='203' r='1.3' fill='%23b39ce9' opacity='0.73'/%3E%3Ccircle cx='11' cy='374' r='1.0' fill='%23b39ce9' opacity='0.88'/%3E%3Ccircle cx='233' cy='294' r='0.7' fill='%23b39ce9' opacity='0.45'/%3E%3Ccircle cx='428' cy='121' r='1.2' fill='%23b39ce9' opacity='0.54'/%3E%3Ccircle cx='475' cy='359' r='0.9' fill='%23d6ccff' opacity='0.71'/%3E%3Ccircle cx='289' cy='473' r='0.8' fill='%23d6ccff' opacity='0.62'/%3E%3Ccircle cx='457' cy='397' r='0.8' fill='%23d6ccff' opacity='0.49'/%3E%3Ccircle cx='409' cy='239' r='1.0' fill='%23b39ce9' opacity='0.65'/%3E%3Ccircle cx='315' cy='69' r='0.8' fill='%23b39ce9' opacity='0.75'/%3E%3C/svg%3E"); animation: amb-drift 62s linear infinite, amb-twinkle 4.2s ease-in-out infinite; }
+.amb-stars-3 { --tile: 560px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560'%3E%3Ccircle cx='468' cy='19' r='1.3' fill='%23d6ccff' opacity='0.76'/%3E%3Ccircle cx='430' cy='92' r='1.7' fill='%23b39ce9' opacity='0.57'/%3E%3Ccircle cx='57' cy='400' r='1.6' fill='%23b39ce9' opacity='0.92'/%3E%3Ccircle cx='281' cy='112' r='1.4' fill='%23d6ccff' opacity='0.50'/%3E%3Ccircle cx='547' cy='297' r='1.5' fill='%23b39ce9' opacity='0.97'/%3E%3Ccircle cx='504' cy='265' r='1.7' fill='%23d6ccff' opacity='0.81'/%3E%3Ccircle cx='83' cy='486' r='1.6' fill='%23b39ce9' opacity='0.46'/%3E%3Ccircle cx='385' cy='520' r='1.3' fill='%23b39ce9' opacity='0.88'/%3E%3Ccircle cx='284' cy='4' r='1.1' fill='%23fff' opacity='0.73'/%3E%3C/svg%3E"); animation: amb-drift 40s linear infinite, amb-twinkle 5.8s ease-in-out -2.9s infinite; }
+@keyframes amb-drift { to { transform: translate3d(calc(var(--tile) * -1), calc(var(--tile) * -1), 0); } }
+@keyframes amb-twinkle { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.25; } }
+
+.amb-shoot { position: absolute; left: 12%; top: 12%; width: 170px; height: 2px; border-radius: 2px; opacity: 0; background: linear-gradient(90deg, transparent, rgba(179, 156, 233, 0.7), #fff); animation: amb-shoot 9s linear 2s infinite; }
+.amb-shoot + .amb-shoot { left: 58%; top: 38%; animation-duration: 14s; animation-delay: 7s; }
+@keyframes amb-shoot { 0% { opacity: 0; transform: rotate(24deg) translate3d(0, 0, 0); } 2% { opacity: 1; } 11%, 100% { opacity: 0; transform: rotate(24deg) translate3d(520px, 0, 0); } }
+
+.ui-band { overflow-x: clip; }
+
+/* A light running along the rim of each horizon. */
+.amb-rim { position: absolute; inset: 0 0 auto 0; height: 0; z-index: 1; pointer-events: none; animation: amb-rim 9s linear infinite; will-change: transform; opacity: 0; }
+.amb-rim::before { content: ""; position: absolute; left: -110px; top: -3px; width: 220px; height: 6px; background: radial-gradient(closest-side, #fff, rgba(196, 181, 253, 0.65) 35%, transparent); }
+.ui-band:nth-of-type(even) > .amb-rim { animation-duration: 12s; animation-delay: -5s; }
+@keyframes amb-rim {
+  0% { transform: translate3d(0%, calc(var(--ui-curve) * 0.000), 0); opacity: 0; }
+  3.5% { transform: translate3d(5%, calc(var(--ui-curve) * -0.436), 0); opacity: 0.6; }
+  7% { transform: translate3d(10%, calc(var(--ui-curve) * -0.600), 0); opacity: 1; }
+  10.5% { transform: translate3d(15%, calc(var(--ui-curve) * -0.714), 0); opacity: 1; }
+  14% { transform: translate3d(20%, calc(var(--ui-curve) * -0.800), 0); opacity: 1; }
+  17.5% { transform: translate3d(25%, calc(var(--ui-curve) * -0.866), 0); opacity: 1; }
+  21% { transform: translate3d(30%, calc(var(--ui-curve) * -0.917), 0); opacity: 1; }
+  24.5% { transform: translate3d(35%, calc(var(--ui-curve) * -0.954), 0); opacity: 1; }
+  28% { transform: translate3d(40%, calc(var(--ui-curve) * -0.980), 0); opacity: 1; }
+  31.5% { transform: translate3d(45%, calc(var(--ui-curve) * -0.995), 0); opacity: 1; }
+  35% { transform: translate3d(50%, calc(var(--ui-curve) * -1.000), 0); opacity: 1; }
+  38.5% { transform: translate3d(55.00000000000001%, calc(var(--ui-curve) * -0.995), 0); opacity: 1; }
+  42% { transform: translate3d(60%, calc(var(--ui-curve) * -0.980), 0); opacity: 1; }
+  45.5% { transform: translate3d(65%, calc(var(--ui-curve) * -0.954), 0); opacity: 1; }
+  49% { transform: translate3d(70%, calc(var(--ui-curve) * -0.917), 0); opacity: 1; }
+  52.5% { transform: translate3d(75%, calc(var(--ui-curve) * -0.866), 0); opacity: 1; }
+  56% { transform: translate3d(80%, calc(var(--ui-curve) * -0.800), 0); opacity: 1; }
+  59.5% { transform: translate3d(85%, calc(var(--ui-curve) * -0.714), 0); opacity: 1; }
+  63% { transform: translate3d(90%, calc(var(--ui-curve) * -0.600), 0); opacity: 1; }
+  66.5% { transform: translate3d(95%, calc(var(--ui-curve) * -0.436), 0); opacity: 0.6; }
+  70% { transform: translate3d(100%, calc(var(--ui-curve) * 0.000), 0); opacity: 0; }
+  100% { transform: translate3d(100%, 0, 0); opacity: 0; }
+}
+
+:root[data-lite] .amb-stars-3, :root[data-lite] .amb-shoot + .amb-shoot { display: none; }
+:root[data-hidden] .amb-rim { animation-play-state: paused; }

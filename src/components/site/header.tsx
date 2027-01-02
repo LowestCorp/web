@@ -7,7 +7,7 @@ import { Activity, BookOpen, ChevronDown, CircleHelp, Gem, Headphones, History, 
 import { cn } from "@/lib/utils"
 import { nav } from "@/lib/site/config"
 import { chromeMessages } from "@/lib/i18n/areas/chrome"
-import { LanguageSelect, useMessages, useT } from "@/components/site/locale"
+import { useMessages, useT } from "@/components/site/locale"
 import { Logo, useSite } from "@/components/site/settings"
 import { DiscordIcon } from "@/components/site/discord-icon"
 import { PillButton } from "@/components/kit/button"
@@ -164,7 +164,6 @@ function Sheet({ onClose }: { onClose: () => void }) {
   const close = useCallback(() => {
     const d = ref.current
     if (!d || d.hasAttribute("data-closing")) return
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return onClose()
     d.setAttribute("data-closing", "")
     setTimeout(onClose, 200)
   }, [onClose])
@@ -233,7 +232,6 @@ function Sheet({ onClose }: { onClose: () => void }) {
             <DiscordIcon className="h-[18px] w-[18px]" /> {t("common.dashboard")}
           </PillButton>
         </div>
-        <LanguageSelect className="mx-auto mt-4" />
       </div>
     </dialog>
   )
@@ -247,18 +245,38 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
 
+  const bar = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    onScroll()
+    let frame = 0
+    // The bar fades with the distance from the top: gone after FADE_END px, back as you return.
+    const FADE_START = 40, FADE_END = 320
+    const paint = () => {
+      frame = 0
+      const y = window.scrollY
+      setScrolled(y > 8)
+      const visible = Math.max(0, Math.min(1, 1 - (y - FADE_START) / (FADE_END - FADE_START)))
+      const el = bar.current
+      if (el) {
+        el.style.opacity = String(visible)
+        el.style.transform = `translateY(${(visible - 1) * 12}px)`
+      }
+      document.documentElement.toggleAttribute("data-nav-hidden", visible === 0)
+    }
+    const onScroll = () => { frame ||= requestAnimationFrame(paint) }
+    paint()
     window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      cancelAnimationFrame(frame)
+      document.documentElement.removeAttribute("data-nav-hidden")
+    }
+  }, [pathname])
 
   useEffect(() => setOpen(false), [pathname])
 
   return (
     <header className="ui-header" data-scrolled={scrolled || undefined}>
-      <div className="mx-auto max-w-[1100px] px-3 pt-2">
+      <div ref={bar} className="ui-header-bar mx-auto max-w-[1100px] px-3 pt-2">
         <div className="relative flex h-14 items-center justify-between gap-3 pl-4 pr-2">
           <span aria-hidden className="ui-header-glass ui-glass" />
           <Link href="/" className="group relative flex shrink-0 items-center gap-2.5">

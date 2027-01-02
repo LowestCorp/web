@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Heart } from "lucide-react"
-import { useLocale, useMessages } from "@/components/site/locale"
+import { useMessages } from "@/components/site/locale"
 import { homeMessages } from "@/lib/i18n/areas/home"
 import { site } from "@/lib/site/config"
 import { cn } from "@/lib/utils"
@@ -39,7 +39,7 @@ function useTestimonials() {
 
 function Server({ g, size }: { g: { name: string; icon: string | null; members: number; badge?: "verified" | "partnered" | "discoverable" | null }; size: number }) {
   const m = useMessages(homeMessages)
-  const format = useLocale() === "es" ? "es-MX" : "en-US"
+  const format = "en-US"
   return (
     <div className="flex items-center gap-4">
       <GuildAvatar name={g.name} icon={g.icon} size={size} />
@@ -63,7 +63,9 @@ function Quote({ t, big }: { t: Testimonial; big?: boolean }) {
       <Server g={t} size={big ? 64 : 52} />
       <p className={cn("mt-6 break-words text-white/85", big ? "my-auto py-6 text-[18px] leading-[1.75] md:text-[21px]" : "text-[15px] leading-[1.75]")}>
         <span aria-hidden className="text-brand-300">“</span>
-        {t.text}
+        {big
+          ? t.text.split(" ").map((w, i) => <span key={i} className="h-word ui-loop" style={{ animationDelay: `${Math.min(i, 60) * 35}ms` }}>{w} </span>)
+          : t.text}
         <span aria-hidden className="text-brand-300">”</span>
       </p>
       <div className="mt-6 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-5">
@@ -112,8 +114,14 @@ function Testimonials({ list }: { list: Testimonial[] }) {
       {pages.length > 1 && (
         <div className="mt-6 flex justify-center">
           {pages.map((_, i) => (
-            <button key={i} type="button" onClick={() => setPage(i)} aria-label={m("trusted.page", { n: i + 1 })} aria-current={i === page} className="grid h-8 w-8 place-items-center">
-              <span className={cn("h-2 w-2 rounded-full transition-transform", i === page ? "scale-125 bg-brand-200" : "bg-white/25")} />
+            <button key={i} type="button" onClick={() => setPage(i)} aria-label={m("trusted.page", { n: i + 1 })} aria-current={i === page} className="grid h-8 min-w-8 place-items-center px-1">
+              {i === page ? (
+                <span className="h-1.5 w-7 overflow-hidden rounded-full bg-white/15">
+                  <span key={`${page}-${paused}`} className={cn("block h-full origin-left bg-brand-200", active && !paused && "h-timer ui-loop")} style={{ animationDuration: `${ROTATE_MS}ms` }} />
+                </span>
+              ) : (
+                <span className="h-2 w-2 rounded-full bg-white/25" />
+              )}
             </button>
           ))}
         </div>
@@ -139,7 +147,10 @@ export function TrustedSection() {
         <div className="mx-auto mt-14 grid max-w-[1100px] gap-4 px-4 sm:grid-cols-2 lg:grid-cols-3">
           {guilds.map((g, i) => (
             <BentoCard key={g.id} delay={(i % 3) * 0.08} cardClassName="p-6">
-              <Server g={g} size={56} />
+              <span aria-hidden className="h-shine ui-loop" style={{ animationDelay: `${i * 0.7}s` }} />
+              <div className="h-float ui-loop" style={{ animationDelay: `${i * -1.1}s` }}>
+                <Server g={g} size={56} />
+              </div>
             </BentoCard>
           ))}
         </div>

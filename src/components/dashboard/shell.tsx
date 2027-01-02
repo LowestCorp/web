@@ -6,7 +6,6 @@ import { useServerMessage } from "./msg"
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { UserMenu } from "./user-menu"
-import { LanguageSelect } from "@/components/site/locale"
 import { AnimatePresence, motion } from "framer-motion"
 import { ChevronsUpDown, LayoutGrid, Loader2, Menu, Search, Server, X } from "lucide-react"
 import { Logo } from "@/components/site/settings"
@@ -146,7 +145,6 @@ function Sidebar({ guild, guilds, user, tab, onTab, modules }: {
           </div>
         ))}
       </nav>
-      <LanguageSelect className="mb-2" />
       <UserMenu user={user} />
     </div>
   )

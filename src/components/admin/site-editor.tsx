@@ -194,7 +194,7 @@ export function SiteEditor() {
         </Section>
       </div>
 
-      <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+      <div className="space-y-4 ui-under-header lg:sticky lg:top-24 lg:self-start">
         <div className={`${panel} overflow-hidden`}>
           <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-3">
             <Logo size={26} settings={preview} />

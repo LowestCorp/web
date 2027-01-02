@@ -214,7 +214,8 @@ export function Particles({ theme }: { theme: BannerTheme }) {
   useEffect(() => {
     const canvas = ref.current!
     const ctx = canvas.getContext("2d")!
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    // Weak devices draw the same motion at a lower frame rate.
+    const frame = document.documentElement.hasAttribute("data-lite") ? 90 : 48
     let w = 0
     let h = 0
     let raf = 0
@@ -293,7 +294,7 @@ export function Particles({ theme }: { theme: BannerTheme }) {
 
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop)
-      if (now - last < 48) return
+      if (now - last < frame) return
       const dt = Math.min((now - last) / 1000 || 0, 0.08)
       last = now
       paint(now / 1000, dt)
@@ -307,13 +308,12 @@ export function Particles({ theme }: { theme: BannerTheme }) {
       canvas.height = h * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       items = Array.from({ length: Math.max(9, Math.round(w / 48)) }, (_, i) => make(i))
-      if (reduce) paint(0, 0)
     }
 
     resize()
     const visibility = new IntersectionObserver(([e]) => {
       cancelAnimationFrame(raf)
-      if (e.isIntersecting && !reduce) raf = requestAnimationFrame(loop)
+      if (e.isIntersecting) raf = requestAnimationFrame(loop)
     })
     visibility.observe(canvas)
     const observer = new ResizeObserver(() => canvas.clientWidth !== w && resize())

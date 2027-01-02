@@ -14,7 +14,7 @@ export const urls = {
 }
 
 /** The company lowest belongs to. */
-export const company = { name: process.env.NEXT_PUBLIC_COMPANY_NAME || "Lyzor", legal: process.env.NEXT_PUBLIC_COMPANY_LEGAL || "Lyzor" }
+export const company = { name: process.env.NEXT_PUBLIC_COMPANY_NAME || "Lyzor" }
 
 /** Where the bot answers. Server side only. */
 export const BOT_API = clean(process.env.LOWEST_API_URL || "http://nc.lynxnodes.es:25578")

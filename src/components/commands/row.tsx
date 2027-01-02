@@ -5,12 +5,12 @@ import { Check, ChevronDown, Copy, Link2, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { prettyPermission } from "@/lib/commands/catalog"
 import { useLocale, useMessages } from "@/components/site/locale"
-import { commandsMessages, PERMISSION_ES } from "@/lib/i18n/areas/commands"
+import { commandsMessages } from "@/lib/i18n/areas/commands"
 import { SIGN, tokens, type Entry, type Mode } from "./model"
 
 export function usePermissionLabel() {
   const locale = useLocale()
-  return (p: string) => (locale === "es" && PERMISSION_ES[p]) || prettyPermission(p)
+  return (p: string) => prettyPermission(p)
 }
 
 export function Highlight({ text, terms }: { text: string; terms: string[] }) {

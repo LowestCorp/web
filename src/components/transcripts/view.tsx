@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { ArrowLeft, ChevronRight, FileText, Loader2, PanelsTopLeft } from "lucide-react"
 import { Logo } from "@/components/site/settings"
-import { LanguageSelect, useMessages } from "@/components/site/locale"
+import { useMessages } from "@/components/site/locale"
 import { GuildIcon, SignIn } from "@/components/dashboard/account"
 import { transcriptsMessages } from "@/lib/i18n/areas/transcripts"
 import { btn, empty, panel } from "@/components/dashboard/styles"
@@ -37,7 +37,6 @@ export function TranscriptsView({ user, servers, selected, failed, root = "/" }:
             <form action="/auth/logout?next=transcripts" method="post">
               <button className={btn}>{t("transcripts.logout")}</button>
             </form>
-          <LanguageSelect />
         </div>
       </header>
 

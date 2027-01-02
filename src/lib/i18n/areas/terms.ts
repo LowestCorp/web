@@ -31,37 +31,4 @@ const en = {
   "terms.contact.body": "If you have any questions or concerns regarding these Terms of Service, please contact us in our {support}.",
 }
 
-const es: Record<keyof typeof en, string> = {
-  "terms.title": "Términos del servicio",
-  "terms.date": "7 de marzo de 2025",
-  "terms.supportServer": "servidor de soporte",
-  "terms.accept.title": "Aceptación de los términos",
-  "terms.accept.body": "Al usar nuestros servicios, incluido invitar nuestro bot a tu servidor de Discord o acceder a nuestro sitio web, aceptas cumplir los siguientes términos y condiciones. Léelos detenidamente.",
-  "terms.disclaimer.title": "Aviso legal",
-  "terms.disclaimer.body": "No puedes usar nuestros servicios para infringir ninguna ley o normativa aplicable, ni los Términos de servicio y las Directivas de la comunidad de Discord. Si encuentras personas o comunidades que lo hagan, contáctanos de inmediato.",
-  "terms.web.title": "Uso del sitio web",
-  "terms.web.body": "Al acceder a nuestro sitio web, aceptas no:",
-  "terms.web.0": "Realizar intentos maliciosos de explotar el sitio web.",
-  "terms.web.1": "Usar el sitio web con fines maliciosos.",
-  "terms.web.2": "Extraer (scraping) contenido del sitio web para un uso malicioso.",
-  "terms.web.3": "Incrustar en un marco (frame) ninguna parte del sitio web.",
-  "terms.web.4": "Copiar nuestro sitio web y presentarlo como obra propia.",
-  "terms.bot.title": "Uso del bot",
-  "terms.bot.body": "Al usar nuestro bot, aceptas no:",
-  "terms.bot.0": "Infringir los Términos de servicio de Discord.",
-  "terms.bot.1": "Copiar nuestros servicios o funciones.",
-  "terms.bot.2": "Ayudar a otras personas a copiar nuestros servicios o funciones.",
-  "terms.bot.3": "Abusar de nuestros servicios o explotarlos.",
-  "terms.bot.4": "Administrar un servidor de Discord que haya sido eliminado repetidamente.",
-  "terms.bot.5": "Usar varias cuentas en el sistema de economía.",
-  "terms.termination.title": "Cancelación",
-  "terms.termination.body": "Nos reservamos el derecho de cancelar tu acceso a nuestros servicios de inmediato, sin previo aviso ni responsabilidad, por cualquier motivo, incluido, entre otros, el incumplimiento de estos términos.",
-  "terms.indemnity.title": "Indemnización",
-  "terms.indemnity.body": "Aceptas indemnizarnos por todas las responsabilidades, costos, gastos, daños y pérdidas que surjan de tu uso del servicio o del incumplimiento de estos términos, o que estén relacionados con ello.",
-  "terms.changes.title": "Cambios en los Términos del servicio",
-  "terms.changes.body": "Podemos actualizar estos términos en cualquier momento sin previo aviso. Seguir usando nuestros servicios después de cualquier cambio indica que aceptas los términos actualizados. Las infracciones pueden dar lugar a una expulsión permanente de todos nuestros servicios.",
-  "terms.contact.title": "Contáctanos",
-  "terms.contact.body": "Si tienes preguntas o inquietudes sobre estos Términos del servicio, contáctanos en nuestro {support}.",
-}
-
-export const termsMessages = { en, es }
+export const termsMessages = { en }

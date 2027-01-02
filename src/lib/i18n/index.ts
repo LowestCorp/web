@@ -1,11 +1,11 @@
 import { en } from "./en"
-import { es } from "./es"
 
-export const LOCALES: Record<string, Record<string, string>> = { en, es }
+/** The website is English only; `es` exists just for the Discord Activity. */
+export const LOCALES: Record<string, Record<string, string>> = { en }
 export const DEFAULT_LOCALE = "en"
 export const LOCALE_COOKIE = "lang"
 
-export type Messages<K extends string = string> = { en: Record<K, string>; es: Record<K, string> }
+export type Messages<K extends string = string> = { en: Record<K, string>; es?: Record<K, string> }
 
 export function format(text: string, vars: Record<string, string | number> = {}) {
   return text.replace(/\{(\w+)\}/g, (all, name: string) => (name in vars ? String(vars[name]) : all))

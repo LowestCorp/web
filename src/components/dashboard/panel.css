@@ -9,4 +9,3 @@
 
 .ui-btn:disabled { opacity: 0.4; pointer-events: none; }
 
-@media (prefers-reduced-motion: reduce) { .ap-in { animation: none; } }

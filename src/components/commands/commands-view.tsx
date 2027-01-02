@@ -12,7 +12,7 @@ import { Band, PageHeader, PillButton, Segmented } from "@/components/kit"
 import { useSite } from "@/components/site/settings"
 import { PREFIX_NOTICE_ENABLED, PrefixWarning } from "@/components/site/prefix-notice"
 import { useLocale, useMessages } from "@/components/site/locale"
-import { CATEGORY_ES, commandsMessages } from "@/lib/i18n/areas/commands"
+import { commandsMessages } from "@/lib/i18n/areas/commands"
 import { buildEntries, rank, SIGN, type Entry, type Mode } from "./model"
 import { CommandRow, usePermissionLabel } from "./row"
 
@@ -188,7 +188,7 @@ export function CommandsView({ catalog }: { catalog: Catalog }) {
   const jump = useRef<string | null>(null)
 
   const labels = useMemo(() => new Map(catalog.categories.map(c => [c.id, c.label])), [catalog])
-  const label = (id: string) => (locale === "es" && CATEGORY_ES[id]) || labels.get(id) || id
+  const label = (id: string) => labels.get(id) || id
 
   const groups = useMemo(() => {
     const known = new Set(GROUPS.flatMap(g => g[1]))
@@ -325,7 +325,7 @@ export function CommandsView({ catalog }: { catalog: Catalog }) {
       <PageHeader center icon={<Command className="h-5 w-5" />} title={t("cmd.headline")} lead={t("cmd.lead", { name: site.name })} className="!pb-20 md:!pb-28 [&>hr]:hidden" />
       <Band lazy={false} bodyClassName="!pt-8 !pb-16">
         <div className="mx-auto max-w-[1200px] px-3 sm:px-5 md:px-10">
-          <div className="sticky top-[76px] z-30 md:top-[84px]">
+          <div className="ui-under-header sticky top-[76px] z-30 md:top-[84px]">
             <div className="ui-glass relative rounded-[22px] p-2">
               <div className="flex flex-col gap-2 md:flex-row md:items-center">
                 <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl bg-black/40 px-3.5 ring-1 ring-inset ring-white/[0.08] focus-within:ring-brand-300/60">

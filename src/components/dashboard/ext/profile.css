@@ -37,12 +37,10 @@
 .dns-pop{--dns-stroke:calc(1.2px + .04em);--dns-drop:.08em;position:relative;display:inline-block;vertical-align:top;paint-order:stroke fill;color:#fff;-webkit-text-stroke:var(--dns-stroke) var(--dns-dark2);margin-bottom:calc(var(--dns-stroke)*-1 - var(--dns-drop));margin-inline-start:calc(var(--dns-stroke)*-1);padding-bottom:calc(var(--dns-stroke) + var(--dns-drop));padding-inline-start:var(--dns-stroke)}
 .dns-pop::before{content:attr(data-name);position:absolute;top:0;bottom:calc(var(--dns-drop)*-1 - var(--dns-stroke));inset-inline-start:0;width:calc(100% - var(--dns-stroke));padding-inline-start:var(--dns-stroke);z-index:-1;color:var(--dns-main);-webkit-text-stroke:var(--dns-stroke) transparent;background:linear-gradient(to bottom left,var(--dns-light1) 0,var(--dns-light1) 6%,var(--dns-main) 20%,var(--dns-main) 50%,var(--dns-light1) 56%,var(--dns-main) 70%,var(--dns-main) 100%);background-position:100% 0;background-size:200% 200%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;transform:translate3d(0,var(--dns-drop),0)}
 
-@media (prefers-reduced-motion:no-preference){
-  .group:hover .dns-neon{animation:dns-neon 4s cubic-bezier(.24,.31,.36,.93) infinite}
-  .group:hover .dns-toon::before{animation:dns-toon 4s cubic-bezier(.44,.29,.48,1) infinite}
-  .group:hover .dns-pop{animation:dns-pop 4s cubic-bezier(.44,.29,.48,1) infinite}
-  .group:hover .dns-pop::before{animation:dns-pop-shadow 4s cubic-bezier(.44,.29,.48,1) infinite}
-}
+.group:hover .dns-neon{animation:dns-neon 4s cubic-bezier(.24,.31,.36,.93) infinite}
+.group:hover .dns-toon::before{animation:dns-toon 4s cubic-bezier(.44,.29,.48,1) infinite}
+.group:hover .dns-pop{animation:dns-pop 4s cubic-bezier(.44,.29,.48,1) infinite}
+.group:hover .dns-pop::before{animation:dns-pop-shadow 4s cubic-bezier(.44,.29,.48,1) infinite}
 @keyframes dns-neon{0%,15%,18%,20%,23%,25%,50%{color:#fff}16%,22%,28%{color:hsl(from var(--dns-main) h calc(min(1,s)*((s*1.1) + 10)) 85)}51%,to{color:#fff}}
 @keyframes dns-toon{0%,5%{background-position:50% 0}55%,to{background-position:50% 100%}}
 @keyframes dns-pop{0%{transform:translateZ(0)}18%{transform:translate3d(0,-.05em,0)}35%{transform:translate3d(0,.08em,0)}50%,to{transform:translateZ(0)}}

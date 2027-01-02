@@ -7,13 +7,4 @@ const en = {
   "linked.connect": "Connect",
 }
 
-const es: typeof en = {
-  "linked.title": "Acceso anticipado al dashboard",
-  "linked.ok": "Listo. La tarjeta ya está en tu perfil de Discord.",
-  "linked.none": "Todavía no tienes el rol de acceso anticipado.",
-  "linked.error": "Discord no pudo conectar tu cuenta. Prueba otra vez.",
-  "linked.start": "Conecta tu cuenta de Discord para mostrar la tarjeta en tu perfil.",
-  "linked.connect": "Conectar",
-}
-
-export const linkedMessages = { en, es }
+export const linkedMessages = { en }

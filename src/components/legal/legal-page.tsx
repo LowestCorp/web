@@ -90,7 +90,7 @@ export function LegalPage({ title, effective, current, sections }: { title: stri
         </div>
 
         <aside className="hidden lg:block">
-          <nav aria-label={msg("legal.contents")} className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+          <nav aria-label={msg("legal.contents")} className="ui-under-header sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
             <p className="px-3 pb-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/35">{msg("legal.contents")}</p>
             {toc}
           </nav>

@@ -231,4 +231,4 @@ const BASE: Template[] = [
   }),
 ]
 
-export const TEMPLATES: Template[] = [...BASE, ...EXTRA_TEMPLATES.map(({ es: _es, ...x }) => t(x))]
+export const TEMPLATES: Template[] = [...BASE, ...EXTRA_TEMPLATES.map(x => t(x))]

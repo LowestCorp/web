@@ -14,6 +14,7 @@ const MusicSection = dynamic(() => import("./music").then(m => m.MusicSection))
 const MusicBotsSection = dynamic(() => import("./music-bots").then(m => m.MusicBotsSection))
 const FeaturesSection = dynamic(() => import("./features").then(m => m.FeaturesSection))
 const CommandsDivider = dynamic(() => import("./features").then(m => m.CommandsDivider))
+const DemosSection = dynamic(() => import("./demos").then(m => m.DemosSection))
 const TrustedSection = dynamic(() => import("./trusted").then(m => m.TrustedSection))
 const Cta = dynamic(() => import("./cta").then(m => m.Cta))
 
@@ -24,15 +25,16 @@ export function HomePage({ total, security, commands }: { total: number; securit
         <Hero commands={total} />
       </Scene>
       <Band><SecuritySection more={security} /></Band>
-      <Band tone="sky"><IntegrationsSection /></Band>
-      <Band><VoicemasterSection /></Band>
-      <Band tone="sky">
+      <Band tone="sky"><DemosSection /></Band>
+      <Band><IntegrationsSection /></Band>
+      <Band tone="sky"><VoicemasterSection /></Band>
+      <Band>
         <MusicSection />
         <div className="mt-24">
           <MusicBotsSection />
         </div>
       </Band>
-      <Band>
+      <Band tone="sky">
         <FeaturesSection />
         <CommandsDivider total={commands} />
       </Band>

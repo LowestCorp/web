@@ -30,12 +30,18 @@ export function MusicBotsGrid() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={banner(b)} alt="" loading="lazy" className="absolute inset-x-0 top-0 -z-10 h-28 w-full object-cover" onError={e => (e.currentTarget.style.display = "none")} />
           <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-transparent to-[#13101b]" />
+          <div className="relative">
+          <span aria-hidden className="h-disc ui-loop absolute -inset-4 rounded-full" style={{ animationDelay: `${i * -1.1}s` }} />
           <div className="relative grid h-[72px] w-[72px] place-items-center overflow-hidden rounded-full bg-[#241a42] font-display text-2xl font-semibold text-brand-100 ring-4 ring-[#13101b]">
             {b.initial}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={avatar(b)} alt={b.name} width={72} height={72} loading="lazy" className="absolute inset-0 h-full w-full object-cover" onError={e => (e.currentTarget.style.display = "none")} />
           </div>
-          <p className="mt-4 font-display text-lg font-semibold tracking-tight">{b.name}</p>
+          </div>
+          <div aria-hidden className="mt-7 flex h-5 items-end gap-1">
+            {Array.from({ length: 13 }, (_, b) => <span key={b} className="h-eq ui-loop h-full w-1 rounded-sm bg-brand-300/70" style={{ animationDuration: `${0.65 + ((b + i) % 5) * 0.18}s`, animationDelay: `${((b * 3 + i) % 7) * -0.21}s` }} />)}
+          </div>
+          <p className="mt-2 font-display text-lg font-semibold tracking-tight">{b.name}</p>
           <PillButton variant="glass" size="sm" href={b.invite} className="mt-5">
             {t("common.invite")}
             <ExternalLink className="h-3.5 w-3.5" />

@@ -253,8 +253,6 @@ export const en = {
   "set.save": "Save changes",
   "set.botLanguage": "Bot language",
   "set.botLanguageHint": "Language of the bot replies in this server. Separate from the website language.",
-  "language.name": "English",
-  "language.label": "Language",
   "prefix.title": "Prefix commands are going away on January 21st",
   "prefix.detail": "In compliance with Discord's Privileged Intent Policy.",
   "prefix.action": "Switch to Slash",

@@ -11,17 +11,4 @@ const en = {
   "changelog.details": "Details ↗",
 }
 
-const es: Record<keyof typeof en, string> = {
-  "changelog.title": "Novedades",
-  "changelog.kind.update": "Actualización",
-  "changelog.kind.announcement": "Anuncio",
-  "changelog.kind.incident": "Incidente",
-  "changelog.kind.maintenance": "Mantenimiento",
-  "changelog.archive": "Archivo de versiones ↗",
-  "changelog.error": "Novedades no disponibles. Reintentando…",
-  "changelog.loading": "Cargando…",
-  "changelog.empty": "Consulta el archivo para ver versiones anteriores.",
-  "changelog.details": "Detalles ↗",
-}
-
-export const changelogMessages = { en, es }
+export const changelogMessages = { en }

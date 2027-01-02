@@ -5,7 +5,7 @@ import { useEffect } from "react"
 /** One delegated listener: lights the card corner nearest to the pointer. */
 export function Spotlight() {
   useEffect(() => {
-    if (document.documentElement.hasAttribute("data-lite") || !matchMedia("(hover: hover) and (pointer: fine)").matches) return
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return
     const move = (e: PointerEvent) => {
       const card = (e.target as Element).closest?.<HTMLElement>("[data-spot]")
       if (!card) return

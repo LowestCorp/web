@@ -5,7 +5,6 @@ import { useEffect, useState } from "react"
 import { PageHeader, Reveal, SpotCard } from "@/components/kit"
 import { ArrowUpRight, Check, ChevronDown, Copy, Loader2, Play, Server, SignalHigh, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useLocale } from "@/components/site/locale"
 import { Counter } from "@/components/home/counter"
 import { compact, useStatus } from "@/lib/site/live"
 import { btn } from "@/components/dashboard/styles"
@@ -20,14 +19,6 @@ const text = {
     root: "Name, state and version of the API.", status: "Servers, users, commands, latency and every shard.",
     run: "Try it", again: "Run again", copy: "Copy URL", copied: "Copied", failed: "The request failed.",
     mine: "Your transcripts",
-  },
-  es: {
-    online: "Todo en línea", partial: "Hay shards caídos", checking: "Comprobando…", offline: "La API no responde",
-    title: "API de lowest", lead: "Una API pública y pequeña con el estado del bot en vivo. No pide clave.",
-    servers: "Servidores", users: "Usuarios", latency: "Latencia", endpoints: "Rutas",
-    root: "Nombre, estado y versión de la API.", status: "Servidores, usuarios, comandos, latencia y cada shard.",
-    run: "Probar", again: "Repetir", copy: "Copiar URL", copied: "Copiado", failed: "La petición falló.",
-    mine: "Tus transcripciones",
   },
 }
 
@@ -58,7 +49,6 @@ function Endpoint({ path, about, live, t, delay }: { path: string; about: string
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
   }
-
 
   return (
     <Reveal delay={delay}>
@@ -99,7 +89,7 @@ function Endpoint({ path, about, live, t, delay }: { path: string; about: string
 }
 
 export function ApiHome() {
-  const t = text[useLocale() === "es" ? "es" : "en"]
+  const t = text.en
   const { data, error } = useStatus()
   const ok = data && data.operational && data.shardsOnline === data.totalShards
   const link = btn

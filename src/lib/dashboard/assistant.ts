@@ -13,7 +13,7 @@ export type Context = Pick<Settings, "channels" | "roles"> & { prefix: string; m
 type MessageKey = keyof typeof dashAssistantMessages.en
 type T = (key: MessageKey, vars?: Record<string, string | number>) => string
 const translator = (locale: string): T => (key, vars) =>
-  format((locale === "es" ? dashAssistantMessages.es : dashAssistantMessages.en)[key], vars)
+  format(dashAssistantMessages.en[key], vars)
 
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
 let counter = 0

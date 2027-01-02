@@ -12,7 +12,7 @@ export function MorePill({ count, href }: { count: string; href: string }) {
   return (
     <Reveal className="mt-12 flex justify-center">
       <Link href={href} className="ui-btn group overflow-hidden !px-0 text-[14px] shadow-[inset_0_0_0_2px_rgba(124,92,191,0.25)]">
-        <span aria-hidden className="ui-fx absolute left-1/2 top-1/2 -z-20 -ml-[140px] -mt-[140px] h-[280px] w-[280px]">
+        <span aria-hidden className="absolute left-1/2 top-1/2 -z-20 -ml-[140px] -mt-[140px] h-[280px] w-[280px]">
           <span className="h-spin ui-loop block h-full w-full bg-[conic-gradient(from_0deg,transparent_0_290deg,#c4b5fd_360deg)]" />
         </span>
         <span aria-hidden className="absolute inset-[2px] -z-10 rounded-full bg-[#100d19]" />

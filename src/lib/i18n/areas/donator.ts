@@ -14,20 +14,4 @@ const en = {
   "donator.legal.privacy": "Privacy Policy",
 }
 
-const es: Record<keyof typeof en, string> = {
-  "donator.title": "Rol Donator",
-  "donator.intro": "Un beneficio opcional, de un solo pago, para nuestro servidor de soporte en Discord. El bot lowest es gratis.",
-  "donator.price": "$5",
-  "donator.once": "USD, un solo pago. Sin suscripción.",
-  "donator.perk.0": "Acceso a los comandos nuevos antes que todos",
-  "donator.perk.1": "Una categoría exclusiva de comandos",
-  "donator.perk.2": "Un canal de anuncios donde te enteras antes que todos",
-  "donator.get": "Obtener el rol",
-  "donator.how.title": "Cómo funciona",
-  "donator.how.body": "Únete al servidor de soporte, abre un ticket Donate desde el panel y elige un método de pago. El rol se añade a tu cuenta de Discord cuando se confirma el pago. Es un producto digital: no se envía nada.",
-  "donator.legal.title": "Términos y privacidad",
-  "donator.legal.terms": "Términos del servicio",
-  "donator.legal.privacy": "Política de privacidad",
-}
-
-export const donatorMessages = { en, es }
+export const donatorMessages = { en }

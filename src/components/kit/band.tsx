@@ -48,6 +48,7 @@ export function Band({
         <path d={`${ARC} V 288 H 0 Z`} fill={`url(#${key}f)`} />
         <path d={ARC} fill="none" stroke={`url(#${key}r)`} strokeWidth="1.4" style={{ opacity: "calc(0.35 + var(--band-glow) * 0.5)" }} vectorEffect="non-scaling-stroke" />
       </svg>
+      <span aria-hidden className="amb-rim" />
       <Scene lazy={lazy} className={cn("ui-band-body", bodyClassName)}>{children}</Scene>
     </section>
   )

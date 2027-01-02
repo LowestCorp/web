@@ -11,7 +11,7 @@ import { PillButton } from "@/components/kit/button"
 import { homeMessages } from "@/lib/i18n/areas/home"
 import { DEFAULT_SETTINGS } from "@/lib/site/settings"
 import { useLive } from "@/lib/site/live"
-import { Counter } from "./counter"
+import { Odometer } from "./odometer"
 import { ServerMarquee } from "./servers"
 import { Showcase } from "./showcase"
 
@@ -24,7 +24,12 @@ function Title({ text }: { text: string }) {
         <span key={i} className="ui-rise block" style={delay(0.08 + i * 0.09)}>
           {line.split(/(\*[^*]+\*)/g).map((part, j) =>
             !part ? null : /^\*[^*]+\*$/.test(part) ? (
-              <span key={j} className="ui-accent">{part.slice(1, -1)}</span>
+              <span key={j} className="relative inline-block">
+                <span className="ui-accent">{part.slice(1, -1)}</span>
+                <svg aria-hidden viewBox="0 0 200 14" preserveAspectRatio="none" className="h-scribble absolute -bottom-[0.06em] left-0 h-[0.18em] w-full">
+                  <path d="M2 9 C40 3 70 12 105 7 S170 3 198 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                </svg>
+              </span>
             ) : part.trim() ? (
               <Fragment key={j}>
                 {/^\s/.test(part) && " "}
@@ -77,8 +82,8 @@ export function Hero({ commands }: { commands: number }) {
         </div>
         <p className="ui-rise mt-12 text-[14.5px] font-medium text-white/55 md:text-[16px]" style={delay(0.56)}>
           {t("hero.powering")}{" "}
-          <span className="font-semibold tabular-nums text-white">{data ? <Counter value={data.users} /> : "—"}</span> {t("hero.users")}{" "}
-          <span className="font-semibold tabular-nums text-white">{data ? <Counter value={data.servers} /> : "—"}</span> {t("hero.communities")}
+          <span className="font-semibold tabular-nums text-white">{data ? <Odometer value={data.users} /> : "—"}</span> {t("hero.users")}{" "}
+          <span className="font-semibold tabular-nums text-white">{data ? <Odometer value={data.servers} /> : "—"}</span> {t("hero.communities")}
         </p>
       </div>
       <div className="mt-6">

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { site } from "@/lib/site/config"
-import { useLocale, useMessages } from "@/components/site/locale"
+import { useMessages } from "@/components/site/locale"
 import { homeMessages } from "@/lib/i18n/areas/home"
 import { Marquee } from "@/components/kit/marquee"
 
@@ -70,7 +70,7 @@ export function useTopGuilds() {
 export function ServerMarquee() {
   const guilds = useTopGuilds()
   const m = useMessages(homeMessages)
-  const format = useLocale() === "es" ? "es-MX" : "en-US"
+  const format = "en-US"
 
   if (!guilds.length) return <div className="h-14" />
 

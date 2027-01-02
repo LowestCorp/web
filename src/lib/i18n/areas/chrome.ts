@@ -16,22 +16,4 @@ const en = {
   "wordmark": "lowest, written with its own commands",
 }
 
-const es: Record<keyof typeof en, string> = {
-  "more": "Más",
-  "faq.text": "Respuestas rápidas sobre lowest",
-  "musicBots": "Bots de música",
-  "musicBots.text": "Bots extra para más canales de voz",
-  "changelog": "Cambios",
-  "changelog.text": "Qué cambió y cuándo",
-  "donator": "Rol de donador",
-  "donator.text": "Apoya el proyecto",
-  "support": "Servidor de soporte",
-  "support.text": "Habla con nosotros en Discord",
-  "commands.text": "Todos los comandos, con buscador",
-  "status.text": "Estado en vivo de cada shard",
-  "builder.text": "Diseña embeds y copia el script",
-  "docs.text": "Guías de configuración y sintaxis",
-  "wordmark": "lowest, escrito con sus propios comandos",
-}
-
-export const chromeMessages = { en, es }
+export const chromeMessages = { en }

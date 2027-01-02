@@ -15,21 +15,4 @@ const en = {
   "transcripts.messages": "{count} messages",
 }
 
-const es: Record<keyof typeof en, string> = {
-  "transcripts.title": "Transcripts",
-  "transcripts.lead": "Servidores donde eres staff.",
-  "transcripts.signedIn": "Sesión iniciada como",
-  "transcripts.logout": "Cerrar sesión",
-  "transcripts.signin": "Inicia sesión con Discord para ver los transcripts de tickets de tus servidores.",
-  "transcripts.continue": "Continuar con Discord",
-  "transcripts.failed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
-  "transcripts.empty": "No eres staff en ningún servidor con transcripts.",
-  "transcripts.unavailable": "El bot no responde ahora mismo. Inténtalo en un momento.",
-  "transcripts.count": "{count} transcripts",
-  "transcripts.back": "Todos los servidores",
-  "transcripts.openedBy": "Abierto por {name}",
-  "transcripts.closedBy": "Cerrado por {name}",
-  "transcripts.messages": "{count} mensajes",
-}
-
-export const transcriptsMessages = { en, es }
+export const transcriptsMessages = { en }

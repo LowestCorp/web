@@ -16,7 +16,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <SiteBackground home={segment === null || segment === "api-home"} quiet={dashboard} />
+      <SiteBackground quiet={dashboard} />
       {!dashboard && <AnnouncementBar />}
       {!dashboard && <SiteHeader />}
       <main key={pathname} className="relative min-h-[70vh]">
