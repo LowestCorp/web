@@ -29,7 +29,6 @@ export function SignIn({ error, href = "/auth/discord", lead, home = urls.site }
   const dot = "absolute h-1 w-1 rounded-full bg-brand-200/40"
   const legal = "transition hover:text-white"
   return <section className="relative grid min-h-[100svh] place-items-center overflow-hidden px-5 py-12 text-center">
-    <span aria-hidden="true" className="ui-sky-stars" />
     <div className="relative w-full max-w-[474px]">
       <Link href={home} className="mb-10 inline-flex items-center gap-3 font-display text-3xl font-semibold">
         <Logo size={40} className="drop-shadow-[0_0_22px_#9577dc66]" />lowest
